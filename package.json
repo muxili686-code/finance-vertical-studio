@@ -1,0 +1,7 @@
+{
+ "name":"finance-vertical-studio","version":"1.0.0","private":true,"type":"module","license":"MIT",
+ "description":"Chinese vertical finance explainers from narration, SRT and deterministic visual components",
+ "engines":{"node":">=20"},
+ "scripts":{"demo":"node studio.mjs demo","test":"node --test","setup":"playwright install chromium"},
+ "dependencies":{"playwright":"^1.58.2","@fontsource-variable/noto-sans-sc":"^5.2.0","@fontsource-variable/montserrat":"^5.2.0"}
+}

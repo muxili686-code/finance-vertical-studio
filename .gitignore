@@ -1,0 +1,13 @@
+node_modules/
+projects/
+.env*
+local.json
+*.wav
+*.mp4
+*.srt
+*.mov
+*.mp3
+.DS_Store
+out/
+
+projects-asr-*/
