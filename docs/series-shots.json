@@ -1,0 +1,211 @@
+[
+  {
+    "scene": "fx-reprise",
+    "title": "一批迟到的订单",
+    "summary": "在交接处寻找损失的时间。",
+    "data": [
+      "工厂拖了后腿？",
+      "船期晚了两天"
+    ],
+    "unit": "",
+    "labels": [],
+    "source": "AI 配图  /  假设案例",
+    "img": "factory",
+    "avatar": false,
+    "brow": "交付调查",
+    "says": "出货慢，一定是工厂慢吗？",
+    "plate": "question",
+    "phase": "ask",
+    "until": "@b02"
+  },
+  {
+    "scene": "fx-fork",
+    "title": "交付卡在哪里",
+    "summary": "先找到延误的环节。",
+    "data": [
+      [
+        "factory",
+        "生产端",
+        "产线排期"
+      ],
+      [
+        "cargo",
+        "运输端",
+        "船期延误"
+      ]
+    ],
+    "unit": "",
+    "labels": [],
+    "source": "AI 配图  /  假设案例",
+    "img": "warehouse",
+    "brow": "现场追踪",
+    "avatar": false,
+    "says": "从生产线查到码头",
+    "until": "@b03"
+  },
+  {
+    "scene": "fx-cascade",
+    "title": "交货时间去哪了",
+    "summary": "本例的延误发生在海运环节。",
+    "data": [
+      [
+        "factory",
+        "工厂按时下线",
+        "周一打包装车"
+      ],
+      [
+        "cargo",
+        "船期推迟",
+        "原定周二的船周四才开"
+      ],
+      [
+        "warehouse",
+        "入仓延后",
+        "比计划晚到两天"
+      ],
+      [
+        "street",
+        "到店也推迟",
+        "门店错过周末上架"
+      ]
+    ],
+    "unit": "",
+    "labels": [],
+    "source": "AI 配图  /  假设案例",
+    "img": "cargo",
+    "brow": "物流追踪",
+    "avatar": false,
+    "says": "工厂已按时交付，货却滞留港口",
+    "plate": "path",
+    "to": 2,
+    "until": "@b04"
+  },
+  {
+    "scene": "fx-swing",
+    "title": "港口待发货量",
+    "summary": "起点到峰值、峰值到末日分别计算。",
+    "data": [
+      [
+        "周一",
+        42
+      ],
+      [
+        "周二",
+        50
+      ],
+      [
+        "周三",
+        76
+      ],
+      [
+        "周四",
+        90
+      ],
+      [
+        "周五",
+        63
+      ],
+      [
+        "周六",
+        36
+      ]
+    ],
+    "unit": "箱",
+    "labels": [
+      "船期推迟"
+    ],
+    "source": "AI 配图  /  假设案例",
+    "img": "cargo",
+    "marks": [
+      1,
+      3
+    ],
+    "brow": "码头记录",
+    "avatar": false,
+    "cues": [
+      0,
+      0.2,
+      0.43,
+      0.58,
+      0.84
+    ],
+    "says": "待发货量先增加，开船后回落",
+    "until": "@b05"
+  },
+  {
+    "scene": "fx-cascade",
+    "recall": "path",
+    "from": 2,
+    "to": 4,
+    "says": "从港口接着看，后两步也晚了",
+    "until": "@b06"
+  },
+  {
+    "scene": "fx-cross",
+    "title": "三种运输方案",
+    "summary": "急单先看时效，常规单再比价。",
+    "data": [
+      [
+        "整车",
+        "次日",
+        "整批",
+        "1,800 元"
+      ],
+      [
+        "零担",
+        "3 天",
+        "拼车",
+        "950 元"
+      ],
+      [
+        "快递",
+        "2 天",
+        "小件",
+        "按重计费"
+      ]
+    ],
+    "unit": "",
+    "labels": [
+      "时效",
+      "装载",
+      "运费"
+    ],
+    "source": "AI 配图  /  假设案例",
+    "img": "warehouse",
+    "column": 0,
+    "brow": "运输方案",
+    "avatar": false,
+    "says": "后半程，怎么把时间抢回来？",
+    "plate": "transit",
+    "phase": "ask",
+    "until": "@b07"
+  },
+  {
+    "scene": "fx-cross",
+    "recall": "transit",
+    "phase": "row",
+    "focus": 0,
+    "says": "先核对整车这份报价",
+    "until": "@b08"
+  },
+  {
+    "scene": "fx-cross",
+    "recall": "transit",
+    "from": 1,
+    "lift": true,
+    "cues": [
+      0.24,
+      0.48,
+      0.72
+    ],
+    "column": 0,
+    "says": "再把三种方式放在一起比时效",
+    "until": "@b09"
+  },
+  {
+    "scene": "fx-reprise",
+    "recall": "question",
+    "phase": "answer",
+    "says": "结论要落到具体耽搁的环节"
+  }
+]

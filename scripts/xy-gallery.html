@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Finance Studio · 动效与声音</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ecefe9;color:#122c2b;font:15px/1.6 system-ui,"Microsoft Yahei",sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;background:#122c2b;color:#f8f2de;padding:17px 4%;gap:10px;flex-wrap:wrap}header b{font-size:19px}header span{font:600 13px monospace;color:#efce91;letter-spacing:2px}
+main{width:min(1380px,95%);margin:24px auto;display:grid;grid-template-columns:minmax(216px,1fr) minmax(294px,min(430px,47vh)) minmax(355px,1.85fr);gap:22px;align-items:start}
+section,aside{min-width:0}button,input,select,textarea{font:inherit;color:inherit;accent-color:#125d4c}
+button,select,input:not([type=range]),textarea{background:#fff;border:1px solid #c7d0ca;border-radius:7px;padding:8px 12px}
+button,select{cursor:pointer}button:hover{border-color:#1b5d4e;color:#0c5348;background:#e6f1e9}.go,button.active{background:#125346;color:#fff;border-color:#125346}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:10px 0}.row>*{flex:1;min-width:0;white-space:nowrap}
+#list{max-height:calc(100vh - 242px);overflow:auto;scrollbar-width:thin}
+#list button{display:flex;width:100%;align-items:center;gap:10px;border-color:transparent;text-align:left;margin-bottom:4px;white-space:nowrap}
+#list .active{box-shadow:inset 3px 0 #eec16c}#list button:not(.active){background:transparent}
+#list button:hover{border-color:#67958a}#list span{font:12px monospace;opacity:.69}#list small{font-size:12px;margin-left:auto;opacity:.81}
+#find{width:100%;margin:0 0 10px}h1,h2,p{margin:0 0 10px}h1{font-size:30px;line-height:1.4}h2{font-size:16px}
+#screen{position:relative;width:100%;margin:auto;aspect-ratio:1080/1574;box-shadow:0 15px 32px #15222220;overflow:hidden;border-radius:10px;background:#0e1314}
+#stage{position:absolute;top:0;left:0;width:1080px;height:1574px;transform-origin:0 0;font-family:Mi,system-ui,sans-serif;background:radial-gradient(ellipse at 48% 22%,#304744,#11191b 70%);color:white;overflow:hidden}
+#stage .xy{height:1574px;bottom:auto}#stage .xy div{box-sizing:border-box}
+#stage .xy .gl{color:#ffce7d}#stage>.xy{isolation:isolate}
+@font-face{font-family:Mi;src:local('MiSans Bold'),local("Microsoft YaHei Bold"),local("PingFang SC");font-weight:700}
+@font-face{font-family:Mont;src:local('Montserrat Bold'),local("Arial Bold");font-weight:700 900}
+#seek{width:100%;margin:15px 0 0}.sub{font:13px/1.6 system-ui,sans-serif;color:#536865}.pill{color:#9c5624;font-weight:600;font-size:13px;letter-spacing:1px;margin-bottom:5px}
+article{padding:24px;background:#fff;border-radius:13px;box-shadow:0 3px 12px #28403908}#json{width:100%;resize:vertical;min-height:207px;font:14px/1.45 Consolas,monospace;background:#f7f8f5;border-color:#dce2db}
+#marks{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 20px}#marks button{padding:6px 10px;font-size:13px;background:#fcf4dd}
+#status{font-size:13px;min-height:23px;color:#a05019;white-space:normal;word-break:break-all}
+#sound{border-top:1px solid #d3ded7;padding-top:15px;margin-top:20px}#soundlist{max-height:255px;overflow:auto}
+#soundlist>div{display:flex;align-items:center;gap:6px;margin:6px 0}#soundlist button{padding:6px 8px;font-size:13px}#soundlist small{flex:1}
+#soundlist a{color:#226451;text-decoration:underline;text-underline-offset:4px}
+summary{cursor:pointer}code{font-size:13px}#slot{width:100%}input[type=file]{width:100%;font-size:13px}#ticker{font:13px monospace;flex:none}label{white-space:nowrap}
+#combo{display:none;width:100%}#voice{width:auto}.note{padding:10px 0 4px;font-size:13px}details{margin-top:14px}#soundlist .on{background:#f2e2ba}
+@media(max-width:1020px){main{grid-template-columns:minmax(290px,1fr) minmax(318px,1.15fr)}aside{grid-column:1/-1}#list,#find,#filters{display:none}#combo{display:block}main{margin:14px auto;gap:10px}article{padding:15px}}
+@media(max-width:690px){main{grid-template-columns:1fr;width:93%}section{width:min(100%,335px);margin:auto}header{padding:10px 4%}header b{font-size:17px}h1{font-size:22px}header span{font-size:11px;letter-spacing:0}}
+#form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}#form label{display:block;text-align:left;font-size:12px;color:#5b706f}#form input,#form select{display:block;width:100%;min-width:0;padding:6px 8px;font-size:15px;border-radius:5px;color:#142b28}#form>label:only-child{grid-column:span 2}
+#form fieldset{display:grid;grid-column:span 2;grid-template-columns:1.25fr 1fr .84fr;gap:8px;padding:0;border:0;margin:0;min-width:0}
+#form .view{display:flex;align-items:center;gap:6px;grid-column:span 2;font-size:13px}#form .view input{width:auto}
+#status{margin-top:6px}#marks{margin-bottom:11px}#sound{margin-top:6px}#expert summary{color:#54746e;font-size:13px}
+__LOOK__
+</style></head>
+<body>
+<header><b>Finance Studio　/　动效与声音</b><span>30 个场景　·　22 类声音　·　55 个变体</span></header>
+<main><aside>
+<h2>镜头目录</h2><div id=filters class=row><select id=group aria-label=组件分类><option value="">所有类别</option></select></div>
+<input id=find placeholder="搜章节、成本、账单…" aria-label=搜索><div id=list></div><select id=combo aria-label=镜头选择></select></aside>
+<section>
+<div id=screen><div id=stage></div></div><input id=seek aria-label=画面进度 type=range min=0 max=1000 value=770>
+<div class=row><button id=go class=go>▶　播放</button><button id=stop>暂停</button><span id=ticker></span></div>
+<div class=row><label><input type=checkbox id=voice checked> 同步音效</label><label>镜长 <input id=length type=number min=1 max=60 step=.1 style="width:86px"> 秒</label></div>
+<p class=sub>这里预览画面内容区。真人叠加镜头可在下方加载自己的照片试排，正式制作时自动跟随主机位视频。</p>
+<details><summary>选择本地图片试排</summary><div class=row><select id=slot></select></div><input id=file type=file accept="image/jpeg,image/png,image/webp"><p class=sub>图片只在本机读取。制作时把替换图片放进项目 assets/img 文件夹，保持同名。</p></details>
+</section>
+<article>
+<div id=key class=pill></div><h1 id=title></h1><p id=description></p>
+<h2>动作落点</h2><div id=marks></div>
+<div class=row><button id=copy class=go>复制镜头配置</button><button id=reset>恢复该镜</button></div>
+<div id="form"></div><details id="expert"><summary>高级配置 JSON</summary><textarea id=json spellcheck=false aria-label=镜头配置></textarea></details>
+<div role=status id=status></div>
+<details><summary>剪辑时如何复用</summary>
+<p class=note>把配置放进新项目的 shots.json。除最后一镜，给每镜补上 until 字段，如 "@b05"。下面试听后可点「配入」将声音放在滑块位置，镜长改变时落点按相同比例移动。音效行格式为 [编号, 比例, 增益分贝]。填空数组可静音。旧组件与本页动效可以穿插使用。</p>
+<p class=sub>商品图片为 AI 素材，展示文案来自演示脚本。新片请换成对应的文案、图片和已核实数据。当前编辑留在本页，关闭前请复制配置。</p></details>
+<div id=sound><h2>音效库</h2>
+<div class=row><select id=kind aria-label=音效分类><option value="">全部 55 个音效</option></select><button id=mute>清空本镜音效</button></div>
+<div id=soundlist></div>
+<p class=sub>试听响度经过调整。下载 WAV 为原混音电平，可直接导入剪映。</p></div>
+</article></main>
+<script>__ENGINE__</script>
+<script>
+const raw=__ASSETS__
+const $=s=>document.getElementById(s),lib=XYStudio,keys=Object.keys(lib.catalog),files={},edits={},custom={},urls={}
+let current,ctx,raf,started=0,sources=[],session=0,portrait=null,loaded={}
+const asset=name=>{if(custom[name])return custom[name];if(files[name])return files[name];if(!raw[name])throw Error('请先选本地图片 '+name)
+ const bytes=Uint8Array.from(atob(raw[name]),c=>c.charCodeAt(0));return files[name]=URL.createObjectURL(new Blob([bytes],{type:name.endsWith('.wav')?'audio/wav':'image/webp'}))}
+function scale(){$('stage').style.transform='scale('+$('screen').clientWidth/1080+')'}
+window.addEventListener('resize',scale);scale()
+const cfg=()=>{const p=JSON.parse($('json').value);if(p.scene!==current)throw Error('请先选择对应的组件');lib.settings(p);lib.events(p);return p}
+const secs=()=>{const d=Number($('length').value);if(d<1||d>60||!Number.isFinite(d))throw Error('镜长应为 1 到 60 秒');return d}
+const where=()=>+$('seek').value/1000
+const showError=e=>$('status').textContent=e.message
+const host=()=>portrait?'<img src="'+portrait+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">':'<div style="position:absolute;inset:0;background:radial-gradient(ellipse at center top,#3c524c,#121a19 65%);"></div>'
+function draw(){
+ try{let p=cfg(),r=lib.catalog[current],d=secs()
+ $('stage').innerHTML=lib.render(p,where(),r.live?host():'',asset)+(!r.live&&portrait&&p.avatar!==false?'<div style="position:absolute;left:705px;top:155px;width:270px;height:270px;overflow:hidden;border-radius:50%;box-shadow:0 0 0 4px #fff">'+host()+'</div>':'')
+ $('ticker').textContent=(d*where()).toFixed(2)+' / '+d.toFixed(1)+' s';$('status').textContent='';return true
+ }catch(e){showError(e);return false}
+}
+function stop(){session++;cancelAnimationFrame(raf);for(const s of sources){try{s.stop()}catch{}}sources=[]}
+async function buffer(id){
+ if(!ctx)ctx=new AudioContext()
+ await ctx.resume()
+ if(!loaded[id])loaded[id]=ctx.decodeAudioData(Uint8Array.from(atob(raw[id+'.wav']),x=>x.charCodeAt(0)).buffer)
+ return loaded[id]
+}
+function make(id,b,t,g=0,skip=0){
+ if(skip>=b.duration)return
+ const src=ctx.createBufferSource(),gain=ctx.createGain()
+ src.buffer=b;gain.gain.value=Math.min(2,Math.pow(10,g/20));src.connect(gain).connect(ctx.destination);src.start(t,skip);sources.push(src)
+}
+async function audition(id){stop();let sid=session;try{const b=await buffer(id);if(sid===session)make(id,b,ctx.currentTime,5)}catch(e){showError(e)}}
+async function play(offset=0){
+ stop();const sid=session
+ try{
+ const d=secs(),spec=cfg(),ev=$('voice').checked?lib.events(spec):[]
+ const list=await Promise.all(ev.map(e=>buffer(e[0])))
+ if(sid!==session)return
+ const start=performance.now()+65
+ ev.forEach(([id,k,db],i)=>{const s=(k-offset)*d-lib.bank.find(f=>f.id===id).lead;make(id,list[i],ctx.currentTime+.065+Math.max(0,s),db,Math.max(-s,0))})
+ const tick=now=>{if(sid!==session)return;const k=offset+Math.max(0,(now-start)/(1000*d));$('seek').value=Math.min(1000,k*1000);if(draw()&&k<1)raf=requestAnimationFrame(tick)}
+ tick(start)
+ }catch(e){showError(e)}
+}
+function controls(){
+ const form=$('form');form.replaceChildren()
+ let p;try{p=cfg()}catch{return}
+ function field(parent,name,keys,opts){
+  const label=document.createElement('label');label.textContent=name
+  const value=keys.reduce((q,k)=>q[k],p),input=document.createElement(opts?'select':'input')
+  if(opts)for(const o of opts)input.add(new Option(o,o))
+  else if(typeof value==='number'){input.type='number';input.step='any'}
+  else if(typeof value==='boolean'){input.type='checkbox';input.checked=value;label.className='view'}
+  input.value=value
+  input.oninput=()=>{
+   stop()
+   let o;try{o=JSON.parse($('json').value)}catch{showError(Error('请先检查高级配置'));return}
+   const obj=keys.slice(0,-1).reduce((a,k)=>a[k],o)
+   obj[keys.at(-1)]=input.type==='checkbox'?input.checked:input.type==='number'?Number(input.value):input.value
+   $('json').value=JSON.stringify(o,null,2)
+   if(draw())markers()
+  }
+  label.append(input);parent.append(label)
+ }
+ for(const [k,name] of [['number','章节序号'],['count','总章数'],['title','标题']])if(k in p)field(form,name,[k])
+ if(p.labels)p.labels.forEach((s,i)=>field(form,'文字 '+(i+1),['labels',i]))
+ if(p.data)p.data.forEach((item,i)=>{
+  if(!Array.isArray(item)){field(form,'价格 '+(i+1),['data',i]);return}
+  const row=document.createElement('fieldset');form.append(row)
+  const time=current==='xy-hours'
+  const fields=time?['对象','比较方式','小时']:['商品','购入价（元）','年数']
+  for(let j=0;j<3;j++)field(row,fields[j],['data',i,j],time&&j===1?['不到','以上','等于']:null)
+ })
+ if(p.marks)p.marks.forEach((_,i)=>field(form,['左侧位置','顶部位置','宽度','高度'][i],['marks',i]))
+ if('avatar' in p)field(form,'图解镜头使用同步人像',['avatar'])
+}
+function markers(){
+ $('marks').replaceChildren();const d=secs()
+ for(let [id,k] of lib.events(cfg())){
+ const row=lib.bank.find(f=>f.id===id)
+ const b=document.createElement('button');b.textContent=(k*d).toFixed(2)+'s · '+row.name
+ b.onclick=()=>play(Math.max(0,k-.12));$('marks').append(b)
+ }
+ if(!$('marks').childElementCount)$('marks').textContent='这一镜留白，可按需要配音。'
+}
+function edit(p){stop();$('json').value=JSON.stringify(p,null,2);if(draw())markers();controls()}
+function choose(n,reset=false){
+ stop()
+ if(current&&!reset)edits[current]=[$('json').value,$('length').value]
+ current=n;const r=lib.catalog[n];$('title').textContent=r.label;$('key').textContent=r.group+'　/　'+n;$('description').textContent=r.guide
+ $('json').value=edits[n]?.[0]??JSON.stringify(r.example,null,2);$('length').value=edits[n]?.[1]??(r.t1-r.t0).toFixed(1)
+ $('combo').value=n;$('seek').value=n==='xy-result'?519:n==='xy-accumulate'?621:n==='xy-deliver'?382:n==='xy-motives'?948:n==='xy-pass'?881:n==='xy-cost'?949:n==='xy-hours'?943:n==='xy-slip'?916:805
+ $('slot').replaceChildren(new Option('人像试排','host'))
+ for(const [group,label] of [['props','实物'],['photos','背景']])r[group].forEach((_,i)=>$('slot').add(new Option(label+' '+(i+1),group+'-'+i)))
+ for(const b of $('list').children)b.classList.toggle('active',b.dataset.n===n)
+ if(draw())markers();controls();scale()
+}
+const options=(id,arr)=>{for(const label of new Set(arr))$(id).add(new Option(label,label))}
+options('group',keys.map(k=>lib.catalog[k].group));options('kind',lib.bank.map(x=>x.name))
+function filter(){
+ const q=$('find').value.trim().toLowerCase(),g=$('group').value
+ for(const b of $('list').children){const r=lib.catalog[b.dataset.n];b.hidden=!!((g&&g!==r.group)||!(b.dataset.n+' '+r.label+' '+r.guide).includes(q));b.style.display=b.hidden?'none':'flex'}
+}
+keys.forEach((n,i)=>{const r=lib.catalog[n],b=document.createElement('button')
+ b.dataset.n=n;b.innerHTML='<span>'+String(i+1).padStart(2,'0')+'</span>'+r.label+'<small>'+r.group+'</small>';b.onclick=()=>choose(n);$('list').append(b);$('combo').add(new Option(r.label,n))})
+function bank(){
+ $('soundlist').replaceChildren()
+ for(const b of lib.bank.filter(x=>!$('kind').value||x.name===$('kind').value)){
+ const row=document.createElement('div');row.innerHTML='<button>▶</button><small>'+b.id.slice(2,4)+'　'+b.note+'</small><button>配入</button><a download="'+b.file+'">WAV</a>'
+ row.firstChild.onclick=()=>audition(b.id);row.lastChild.href=asset(b.file)
+ row.children[2].onclick=()=>{try{let p=cfg();p._audio=[...lib.events(p),[b.id,Math.min(.999,where()),0]].sort((a,b)=>a[1]-b[1]);edit(p)}catch(e){showError(e)}}
+ $('soundlist').append(row)
+ }
+}
+$('kind').onchange=bank;$('group').onchange=filter;$('find').oninput=filter
+$('file').onchange=()=>{try{const f=$('file').files[0];if(!f)return;const u=URL.createObjectURL(f)
+ if($('slot').value==='host'){portrait=u;draw();return}
+ const p=cfg(),[group,index]=$('slot').value.split('-'),fpath='assets/img/'+f.name
+ if(!p[group])p[group]=lib.catalog[current][group].slice()
+ p[group][+index]=fpath;lib.settings(p);custom[fpath]=u;edit(p)
+ }catch(e){showError(e)}finally{$('file').value=''}}
+$('go').onclick=()=>play();$('stop').onclick=stop;$('combo').onchange=e=>choose(e.target.value)
+$('reset').onclick=()=>{delete edits[current];choose(current,true)}
+$('seek').oninput=()=>{stop();draw()};$('json').oninput=$('length').oninput=()=>{stop();if(draw())markers();controls()}
+$('mute').onclick=()=>{try{edit({...cfg(),_audio:[]})}catch(e){showError(e)}}
+$('copy').onclick=async()=>{if(!draw())return;try{await navigator.clipboard.writeText($('json').value);$('status').textContent='已复制镜头配置'}catch{$('expert').open=true;$('json').select();$('status').textContent='已选中，可按 Ctrl+C 复制'}}
+bank();choose('xy-cost')
+</script></body></html>

@@ -11,3 +11,6 @@ local.json
 out/
 
 projects-asr-*/
+
+# Only the versioned sound pack may be tracked.
+!template/assets/sfx/xy[0-9][0-9]_*.wav

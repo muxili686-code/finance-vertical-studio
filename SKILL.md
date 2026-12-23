@@ -12,3 +12,8 @@ description: Build 9:16 finance explainers from a speaker video and subtitles wi
 3. 运行 `node studio.mjs check 工程名`，自己查看联系表并抽帧。先交带原声的 720p 版本，未确认时不要执行正式导出。每次修改另存新版。
 4. 预览确认后再做音效与 1080p 正式导出。以实际检测结果、画面与听感验收，附上文件名、改动、自检、标题、简介和标签。默认不代发。
 
+
+
+## 动效与音效复用
+
+读取 [动效与声音使用指南](docs/xy/README.md)。用 xy-gallery.html 选择场景和试听。需要带音效的预览时追加 `--xy`，确认版导出时沿用同一选项。独立音效轨导入剪辑软件时，从 0 秒对齐。

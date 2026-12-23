@@ -52,10 +52,16 @@ function fonts(){
 function init(demo,story=false){
  if(fs.existsSync(dir))throw Error('工程已存在，请用新名称')
  let duration,beats,shots,host,video
- if(demo){
+ if(action==='series'){
+  const doc=f=>JSON.parse(fs.readFileSync(path.join(root,'docs',f),'utf8'))
+  shots=doc('series-shots.json')
+  const t=doc('series-timeline.json')
+  beats=t.beats
+  duration=t.duration
+ }else if(demo){
   const secs=3.5
   shots=FinanceFX.examples()
-  if(story)shots=shots.filter(s=>FinanceFX.list[s.scene].group==='图像')
+  if(story)shots=shots.filter(s=>['fx-object','fx-stages','fx-ticket','fx-receipt','fx-overlay','fx-duet','fx-pass'].includes(s.scene))
   duration=shots.length*secs
   beats=shots.map((s,i)=>{if(i<shots.length-1)s.until='@'+id(i+1)
     return cue(story?['这杯咖啡卖三十元','从原料到门店都要花钱','同一杯也能有两个价格','先算一笔原价订单','再看看销量怎么变','顾客又是怎么选的','看看优惠有什么条件'][i]:FinanceFX.list[s.scene].label,i*secs,(i+1)*secs,i)})
@@ -139,7 +145,7 @@ function qc(file){
  fs.writeFileSync(file+'.qc.json',JSON.stringify(result,null,2))
  if(result.black.length||result.edges.length)throw Error('有疑似黑帧或黑边，请按时间点复核')
 }
-function exportFilm(final){
+async function exportFilm(final){
  if(final&&!args.includes('--approved'))throw Error('先确认 720p 预览，再传 --approved')
  const size=final?1080:720,version=args[0]||'v1'
  if(!/^v[1-9]\d*$/.test(version))throw Error('版本示例 v1')
@@ -156,7 +162,7 @@ function exportFilm(final){
  render('--video','--h',size,'--workers','1','--out',out)
  const visual=path.join(out,'visual_'+size+'.mp4')
  if(host){
-  const wav=final?soundtrack(path.join(out,'mix_sfx.wav')):P('mix_master.wav')
+  const wav=args.includes('--xy')?(await (await import('./scripts/xy-track.mjs')).track(dir,{mix:true})).mix:final?soundtrack(path.join(out,'mix_sfx.wav')):P('mix_master.wav')
   ff('-i',visual,'-i',wav,'-c:v','copy','-c:a','aac','-b:a','192k','-af','apad','-shortest',file)
  }else fs.copyFileSync(visual,file,fs.constants.COPYFILE_EXCL)
  qc(file)
@@ -176,7 +182,8 @@ switch(action){
   fs.writeFileSync(P('assets/clips/counts.json'),JSON.stringify({...counts,[key]:count}))
   console.log(JSON.stringify({clip:[key,30,count]}));break
  }
- case 'story':case 'demo':if(!fs.existsSync(dir))init(true,action==='story');else if(read('config.json').host||read('shots.json').length!==(action==='story'?7:25))throw Error('同名工程已存在');render('--check');render('--sheet');break
+ case 'story':case 'demo':if(!fs.existsSync(dir))init(true,action==='story');else if(read('config.json').host||read('shots.json').length!==(action==='story'?7:FinanceFX.examples().length))throw Error('同名工程已存在');render('--check');render('--sheet');break
+ case 'series':init(true);render('--check');render('--sheet');break
  case 'init':init(false);break
  case 'check':render('--check');render('--sheet');break
  case 'still':render('--stills',args[0]||'0');break
@@ -184,9 +191,19 @@ switch(action){
   const out=P('out/mix-audition-'+Date.now()+'.wav')
   console.log(soundtrack(out));break
  }
- case 'preview':exportFilm(false);break
- case 'final':exportFilm(true);break
+ case 'xy-demo':{
+  if(fs.existsSync(dir))throw Error('请使用新的演示工程名')
+  const shots=JSON.parse(fs.readFileSync(path.join(root,'docs/xy/series.json'),'utf8'))
+  const time={duration:226.3,beats:[]}
+  mkdir('out')
+  write('shots.json',shots)
+  write('timeline.json',time)
+  console.log(await (await import('./scripts/xy-track.mjs')).track(dir))
+  break
+ }
+ case 'xy-sfx':console.log(await (await import('./scripts/xy-track.mjs')).track(dir,{mix:args.includes('--mix')}));break
+ case 'preview':await exportFilm(false);break
+ case 'final':await exportFilm(true);break
  case 'qc':qc(path.resolve(args[0]));break
- default:console.log('node studio.mjs demo | init NAME MP4 SRT | check NAME | still NAME 1,5 | preview NAME v1 | final NAME v1 --approved | qc NAME FILE')
+ default:console.log('node studio.mjs xy-demo NAME | xy-sfx NAME [--mix] | demo | init NAME MP4 SRT | check NAME | still NAME 1,5 | preview NAME v1 | final NAME v1 --approved | qc NAME FILE')
 }
-

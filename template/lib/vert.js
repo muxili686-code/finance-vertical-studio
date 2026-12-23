@@ -203,7 +203,7 @@ window.KIT_VERT={S,V,HOST,PAT,CC,ccard,topOf,ARCS,W,H,ZH,A,plain,pop,times,fitH,
   for(const b of K.F.T.beats??[])for(const part of String(b.text).split(/(?<=[，？：])/))if(plain(part).replace(/[，。？：]$/,'').length>15)K.warns.push(`句子 ${b.id} 里「${part}」有 ${part.length} 个字，竖屏字幕一行放不下（12–14 个字）：文案里加个逗号拆开`);
   const film0=K.film;
   K.film=async list=>{
-   const out=await film0(list);
+   const out=await film0(window.FinanceFX?.resolve?.(list)??list);
    const hz=out.filter(s=>!SCN(s.scene)).map(s=>s.scene);if(hz.length)K.warns.push(`竖屏片里用了横屏场景（${[...new Set(hz)].join('、')}）：它们按 1920×1080 画，在竖屏里会出框，换成 v- 开头的场景`);
    if(HOST.on){let run=0;for(const s of out){const has=s.scene.startsWith('v-host')||s.p._av||s.p._hostOn||((s.scene==='v-clip'||s.scene==='v-full')&&s.p.avatar!==false&&(s.scene==='v-clip'||s.p.avatar));
      if(has)run=0;else{run+=s.t1-s.t0;if(run>9)K.warns.push(`${s.t1.toFixed(1)} 秒前有 ${run.toFixed(1)} 秒完全没有她：参考片她占一半时间，隔几秒回到 v-host，或用 v-clip（角上有她的圆头像）`);}}}

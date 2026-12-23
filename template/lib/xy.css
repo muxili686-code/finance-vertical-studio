@@ -1,0 +1,15 @@
+.xy{position:absolute;inset:0 0 346px;overflow:hidden;color:#fffaf0;background:radial-gradient(ellipse at 25% 20%,#1c2c2c 0%,#111819 48%,#090d0e 92%)}
+.xy>div{position:absolute}
+.xy .num{font-family:Mont,Mi;font-weight:800;font-variant-numeric:tabular-nums}
+.xy .gl{color:#ffd087}
+.xy .mint{color:#98e2ce}
+.xy b{font-weight:700}
+.xy .lab{font-family:Mont,Mi;letter-spacing:4px}
+.xy .nums{font-family:Mont,Mi;font-weight:750}
+.xy .depth{text-shadow:0 6px 8px #0006,0 3px 3px #0008}
+.xy .stamp{color:#ff7963;letter-spacing:7px;border:8px solid currentColor;outline:2px solid currentColor;outline-offset:-16px;transform:rotate(-10deg);padding:23px 38px}
+.xy .dot{background:radial-gradient(#fff2 1px,transparent 2px) 0 0/24px 24px}
+.xy .tick{background:repeating-linear-gradient(90deg,#fff6 0px,#fff6 1px,transparent 2px,transparent 20px)}
+.xy .slip{background:#fff4db;clip-path:polygon(0% 0%,100% 0%,100% 98%,98% 100%,96% 98%,94% 100%,92% 98%,90% 100%,88% 98%,86% 100%,84% 98%,82% 100%,80% 98%,78% 100%,76% 98%,74% 100%,72% 98%,70% 100%,68% 98%,66% 100%,64% 98%,62% 100%,60% 98%,58% 100%,56% 98%,54% 100%,52% 98%,50% 100%,48% 98%,46% 100%,44% 98%,42% 100%,40% 98%,38% 100%,36% 98%,34% 100%,32% 98%,30% 100%,28% 98%,26% 100%,24% 98%,22% 100%,20% 98%,18% 100%,16% 98%,14% 100%,12% 98%,10% 100%,8% 98%,6% 100%,4% 98%,2% 100%,0% 98%);color:#171b1b}
+.xy .photo{overflow:hidden;background:#0b1213}
+.xy .photo img{position:absolute;max-width:none;display:block}

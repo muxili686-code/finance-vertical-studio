@@ -1,0 +1,644 @@
+[
+  {
+    "scene": "xy-opening",
+    "labels": [
+      "5",
+      "个消费陷阱"
+    ],
+    "props": [
+      7,
+      2,
+      4
+    ],
+    "zoom": 1.3,
+    "says": "保留叫停手势，再让三件实物与主标题分层入场",
+    "until": 5.266
+  },
+  {
+    "scene": "v-host",
+    "says": "问观众是不是也在买单",
+    "zoom": 1.47,
+    "until": 8
+  },
+  {
+    "scene": "xy-drain",
+    "labels": [
+      "会员",
+      "跟风",
+      "饭局"
+    ],
+    "props": [
+      7,
+      8,
+      4,
+      10
+    ],
+    "photos": [
+      12
+    ],
+    "avatar": true,
+    "says": "硬币从钱包流向日常开销，保留实体物件",
+    "until": 13.566
+  },
+  {
+    "scene": "xy-photo",
+    "photos": [
+      12
+    ],
+    "avatar": true,
+    "says": "空钱包作为前一镜的结果",
+    "until": 17.8
+  },
+  {
+    "scene": "v-host",
+    "says": "回到真人看提问和手势",
+    "zoom": 1.39,
+    "until": 21.033
+  },
+  {
+    "scene": "xy-chapter",
+    "number": 1,
+    "count": 5,
+    "title": "会员套餐",
+    "zoom": 1.25,
+    "says": "会员套餐，章节角标与手势同步",
+    "until": 25.533
+  },
+  {
+    "scene": "xy-fan",
+    "labels": [
+      "视频会员",
+      "健身年卡",
+      "咖啡储值"
+    ],
+    "props": [
+      8,
+      6,
+      "cup"
+    ],
+    "zoom": 1.32,
+    "says": "三种会员依口播在胸前依次出现",
+    "until": 29.8
+  },
+  {
+    "scene": "xy-lift",
+    "labels": [
+      "视频会员",
+      "健身年卡",
+      "咖啡储值",
+      "多买多省？",
+      "用得完吗？"
+    ],
+    "props": [
+      8,
+      6,
+      "cup"
+    ],
+    "photos": [
+      0
+    ],
+    "avatar": true,
+    "says": "将同一套会员卡移至上方，反问多买就省吗",
+    "until": 33.533
+  },
+  {
+    "scene": "xy-usage",
+    "labels": [
+      "视频会员",
+      "健身年卡",
+      "咖啡储值",
+      "计划到店",
+      "每周3次",
+      "实际到店",
+      "每周1次"
+    ],
+    "props": [
+      8,
+      6,
+      "cup"
+    ],
+    "photos": [
+      1
+    ],
+    "avatar": true,
+    "says": "比较计划与实际到店频率，数字只在口播说到时显示",
+    "until": 39.233
+  },
+  {
+    "scene": "v-host",
+    "says": "商家卖的究竟是什么",
+    "zoom": 1.31,
+    "until": 41.466
+  },
+  {
+    "scene": "v-host",
+    "says": "说出理想与实际之间的落差",
+    "zoom": 1.5,
+    "until": 45.033
+  },
+  {
+    "scene": "xy-gym",
+    "labels": [
+      "健身年卡",
+      "几千元",
+      "只去几次"
+    ],
+    "props": [
+      6
+    ],
+    "photos": [
+      1
+    ],
+    "avatar": true,
+    "says": "从会员卡切回真实场景，用卡片翻面表现反差",
+    "until": 49.933
+  },
+  {
+    "scene": "xy-expiry",
+    "labels": [
+      "咖啡储值",
+      "使用期限"
+    ],
+    "props": [
+      "cup"
+    ],
+    "photos": [
+      0
+    ],
+    "avatar": true,
+    "says": "换成同一张咖啡卡，曝光到期边界",
+    "until": 52.933
+  },
+  {
+    "scene": "v-host",
+    "says": "留提醒前的表情",
+    "zoom": 1.27,
+    "until": 54.733
+  },
+  {
+    "scene": "v-host",
+    "says": "看着观众问使用次数",
+    "zoom": 1.43,
+    "until": 57.766
+  },
+  {
+    "scene": "xy-pass",
+    "labels": [
+      "健身年卡",
+      "PASS"
+    ],
+    "props": [
+      6
+    ],
+    "zoom": 1.26,
+    "says": "三张卡连同优惠一起作废，随后离场",
+    "until": 60.6
+  },
+  {
+    "scene": "xy-chapter",
+    "number": 2,
+    "count": 5,
+    "title": "廉价商品",
+    "zoom": 1.4,
+    "says": "廉价商品，章节角标与手势同步",
+    "until": 62.8
+  },
+  {
+    "scene": "xy-tags",
+    "data": [
+      9.9,
+      39.9
+    ],
+    "props": [
+      2,
+      3
+    ],
+    "zoom": 1.25,
+    "says": "水杯和鞋子进入真人镜头，各自挂上价签",
+    "until": 68.166
+  },
+  {
+    "scene": "v-host",
+    "says": "留给你讲商品寿命",
+    "zoom": 1.42,
+    "until": 71.68
+  },
+  {
+    "scene": "xy-detail",
+    "marks": [
+      154,
+      976,
+      359,
+      248
+    ],
+    "props": [
+      1
+    ],
+    "photos": [
+      9
+    ],
+    "avatar": true,
+    "says": "特写起皮位置，为后面的 PU 包做铺垫",
+    "until": 74.9
+  },
+  {
+    "scene": "xy-formula",
+    "labels": [
+      "购入价",
+      "÷",
+      "使用年数",
+      "年均成本"
+    ],
+    "zoom": 1.29,
+    "says": "用一张有折线的纸条演示单价的摊分",
+    "until": 78.666
+  },
+  {
+    "scene": "xy-cost",
+    "data": [
+      [
+        "真皮包",
+        1000,
+        5
+      ],
+      [
+        "PU 包",
+        200,
+        1
+      ]
+    ],
+    "props": [
+      0,
+      1
+    ],
+    "photos": [
+      9
+    ],
+    "avatar": true,
+    "says": "先单独摊开五年，再和另一只包比较同一年成本",
+    "until": 87.866
+  },
+  {
+    "scene": "xy-result",
+    "data": [
+      [
+        "真皮包",
+        1000,
+        5
+      ],
+      [
+        "PU 包",
+        200,
+        1
+      ]
+    ],
+    "props": [
+      0,
+      1
+    ],
+    "zoom": 1.27,
+    "says": "把比较结果带回真人，手势出现时收掉道具",
+    "until": 91.6
+  },
+  {
+    "scene": "v-host",
+    "says": "消费建议留白",
+    "zoom": 1.45,
+    "until": 95.466
+  },
+  {
+    "scene": "xy-chapter",
+    "number": 3,
+    "count": 5,
+    "title": "潮流爆款",
+    "zoom": 1.28,
+    "says": "潮流爆款，章节角标与手势同步",
+    "until": 99.466
+  },
+  {
+    "scene": "xy-closet",
+    "photos": [
+      2,
+      13
+    ],
+    "avatar": true,
+    "says": "鞋子出现在货架，衣服接着出现",
+    "until": 101.933
+  },
+  {
+    "scene": "v-host",
+    "says": "当面问到冲动下单",
+    "zoom": 1.47,
+    "until": 104.133
+  },
+  {
+    "scene": "xy-collect",
+    "props": [
+      4
+    ],
+    "zoom": 1.26,
+    "says": "你说买了好多双，身边的鞋盒随之堆起来",
+    "until": 107.533
+  },
+  {
+    "scene": "xy-resale",
+    "labels": [
+      "二手转卖"
+    ],
+    "props": [
+      4
+    ],
+    "photos": [
+      2
+    ],
+    "avatar": true,
+    "says": "同一双鞋落灰，贴上二手吊签",
+    "until": 112.3
+  },
+  {
+    "scene": "v-host",
+    "says": "结合个人经历讲消费差异",
+    "zoom": 1.41,
+    "until": 115.02
+  },
+  {
+    "scene": "xy-season",
+    "labels": [
+      "一季"
+    ],
+    "photos": [
+      13,
+      3
+    ],
+    "avatar": true,
+    "says": "把流行服饰挂在眼前，换季时拉入经典款",
+    "until": 120.8
+  },
+  {
+    "scene": "xy-classic",
+    "labels": [
+      "好几年"
+    ],
+    "photos": [
+      13,
+      3
+    ],
+    "avatar": true,
+    "says": "衣橱换季后大衣留下",
+    "until": 125.266
+  },
+  {
+    "scene": "v-host",
+    "says": "爆款慎买的观点",
+    "zoom": 1.29,
+    "until": 128.3
+  },
+  {
+    "scene": "v-host",
+    "says": "保留收束时的神态",
+    "zoom": 1.48,
+    "until": 130.766
+  },
+  {
+    "scene": "xy-chapter",
+    "number": 4,
+    "count": 5,
+    "title": "消费习惯",
+    "zoom": 1.26,
+    "says": "消费习惯，章节角标与手势同步",
+    "until": 135.533
+  },
+  {
+    "scene": "xy-habits",
+    "props": [
+      5,
+      9
+    ],
+    "zoom": 1.35,
+    "says": "从口头列举转向实物，不盖住口型",
+    "until": 139.8
+  },
+  {
+    "scene": "xy-accumulate",
+    "props": [
+      5
+    ],
+    "photos": [
+      4,
+      15
+    ],
+    "avatar": true,
+    "says": "奶茶从一杯到很多杯，最后留下空杯",
+    "until": 144.966
+  },
+  {
+    "scene": "v-host",
+    "says": "讲述后续开销",
+    "zoom": 1.4,
+    "until": 149.166
+  },
+  {
+    "scene": "xy-deliver",
+    "props": [
+      5,
+      10
+    ],
+    "zoom": 1.28,
+    "says": "外卖和奶茶从左右进入，最后退出",
+    "until": 154.366
+  },
+  {
+    "scene": "v-host",
+    "says": "后续开支由本人说明",
+    "zoom": 1.48,
+    "until": 157.133
+  },
+  {
+    "scene": "xy-slip",
+    "labels": [
+      "消费账单",
+      "奶茶 / 年",
+      "上万元",
+      "保健品",
+      "好几千元"
+    ],
+    "props": [
+      5,
+      9
+    ],
+    "zoom": 1.26,
+    "says": "在朋友的故事上补一张逐行拉长的小票",
+    "until": 163.7
+  },
+  {
+    "scene": "v-host",
+    "says": "保留两个手势和总结",
+    "zoom": 1.43,
+    "until": 167.966
+  },
+  {
+    "scene": "xy-chapter",
+    "number": 5,
+    "count": 5,
+    "title": "无效社交",
+    "zoom": 1.29,
+    "says": "无效社交，章节角标与手势同步",
+    "until": 170.566
+  },
+  {
+    "scene": "xy-dinner",
+    "props": [
+      7
+    ],
+    "photos": [
+      6
+    ],
+    "avatar": true,
+    "says": "饭局画面停留，餐桌上浮现时间与支出两个符号",
+    "until": 173.566
+  },
+  {
+    "scene": "xy-hours",
+    "title": "每日通勤时间",
+    "data": [
+      [
+        "方案甲",
+        "不到",
+        1
+      ],
+      [
+        "方案乙",
+        "以上",
+        3
+      ]
+    ],
+    "photos": [
+      6
+    ],
+    "avatar": true,
+    "says": "用同一段时间标尺连接两句口播，不杜撰具体时刻",
+    "until": 182
+  },
+  {
+    "scene": "v-host",
+    "says": "回到真人讲述",
+    "zoom": 1.29,
+    "until": 185.933
+  },
+  {
+    "scene": "xy-night",
+    "props": [
+      11
+    ],
+    "photos": [
+      6,
+      14
+    ],
+    "avatar": true,
+    "says": "同一个晚上，饭局占据了本可以学习和工作的空间",
+    "until": 189.566
+  },
+  {
+    "scene": "v-host",
+    "says": "你说有价值的社交时保留眼神",
+    "zoom": 1.43,
+    "until": 193.4
+  },
+  {
+    "scene": "v-host",
+    "says": "让反问自然落下",
+    "zoom": 1.28,
+    "until": 195.666
+  },
+  {
+    "scene": "xy-motives",
+    "title": "五个消费陷阱",
+    "labels": [
+      "会员套餐",
+      "廉价商品",
+      "潮流爆款",
+      "消费习惯",
+      "无效社交",
+      "贪便宜",
+      "爱跟风",
+      "怕孤独"
+    ],
+    "props": [
+      6,
+      3,
+      4,
+      5,
+      10
+    ],
+    "photos": [
+      12
+    ],
+    "avatar": true,
+    "says": "五件东西回到原位，再按口播聚焦三个动机",
+    "until": 203.333
+  },
+  {
+    "scene": "v-host",
+    "says": "让观众听到判断",
+    "zoom": 1.33,
+    "until": 206.466
+  },
+  {
+    "scene": "v-host",
+    "says": "避大坑只在字幕中强调一次",
+    "zoom": 1.51,
+    "until": 207.833
+  },
+  {
+    "scene": "xy-quote",
+    "labels": [
+      "减少闲置",
+      "把时间留给自己",
+      ""
+    ],
+    "photos": [
+      7
+    ],
+    "avatar": true,
+    "says": "在书页上收束观点",
+    "until": 211.7
+  },
+  {
+    "scene": "v-host",
+    "says": "回到你本人讲行动建议",
+    "zoom": 1.28,
+    "until": 215.866
+  },
+  {
+    "scene": "xy-exchange",
+    "props": [
+      4,
+      5,
+      10,
+      11
+    ],
+    "photos": [
+      14
+    ],
+    "avatar": true,
+    "says": "从多余的消费回到书桌，扣回之前的实物",
+    "until": 221.666
+  },
+  {
+    "scene": "v-host",
+    "says": "保留本人最后的反问",
+    "zoom": 1.39,
+    "until": 223.233
+  },
+  {
+    "scene": "v-host",
+    "says": "收尾只用一行字幕和底部署名",
+    "zoom": 1.26,
+    "_audio": [
+      [
+        "xy55_close",
+        0.563091
+      ]
+    ]
+  }
+]

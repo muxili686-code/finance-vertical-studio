@@ -5,7 +5,20 @@ try{
  const page=await browser.newPage({viewport:{width:1320,height:860}})
  const errors=[];page.on('pageerror',e=>errors.push(e.message))
  await page.goto(new URL('../gallery.html',import.meta.url).href)
- assert.equal(await page.locator('#menu button').count(),25)
+ assert.equal(await page.locator('#menu button').count(),31)
+ for(const key of ['spread','swing','cascade','cross','fork','reprise']){
+  await page.locator('[data-name="fx-'+key+'"]').click()
+  const buttons=await page.locator('#phases button').all()
+  assert.ok(buttons.length>=2)
+  for(const btn of buttons){
+   await btn.click()
+   await page.locator('#scrub').evaluate(x=>{x.value=1000;x.dispatchEvent(new Event('input'))})
+   assert.equal(await page.locator('#status').innerText(),'')
+   assert.ok(await page.locator('#stage svg').count()>0)
+  }
+  await page.click('#reset')
+ }
+ await page.locator('[data-name="fx-spread"]').click()
  if(process.env.PREVIEW_CAPTURE)await page.screenshot({path:process.env.PREVIEW_CAPTURE})
  for(const el of await page.locator('#menu button').all()){
   await el.click()
@@ -20,6 +33,6 @@ try{
  await page.selectOption('#mobile','fx-flow')
  assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
  assert.deepEqual(errors,[])
- console.log('25 views, 3 themes, timeline, mobile layout passed')
+ console.log('31 views, 3 themes, timeline, mobile layout passed')
 }finally{await browser.close()}
 

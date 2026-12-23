@@ -44,6 +44,10 @@ function draw(p,u=1) {
  if(!Number.isInteger(focus)||focus< -1||focus>=d.length)throw Error('focus 为从 0 开始的数据索引')
  if(p.reveal!=null&&(num(p.reveal)<0||p.reveal>.84))throw Error('reveal 取 0–0.84')
  if(p.region && (!p.img || p.scene!=='fx-evidence'))throw Error('region 需与财报截图一起使用')
+ if(p.cues!=null){
+  const cc=rows(p.cues,1,7)
+  if(cc.some((x,i)=>num(x)<0||x>.98||(i>0&&x<=cc[i-1])))throw Error('cues 应在 0 到 0.98 之间递增，词锚点仅可用于工程')
+ }
  const body=spec.paint({p,d,l,k,step,focus,colors,A,B,C,D,E,fmt,v,unit,progress})
  const brow=txt(p.brow||spec.label,14)
  if(spec.group==='图像')return full(p,A,body)
@@ -218,12 +222,12 @@ def('kpi','指标变化','数据','labels 为两个时期，data 为 [[名称, �
 
 // Photo-led scenes use the same clock + typography but own their entire composition.
 const atlas='assets/studio/atlas.png',cup='assets/studio/cup.png'
-const pages=['harvest','roast','street','brew']
+const pages=['harvest','roast','street','brew','bullion','cargo','factory','warehouse']
 const photo=(key,x,y,w,h,scale=1)=>{
- const i=pages.indexOf(key)
+ const idx=pages.indexOf(key),i=idx%4
  if(i<0)return media(key,x,y,w,h,scale-1)
  const s=Math.max(w,h)*scale*1.012
- return `<svg x="${x}" y="${y}" width="${w}" height="${h}" overflow="hidden"><image x="${(w-s)/2-i%2*s}" y="${(h-s)/2-Math.floor(i/2)*s}" width="${s*2}" height="${s*2}" href="${atlas}"/></svg>`
+ return `<svg x="${x}" y="${y}" width="${w}" height="${h}" overflow="hidden"><image x="${(w-s)/2-i%2*s}" y="${(h-s)/2-Math.floor(i/2)*s}" width="${s*2}" height="${s*2}" href="${idx<4?atlas:'assets/studio/industry.png'}"/></svg>`
 }
 const cinema=(key,scale=1)=>photo(key,0,0,1080,1574,scale)+box(0,0,1080,1574,'url(#wash)')
 const hang=(s,x,y,r=0)=>`<g transform="translate(${x},${y}) rotate(${r})">${s}</g>`
@@ -305,23 +309,326 @@ art('pass','条件揭晓','data 为 [凭证标题, 条件, 结果]。在实拍�
 })
 
 
+
+// A named plate carries its content, never its timing or local animation state.
+const contentFields=['scene','title','summary','data','labels','labelsTop','source','img','prop','brow','unit','base','marks','theme','accent','decimals','avatar']
+function resolve(shots){
+ const saved=new Map(),id=v=>{if(typeof v!=='string'||!/^[\p{L}\p{N}_-]{1,36}$/u.test(v))throw Error('plate 与 recall 需为 1–36 字标识');return v}
+ return shots.map(s=>{
+  if(s.plate==null&&s.recall==null)return s
+  let o={...s}
+  if(s.recall!=null){
+   const prev=saved.get(id(s.recall))
+   if(!prev||s.scene!==prev.scene)throw Error('recall 必须引用前面同类镜头的 plate')
+   o={...JSON.parse(JSON.stringify(prev)),...s}
+  }
+  if(s.plate!=null){
+   if(!Object.hasOwn(list,s.scene)||saved.has(id(s.plate)))throw Error('plate 仅用于 fx 场景，名称不能重复')
+   saved.set(s.plate,Object.fromEntries(contentFields.filter(x=>Object.hasOwn(o,x)).map(x=>[x,o[x]])))
+  }
+  delete o.plate;delete o.recall
+  return o
+ })
+}
+const beat=(p,k,i,fallback,len)=>{
+ const at=p.cues?.[i]??fallback,next=p.cues?.[i+1]??1
+ return k(at,Math.min(len,Math.max(.001,next-at),1-at))
+}
+const tint=(a,s)=>a===0?'':`<g opacity="${clamp(a)}">${s}</g>`
+const scaleAt=(s,x,y,z)=>`<g transform="translate(${x} ${y}) scale(${z}) translate(${-x} ${-y})">${s}</g>`
+const hostLayer=p=>photo(p._hostSrc,0,0,1080,1574)+box(0,680,1080,894,'url(#low)')
+const broad=(p,z=1)=>p._hostSrc?hostLayer(p):cinema(p.img,z)
+const checkPhase=(p,allowed)=>{if(p.phase!=null&&!allowed.includes(p.phase))throw Error('phase 可选 '+allowed.join(' / '))}
+const strokeIn=(d,c,q,w=6)=>path(d,c,w,`pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-q}" stroke-linecap="round"`)
+
+// A single cutout bridges the question in the host's hands and the comparison.
+art('spread','实物价差','两组 [名称, 数值]，prop 传透明物件。phase 用 ask 提问或 answer 定量。三次 cues 分别对应左值、右值、差额。',
+ samplePhoto('同一杯咖啡','两种买法，差多少钱？',[['直接购买',32],['领券购买',9]],'brew',
+ {prop:cup,avatar:false,unit:'元',brow:'价格拆解',cues:[.05,.4,.74]}),({p,d,A,B,k,progress,v})=>{
+ rows(d,2,2);checkPhase(p,['ask','answer'])
+ d.forEach(r=>{rows(r,2,2);txt(r[0],7);if(num(r[1])<0)throw Error('实物价差只支持非负数')})
+ const ask=p.phase==='ask',host=!!p._hostSrc,qty=d.map(r=>r[1]),peak=Math.max(1e-10,...qty),a=beat(p,k,0,.05,.23),b=beat(p,k,1,.4,.22),c=beat(p,k,2,.74,.16)
+ const scale=10**(p.decimals??1),q=qty.map(x=>Math.round(x*scale))
+ if(!q.every(Number.isSafeInteger)||qty.some((x,i)=>Math.abs(x-q[i]/scale)>1e-9))throw Error('请调整 decimals 使显示精度与原值一致')
+ const obj=(cx,cy,size)=>shaded(media(p.prop,cx-size/2,cy-size/2,size,size,0,'meet'))
+ if(ask){
+  return broad(p,1.05)+(!host?cap(78,157,p.brow||p.title,A)+t(72,311,p.title,103,paper):'')+
+   part(a,obj(343,host?1060:758,host?505:630),115)+
+   part(b,hang(shaded(box(0,0,470,170,paper,3)+dot(28,86,11,ink)+mid(250,111,txt(p.labels?.[0]||'差多少？',9),76,ink,392)),495,host?943:771,-6),83)+
+   part(c,strokeIn('M550 1092Q740 1050 944 1060',A,c,9),host?0:-172)
+ }
+ if(host)throw Error('实物价差的真人版请用 phase: ask')
+ const leftH=405*qty[0]/peak*a,rightH=405*qty[1]/peak*b,Y=997
+ const stack=(i,h,u,col)=>{
+  const x=i?884:196,top=Y-h
+  return part(u,box(x-102,top,204,h,col,0,.18)+
+   loop(Array.from({length:Math.floor(h/14)}),(_,j)=>box(x-102,Y-9-14*j,204,8,col,1,.56+j*.014))+
+   box(x-107,top-4,214,7,col)+mid(x,top-50,v(qty[i]),96,col,273)+mid(x,1085,d[i][0],46,paper,267),30)
+ }
+ const y1=Y-leftH,y2=Y-rightH
+ const delta=v(Math.abs(q[0]-q[1])/scale)
+ return cinema(p.img,1.03+.08*progress)+box(0,0,1080,1574,'#071414',0,.56)+
+ cap(78,164,p.brow||'价格对照',A)+t(72,298,p.title,99,paper,'start',750,925)+
+ tint(c,`<path d="M298 ${y1} L782 ${y2} H298Z" fill="${A}" opacity=".18"/>`+
+ strokeIn(`M298 ${y1} L782 ${y2}`,paper,c,3))+
+ line(72,Y,1008,Y,'#e9e7df',2)+stack(0,leftH,a,B)+stack(1,rightH,b,A)+
+ obj(540,906-33*a,382+30*a)+
+ part(c,mid(540,1234,'相差 '+delta,81,A,598)+line(104,1206,217,1206,A,3)+line(863,1206,976,1206,A,3),25)
+})
+
+// Row and column views use exactly the same cell order in every cut.
+art('cross','逐项对照表','labels 填 2–4 项列名，data 各行为 [对象, ...各格文字]。phase 可用 ask、row、board。from/to 为已展示行数，column 指定总结列。',
+ samplePhoto('到货方式怎么选','急单先看时效，常规单再比价。',[
+  ['整车','次日','整批','1,800 元'],['零担','3 天','拼车','950 元'],['快递','2 天','小件','按重计费']
+ ],'warehouse',{labels:['时效','装载','运费'],column:0,brow:'运输方案',avatar:false}),
+ ({p,d,l,k,A,B,focus,progress})=>{
+ const n=rows(d,2,5).length,m=rows(l,2,4).length
+ checkPhase(p,['ask','row','board'])
+ l.forEach(x=>txt(x,6));d.forEach(r=>rows(r,m+1,m+1).forEach(x=>txt(x,9)))
+ const ask=p.phase==='ask',single=p.phase==='row',host=!!p._hostSrc
+ if(host&&!single)throw Error('真人底图仅支持单行 phase: row')
+ if(single&&focus<0)throw Error('单行对照需指定 focus')
+ const from=p.from??0,to=p.to??n,col=p.column??-1
+ if(![from,to,col].every(Number.isInteger)||from<0||from>to||to>n||col< -1||col>=m)throw Error('请检查对照表 from / to / column')
+ if(p.lift&&(!Number.isInteger(p.from)||from!==1||single||ask))throw Error('lift 用在已讲完第一行的总表，设置 from 为 1')
+ const lift=p.lift?k(0,.26):1
+ const left=65,tab=244,w=(950-tab)/m,X=j=>left+tab+w*(j+.5),Y=single?1028:1028-540*lift,h=single?192:192+(Math.min(243,632/n)-192)*lift,hdr=95
+ const reveal=ask?0:single?0:beat(p,k,to-from,.78,.13)
+ const shift=1-Math.min(1,progress*4),dark='#0b2124'
+ const head=box(left,Y-hdr,950,hdr,paper)+t(left+26,Y-32,txt(p.labelsTop||'方式',6),42,ink,'start',760,196)+
+ loop(l,(s,j)=>box(X(j)-w/2,Y-hdr,w,hdr,A,0,j===col?reveal:0)+mid(X(j),Y-32,s,43,ink,w-15))
+ const band=(i,row)=>{
+  const y=Y+row*h,active=single||(!ask&&i<to&&i>=from),u=single?1:ask||i>=to?0:i<from?1:beat(p,k,i-from,.05+.53*(i-from)/Math.max(1,to-from-1),.16)
+  const highlight=active?u*(1-(single?0:i+1<to?beat(p,k,i+1-from,.05+.53*(i+1-from)/Math.max(1,to-from-1),.18):reveal)):0
+  const rowCol=[A,B,'#adc7f7','#e6b69c','#c8c0e1'][i]
+  return box(left,y,950,h-2,dark,0,.96)+box(left,y,950,h-2,rowCol,0,.06+.18*highlight)+box(left,y,8,h-2,rowCol)+
+   t(left+24,y+h/2+16,d[i][0],48,rowCol,'start',720,198)+
+   loop(l,(_,j)=>{
+    const r=single?beat(p,k,j,.06+.62*j/(m-1),.16):u
+    return line(X(j)-w/2,y+16,X(j)-w/2,y+h-17,'#456161')+
+    box(X(j)-w/2+2,y,w-3,h-2,A,0,col===j?.91*reveal:0)+
+    tint(1-r,mid(X(j),y+h/2+17,'?',53,'#819595'))+
+    (r>0?part(r,mid(X(j),y+h/2+16,d[i][j+1],48,col===j&&reveal>.52?ink:white,w-17),35):'')
+   })
+ }
+ const group=head+(single?band(focus,0):loop(d,(_,i)=>!i||!p.lift?band(i,i):tint(k(.20,.12),band(i,i))))
+ const base=broad(p,1.05+progress*.035)
+ return base+(!host?box(0,0,1080,1574,'#041115',0,single?.14:.45)+cap(78,156,p.brow||'逐项对照',A)+t(71,292,p.title,94,paper,'start',750,923):'')+
+  hang(shaded(group),single?0:24*shift,single?54*shift:0,single?0:1.3*shift)+
+  (!ask&&!single&&to===n?part(reveal,mid(540,1230,p.summary,50,paper,944)):'')
+})
+
+// Turn a pair of photo captions into field footage, then bring them back over the host.
+art('fork','双线实景','两组 [图片, 关键词, 解释]。先点亮左侧，再切换右侧。phase 为 both 时两侧同时保留。可换真人底图。',
+ samplePhoto('交付卡在哪里','先找到延误的环节。',[['factory','生产端','产线排期'],['cargo','运输端','船期延误']],'warehouse',{brow:'现场追踪',avatar:false}),
+ ({p,d,k,A,B,progress})=>{
+ rows(d,2,2);checkPhase(p,['both','each'])
+ d.forEach(r=>{rows(r,3,3);txt(r[1],7);txt(r[2],11)})
+ const host=!!p._hostSrc,both=p.phase==='both'
+ const a=beat(p,k,0,.035,.17),b=beat(p,k,1,.5,.17),fin=beat(p,k,2,.85,.13)
+ const top=host?915:908
+ const face=host?hostLayer(p):cinema(p.img,1.04+progress*.04)+
+   tint(a,photo(d[0][0],0,0,1080,1574,1.02+.15*progress))+
+   tint(b,photo(d[1][0],0,0,1080,1574,1.14-.1*progress))+
+   box(0,0,1080,1574,'url(#wash)')+cap(76,159,p.brow||'现场',A)+t(68,292,p.title,96,paper,'start',730,933)
+ const cards=loop(d,([key,name,why],i)=>{
+  const u=i?b:a,c=i?B:A,q=both?u:i?b:a*(1-b+b*fin)
+  const x=i?563:68,y=top+(1-q)*29,rot=(i?1:-1)*(2.3+1.4*(1-u))
+  const piece=box(-6,-6,464,311,paper)+photo(key,0,0,452,299,1.09+.04*q)+
+  box(0,0,452,299,'#051110',0,.27)+box(0,0,452,299,'url(#low)')+
+  box(0,0,87,65,c)+mid(43,48,'0'+(i+1),38,ink)+
+  mid(226,184,name,65,white,408)+mid(226,259,why,39,c,404)
+  return part(u,hang(shaded(piece)+box(0,0,452,300,'#0c1718',0,.47*(1-q)),x,y,rot),76)
+ })
+ return face+cards
+})
+
+// Retain a quote, then strike only the assertion and stamp the revised finding.
+art('reprise','观点回扣','data 为 [提问或原说法, 结论]。phase 用 ask 留出悬念，复用该镜后用 answer 揭示。支持真人底图。',
+ samplePhoto('库存复盘','下一步要核对订单和发货记录。',['库存多就是滞销？','先看周转天数'],'warehouse',{avatar:false,brow:'经营观察'}),
+ ({p,d,k,A,progress})=>{
+ rows(d,2,2);txt(d[0],14);txt(d[1],14);checkPhase(p,['ask','answer'])
+ const ask=p.phase==='ask',host=!!p._hostSrc
+ const a=beat(p,k,0,.02,.16),q=ask?0:beat(p,k,1,.38,.12),r=ask?0:beat(p,k,2,.55,.16)
+ const y=host?932:731,dy=host?0:120
+ const lead=host?'':cap(77,164,p.brow||'回到问题',A)+t(70,299,p.title,93,paper,'start',750,915)
+ const w=Math.min(864,Math.max(365,Array.from(d[0]).length*74)),x=540-w/2
+ return broad(p,1+progress*.075)+(!host?box(0,0,1080,1450,'#080f0d',0,.25):'')+lead+
+   part(a,shaded(mid(540,y,d[0],82,white,906)),50)+
+   tint(q,strokeIn(`M${x} ${y-17} Q492 ${y-33} ${x+w} ${y-54}`,'#ff775f',q,12))+
+   part(r,hang(shaded(box(0,0,861,165,A,1)+mid(430,115,d[1],86,ink,812)),96,y+102+dy,-3.2+10*(1-r)),50)
+})
+
+
+
+// The event, band and points share a moving time axis. The path is built only up to the playhead.
+art('swing','走势转折','data 为 [[时间, 数值], …]。marks 指定事件和转折的下标，labels 填事件名。五个 cues 依次标记、展开、报数、继续、再报数。',
+ samplePhoto('门店日销量','新券上线后，销量先涨后回落。',[
+ ['6月1日',84],['6月2日',94],['6月3日',89],['6月4日',103],['6月5日',91],['6月6日',100],
+ ['6月7日',112],['6月8日',107],['6月9日',136],['6月10日',129],['6月11日',150],
+ ['6月12日',146],['6月13日',119],['6月14日',124],['6月15日',105]
+ ],'street',{unit:'杯',marks:[5,10],labels:['新券上线'],brow:'促销复盘',avatar:false,cues:[0,.2,.43,.58,.84]}),
+ ({p,d,l,k,A,B,D,fmt,v,unit,progress})=>{
+ rows(d,3,100);rows(l,1,1);txt(l[0],7);txt(unit,6)
+ const [a,b]=rows(p.marks,2,2),z=d.length-1
+ if(![a,b].every(Number.isInteger)||a<0||a>=b||b>=z)throw Error('marks 要依次指定事件、转折，转折后至少留一个点')
+ const vals=d.map(row=>{const [label,val]=rows(row,2,2);txt(label,9);if(num(val)<0)throw Error('走势转折仅支持非负值');return val})
+ if(!vals[a]||!vals[b])throw Error('两个区间的起始值都需大于零')
+ if(new Set(d.map(r=>r[0])).size!==d.length)throw Error('请按时间顺序填写不同的日期或时段')
+ const [pin,one,first,two,last]=[0,.2,.43,.58,.84].map((f,i)=>beat(p,k,i,f,[.14,.22,.11,.25,.12][i]))
+ const pos=a+(b-a)*one+(z-b)*two,ix=Math.floor(pos),mix=(x,y,q)=>x+(y-x)*q
+ const now=mix(vals[ix],vals[Math.min(ix+1,z)],pos-ix)
+ const left=76,right=840,top=637,bottom=1049,W=right-left,H=bottom-top
+ // Slide toward the left and widen the visible window while retaining the event.
+ const anchor=.68-.3*one-.22*two,span=mix(b-a,z-a,two)
+ const dx=Math.min(W*(1-anchor)/span,W/Math.max(1,pos))
+ const loc=Math.min(W*anchor,dx*a),X=i=>left+loc+dx*(i-a)
+ const lo=Math.min(...vals),hi=Math.max(...vals),pad=(hi-lo)*.15||hi*.1
+ const raw=(hi+pad-Math.max(0,lo-pad))/4,mag=10**Math.floor(Math.log10(raw))
+ const tick=Math.max(10**-(p.decimals??1),[1,1.5,2,2.5,3,4,5,6,8,10].find(x=>x*mag>=raw)*mag)
+ const min=Math.max(0,Math.floor((lo-pad)/tick)*tick),max=Math.ceil((hi+pad)/tick)*tick,Y=n=>bottom-H*(n-min)/(max-min)
+ const x=X(pos),y=Y(now),xa=X(a),xb=X(b)
+ const points=vals.slice(0,ix+1).map((n,i)=>(i?'L':'M')+X(i)+' '+Y(n)).join(' ')+' L'+x+' '+y
+ const sign=(s,e)=>vals[e]<vals[s]?D:vals[e]>vals[s]?B:paper
+ const delta=(s,e)=>{
+   const n=100*(vals[e]-vals[s])/vals[s],abs=Math.abs(n)
+   if(!Number.isFinite(n))throw Error('请调整数值单位')
+   return (n<0?'−':n>0?'+':'')+(abs>0&&abs<.05?'<0.1':abs.toLocaleString('en-US',{maximumFractionDigits:1}))+'%'
+ }
+ const tag=(s,e,alpha)=>{
+   if(alpha<=0)return ''
+   const c=sign(s,e)
+   return part(alpha,t(70,442,delta(s,e),161,c,'start',760,630)+
+   end(1004,369,d[s][0]+' — '+d[e][0],35,paper,337)+
+   end(1004,437,fmt(vals[s])+' → '+v(vals[e]),45,white,337),16)
+ }
+ const fade=first*(1-Math.min(1,two*2)),showBase=(1-first)*(1-two)
+ const band=(s,e,q,opacity)=>{
+   if(opacity<=0)return ''
+   const c=sign(s,e),w=X(e)-X(s),fill=w*q
+   return part(opacity,box(X(s),top,fill,H,c,0,.13)+box(X(s),top,fill,5,c)+
+     path(`M${X(s)} ${top}v${H}M${X(s)+fill} ${top}v${H}`,c,2,'stroke-dasharray="9 8"'),0)
+ }
+ const axis=loop(Array.from({length:1+Math.round((max-min)/tick)},(_,i)=>i*tick/(max-min)),q=>{
+   const h=bottom-H*q
+   return path(`M${left} ${h}H${right}`,'#efeadb',1.5,'stroke-opacity=".28" stroke-dasharray="6 7"')+
+     end(1005,h+11,fmt(mix(min,max,q)),32,'#d0d7d5',139)
+ })
+ const ex=Math.max(190,xa),endLabel=pos>=z?z:pos>=b&&two<.01?b:ix
+ return cinema(p.img,1.06+progress*.08)+
+ `<defs><linearGradient id="swDark" x2="0" y2="1"><stop stop-color="#030f13" stop-opacity=".24"/><stop offset=".43" stop-color="#041214" stop-opacity=".73"/><stop offset="1" stop-color="#040d10" stop-opacity=".91"/></linearGradient>
+ <linearGradient id="swGold" x2="0" y2="1"><stop stop-color="${A}" stop-opacity=".42"/><stop offset="1" stop-color="${A}" stop-opacity="0"/></linearGradient>
+ <clipPath id="swClip"><rect x="${left}" y="${top-3}" width="${W+4}" height="${H+7}"/></clipPath></defs>`+
+ box(0,0,1080,1450,'url(#swDark)')+cap(78,139,p.brow||'走势观察',A)+t(73,247,p.title,100,paper,'start',740,910)+
+ part(showBase,t(74,438,v(vals[a]),141,A,'start',750,740),0)+tag(a,b,fade)+tag(b,z,last)+
+ part(Math.min(1,two*2)*(1-last),t(74,436,v(vals[b]),135,A,'start',750,740),0)+
+ line(77,518,1005,518,'#9ba69d',1.6)+t(76,581,d[a][0]+'   /   '+l[0],39,white,'start',620,637)+end(1004,580,'单位 · '+unit,32,'#d0d7d5',248)+axis+
+ `<g clip-path="url(#swClip)">`+
+ band(a,b,one,fade)+band(b,z,two,last)+
+ `<path fill="url(#swGold)" d="${points} L${x} ${bottom} L${X(0)} ${bottom}Z"/>`+
+ path(points,A,20,'stroke-opacity=".11"')+path(points,A,6,'stroke-linecap="round"')+'</g>'+
+ part(pin,path(`M${xa} ${top}V1106 L${ex} 1142`,paper,2.5,'stroke-dasharray="7 6"')+
+ dot(xa,Y(vals[a]),12,ink)+dot(xa,Y(vals[a]),8,paper)+
+ box(ex-126,1142,252,78,paper,3)+mid(ex,1195,l[0],38,ink,224),0)+
+ (two>0?dot(xb,Y(vals[b]),10,A):'')+dot(x,y,29,A,.23)+dot(x,y,13,A)+dot(x,y,6,white)+
+ (x-ex>392?end(x+15,1113,d[endLabel][0],35,paper,237):'')
+})
+
+
+
+// Progressive image chain. Hold a partial state across a cut by starting the
+// next shot at the previous 'to'. Geometry is a pure function of local time.
+art('cascade','图解传导链','2–5 组 [图片, 动作, 短说明]。from / to 为起止已讲项数，cues 对应本镜新增项，最后可加回全景时间。',
+ samplePhoto('一杯咖啡为何涨价','门店也可以自行承担部分成本。',[
+  ['harvest','产地减产','可供出口的咖啡豆减少'],
+  ['roast','采购价上涨','烘焙商买豆更贵'],
+  ['brew','原料成本增加','每杯咖啡用豆量不变'],
+  ['street','门店可能提价','部分成本转给顾客']
+ ],'street',{brow:'成本传导',avatar:false}),
+ ({p,d,k,A})=>{
+ rows(d,2,5)
+ const n=d.length,from=p.from??0,to=p.to??n,m=to-from
+ if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to>n||from>to)throw Error('传导链须满足 0 ≤ from ≤ to ≤ 项数')
+ const pad=x=>String(x).padStart(2,'0')
+ const start=i=>.036+.655*i/Math.max(1,m-1)
+ const reveal=d.map((row,i)=>{
+  const [key,label,detail]=rows(row,3,3)
+  if(!pages.includes(key))safeMedia(txt(key,220))
+  txt(label,8);txt(detail,14)
+  return i<from?1:i>=to?0:beat(p,k,i-from,start(i-from),.08)
+ })
+ const close=m?beat(p,k,m,.835,.155):1
+ const zoom=reveal.map((v,i)=>i>=from&&i<to?v*(1-(i===to-1?close:reveal[i+1])):0)
+ const lit=zoom.reduce((a,b)=>a+b,0),count=reveal.reduce((s,q)=>s+q,0)
+ const gap=12,span=880,unit=(span-gap*(n-1))/n,stretch=Math.min(162,unit*.77)
+ const X=107,top=275
+ let y=top
+ const panels=d.map((_,i)=>{
+  const h=unit+(zoom[i]-lit/n)*stretch
+  const row={y,h,mid:y+h*.5};y+=h+gap
+  return row
+ })
+ const dark='#08171b',hi='#fdf9ee'
+ const defs=`<defs>
+ <linearGradient id="chainInk"><stop stop-color="${dark}"/><stop offset=".29" stop-color="${dark}" stop-opacity=".95"/><stop offset=".58" stop-color="${dark}" stop-opacity=".45"/><stop offset=".84" stop-color="${dark}" stop-opacity=".02"/></linearGradient>
+ <linearGradient id="chainFlare"><stop stop-color="${A}" stop-opacity=".68"/><stop offset=".55" stop-color="${A}" stop-opacity=".12"/><stop offset="1" stop-color="${A}" stop-opacity="0"/></linearGradient>
+ <pattern id="chainHatch" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M0 15L15 0" stroke="white" stroke-width="1.4" opacity=".1"/></pattern>
+ </defs>`
+ const header=line(76,102,137,102,A,6)+t(159,114,p.brow||'传导路径',35,A,'start',650,570)+
+ end(1000,116,pad(Math.round(count))+' / '+pad(n),43,A,215)+
+ t(70,224,p.title,85,hi,'start',750,919)
+ const rail=loop(panels,({mid:cy},i)=>{
+  if(!i)return ''
+  const a=panels[i-1].mid+18,b=cy-18,Y=a+(b-a)*reveal[i]
+  return path(`M${X} ${a} V${b}`,'#92a3a8',2,'stroke-dasharray="4 7"')+
+   line(X,a,X,Y,A,3)+part(reveal[i],path(`M${X-9} ${Y-15} l9 12 9 -12`,A,4),0)
+ })
+ const strips=loop(d,([key,label,detail],i)=>{
+  const {y,h,mid:cy}=panels[i],q=reveal[i],z=zoom[i],x=167-11*z,w=843+22*z
+  const wait=box(x,y,w,h,dark,0,.72)+box(x,y,w,h,'url(#chainHatch)')+
+   t(x+33,cy+18,pad(i+1),57,'#8d9c9e','start',700,123)+
+   line(x+158,cy,x+350,cy,'#354447',8)+line(x+367,cy,x+415,cy,'#354447',8)
+  const marker=dot(X,cy,14,'#3e5052')+dot(X,cy,8+6*q,A,q)+
+   dot(X,cy,25,A,.17*z)+`<circle cx="${X}" cy="${cy}" r="${24+3*z}" opacity="${z}" fill="none" stroke="${A}" stroke-width="2"/>`
+  if(q===0)return marker+wait
+  const slide=1-q,flow=cy+2,zoomPic=1.03+z*.105+slide*.085
+  const artboard=box(0,0,w,h,dark)+photo(key,w*.24,0,w*.76,h,zoomPic)+box(0,0,w,h,'url(#chainInk)')+
+   box(0,0,w,h,dark,(0),.28*lit*(1-z))+
+   box(0,0,w,2+2*z,'url(#chainFlare)')+box(0,0,4+3*z,h,A,0,.33+.67*z)+
+   t(37,h*.5-6-7*z,label,61+11*z,z>.5?A:hi,'start',750,506+39*z)+
+   t(39,h*.5+48+9*z,detail,37+5*z,'#dbe5e1','start',520,510+25*z)
+  return marker+(q<1?wait:'')+
+   `<svg x="${x}" y="${y}" width="${w*q}" height="${h}" overflow="hidden">${artboard}</svg>`+
+   box(x+w*q-3,y,3,h,A,0,4*q*slide)
+ })
+ const takeaway=to<n||close===0?'':part(close,line(76,1214,119,1214,A,5)+t(146,1229,p.summary,43,hi,'start',620,862),16)
+ return defs+cinema(p.img||d[0][0],1.04+.055*lit)+box(0,0,1080,1574,dark,0,.78)+header+rail+strips+takeaway
+})
+
+
 function examples(){return Object.entries(list).map(([scene,s])=>({scene,...JSON.parse(JSON.stringify(s.example)),says:s.example.summary}))}
 function frame(p,sec,duration){
  let start=p.delay??0,span=p.span??(duration-start)
  if(num(start)<0||num(span)<=0||start+span>duration+.001)throw Error('delay 与 span 必须落在镜内')
  return draw({...p,_sec:Math.max(0,sec)},(sec-start)/span)
 }
-g.FinanceFX={list,draw,examples,frame,themes}
+g.FinanceFX={list,draw,examples,frame,themes,resolve}
 if(g.KIT_VERT) for(const [scene,s] of Object.entries(list)){
  g.KIT_VERT.S(scene,{av:true,real:p=>!!(p.img||p.clip),minDur:2,says:s.label,
- need:['title','data','summary','source'],help:{title:'标题',data:s.shape,summary:'结论',source:'来源或示例说明',avatar:'右上角头像',labels:'辅助标签',base:'基准值',unit:'单位',theme:'gold jade blue',accent:'强调色',decimals:'保留小数',focus:'重点行索引',img:'本地图片',region:'[原宽,原高,x,y,标记宽,标记高]',brow:'眉题',at:'字幕时间锚点',delay:'镜内延迟秒',span:'动画秒数',clip:'实拍帧序列',prop:'透明商品图',reveal:'揭晓进度',presenter:'真人底图'},
+ need:['title','data','summary','source'],help:{title:'标题',data:s.shape,summary:'结论',source:'来源或示例说明',avatar:'右上角头像',labels:'辅助标签',base:'基准值',unit:'单位',theme:'gold jade blue',accent:'强调色',decimals:'保留小数',focus:'重点行索引',img:'本地图片',region:'[原宽,原高,x,y,标记宽,标记高]',brow:'眉题',at:'字幕时间锚点',delay:'镜内延迟秒',span:'动画秒数',clip:'实拍帧序列',prop:'透明商品图',reveal:'揭晓进度',presenter:'真人底图',from:'已讲项数',to:'讲完项数',cues:'时间点数组',marks:'事件和转折的索引',column:'高亮列',phase:'镜头阶段',labelsTop:'行头名称',lift:'把首行升入总表'},
  draw(p,c){
-   const cfg={...p}; if(p.presenter&&['fx-object','fx-pass'].includes(scene)&&g.KIT_VERT.HOST.on){p._av=false;p._hostOn=true}
+   const cfg={...p}
+   const useHost=p.presenter&&['fx-object','fx-pass','fx-spread','fx-cross','fx-fork','fx-reprise'].includes(scene)&&g.KIT_VERT.HOST.on
+   if(useHost){p._av=false;p._hostOn=true}
    if(p.at!=null){
     cfg.delay=c.at(p.at)-c.t0
     if(cfg.delay<0||cfg.delay>=c.d)throw Error('at 必须在本镜内')
    }
-   frame(cfg,0,c.d);return t=>frame(cfg.presenter&&['fx-object','fx-pass'].includes(scene)&&g.KIT_VERT.HOST.on?{...cfg,_hostSrc:g.KIT_VERT.roomSrc(t)}:cfg,t-c.t0,c.d)
+   if(cfg.cues!=null){
+    const delay=cfg.delay??0,span=cfg.span??(c.d-delay)
+    cfg.cues=rows(cfg.cues,1,7).map(x=>typeof x==='string'&&x.startsWith('@')?(c.at(x)-c.t0-delay)/span:x)
+   }
+   frame(useHost?{...cfg,_hostSrc:g.KIT_VERT.roomSrc(c.t0)}:cfg,0,c.d);return t=>frame(useHost?{...cfg,_hostSrc:g.KIT_VERT.roomSrc(t)}:cfg,t-c.t0,c.d)
   }
  })
 }

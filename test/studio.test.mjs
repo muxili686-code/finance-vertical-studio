@@ -5,9 +5,9 @@ import '../template/lib/finance-fx.js'
 import {parseSrt} from '../scripts/timing.mjs'
 const fx=globalThis.FinanceFX
 const sample=(key,over={})=>({...fx.examples().find(p=>p.scene==='fx-'+key),...over})
-test('25 additions, 49 legacy registrations and matching standalone gallery',()=>{
+test('31 additions, 49 legacy registrations and matching standalone gallery',()=>{
  const lib=f=>fs.readFileSync('template/lib/'+f+'.js','utf8')
- assert.equal(Object.keys(fx.list).length,25)
+ assert.equal(Object.keys(fx.list).length,31)
  assert.equal(new Set([...(lib('vert')+lib('vpro')).matchAll(/S\('(vp?-[\w-]+)'/g)].map(m=>m[1])).size,49)
  assert.ok(fs.readFileSync('gallery.html','utf8').replaceAll('\r','').includes(lib('finance-fx').replaceAll('\r','')))
 })
@@ -36,5 +36,38 @@ test('UTF-8 SRT, overlapping cues, segmentation, character positions',()=>{
  const [a,b]=parseSrt(s,3)
  assert.equal(a.id,'b01');assert.equal(a.text.length,a.chars.length);assert.ok(a.text.includes('，'));assert.equal(b.chars[1][1],2.5)
  assert.throws(()=>parseSrt(s.replace('02.000 -->','01.000 -->'),3))
+})
+
+
+test('partial chain and table stay hidden until their cues',()=>{
+ const chain=sample('cascade',{to:2})
+ const a=fx.draw(chain,1)
+ assert.match(a,/采购价上涨/);assert.doesNotMatch(a,/原料成本增加/)
+ const b=fx.draw({...chain,from:2,to:4},0)
+ assert.equal(b,a)
+ const board=sample('cross',{phase:'ask'})
+ assert.doesNotMatch(fx.draw(board,1),/1,800 元/)
+ assert.match(fx.draw({...board,phase:'board'},1),/1,800 元/)
+ assert.throws(()=>fx.draw(sample('cross',{column:3}),1))
+})
+test('recall is seekable, typed and independent from shot timing',()=>{
+ const base={...sample('spread'),plate:'cup',phase:'ask',until:'@b02',presenter:true}
+ const [a,_,b]=fx.resolve([base,{scene:'v-host'},{scene:'fx-spread',recall:'cup',says:'读出差价'}])
+ assert.deepEqual(a.data,b.data)
+ assert.notEqual(a.data,b.data)
+ for(const s of ['until','phase','cues','presenter','plate','recall'])assert.equal(b[s],undefined)
+ assert.match(fx.draw(b,1),/相差 23元/)
+ assert.throws(()=>fx.resolve([base,base]))
+ assert.throws(()=>fx.resolve([{scene:'fx-spread',recall:'cup'}]))
+ assert.throws(()=>fx.resolve([base,{scene:'fx-cross',recall:'cup'}]))
+})
+test('swing percentage intervals, range checks and media safety',()=>{
+ const s=sample('swing')
+ assert.match(fx.draw(s,.55),/\+50%/)
+ assert.doesNotMatch(fx.draw(s,.55),/−30%/)
+ assert.match(fx.draw(s,1),/−30%/)
+ for(const cfg of [{marks:[0,0]},{marks:[5,14]},{cues:[.7,.2]},{cues:[1]}])assert.throws(()=>fx.draw({...s,...cfg}))
+ assert.throws(()=>fx.draw(sample('spread',{prop:'../bad.png'})))
+ assert.throws(()=>fx.draw(sample('cascade',{to:10})))
 })
 
