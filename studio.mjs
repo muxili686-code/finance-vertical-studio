@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url'
 import {spawnSync} from 'node:child_process'
 import {cue,id,parseSrt} from './scripts/timing.mjs'
 import './template/lib/finance-fx.js'
+import './template/lib/finance-geo-doc.js'
 const root=path.dirname(fileURLToPath(import.meta.url))
 const [action,name=process.argv[2]==='story'?'story':'demo',...args]=process.argv.slice(2)
 if(!/^[\p{L}0-9_-]+$/u.test(name))throw Error('工程名使用中文、字母、数字、连字符或下划线')

@@ -29,7 +29,7 @@ const def=(key,label,group,shape,example,paint)=>{list['fx-'+key]={label,group,s
 const sample=(title,summary,data,unit='',labels=[])=>({title,summary,data,unit,labels,source:'模拟数据 · 仅作演示'})
 function draw(p,u=1) {
  const spec=list[p.scene];if(!Object.hasOwn(list,p.scene))throw Error('未知场景')
- if(spec.group!=='图像'&&!['fx-evidence','fx-footage','fx-chapter'].includes(p.scene)&&p.img)throw Error('此场景不支持图片');
+ if(spec.group!=='图像'&&!['fx-evidence','fx-footage','fx-chapter','fx-webshot','fx-docpage','fx-worldmap'].includes(p.scene)&&p.img)throw Error('此场景不支持图片');
  const pal=themes[p.theme||'gold'];if(!Object.hasOwn(themes,p.theme||"gold")||!Array.isArray(pal))throw Error('主题 gold / jade / blue')
  const [bg,,B,C,D,E]=pal,A=color(p.accent||pal[1]),colors=[A,B,C,D,E]
  const n=p.decimals??1

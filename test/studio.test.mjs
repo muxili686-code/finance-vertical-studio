@@ -2,12 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import '../template/lib/finance-fx.js'
+import '../template/lib/finance-geo-doc.js'
 import {parseSrt} from '../scripts/timing.mjs'
 const fx=globalThis.FinanceFX
 const sample=(key,over={})=>({...fx.examples().find(p=>p.scene==='fx-'+key),...over})
-test('31 additions, 49 legacy registrations and matching standalone gallery',()=>{
+test('35 fx scenes (31 original + 4 new), 49 legacy registrations and matching standalone gallery',()=>{
  const lib=f=>fs.readFileSync('template/lib/'+f+'.js','utf8')
- assert.equal(Object.keys(fx.list).length,31)
+ assert.equal(Object.keys(fx.list).length,35)
  assert.equal(new Set([...(lib('vert')+lib('vpro')).matchAll(/S\('(vp?-[\w-]+)'/g)].map(m=>m[1])).size,49)
  assert.ok(fs.readFileSync('gallery.html','utf8').replaceAll('\r','').includes(lib('finance-fx').replaceAll('\r','')))
 })

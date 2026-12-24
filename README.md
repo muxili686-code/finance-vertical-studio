@@ -78,6 +78,7 @@ node studio.mjs final episode01 v1 --approved
 ## 文档与再开发
 
 - [31 个新增组件与 49 个基础场景](docs/components.md)
+- 本地预览新增（未上传）：[新增 4 个组件：网页取证、整页荧光笔、地图航线、股权穿透](docs/geo-doc-scenes.md)（`fx-` 场景共 35 个，配色仍用 gold/jade/blue）
 - [从收片到交付的流程、音效与检查](docs/production.md)
 - [给制作助手的项目指引](SKILL.md)
 - 修改 `template/lib/finance-fx.js` 或 `scripts/gallery.html` 后运行 `node scripts/gallery.mjs`，再运行 `npm test`。镜表只使用可信本地输入，旧场景允许 HTML，勿直接运行来路不明的工程或镜表。

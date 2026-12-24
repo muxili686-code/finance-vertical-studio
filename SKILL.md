@@ -17,3 +17,7 @@ description: Build 9:16 finance explainers from a speaker video and subtitles wi
 ## 动效与音效复用
 
 读取 [动效与声音使用指南](docs/xy/README.md)。用 xy-gallery.html 选择场景和试听。需要带音效的预览时追加 `--xy`，确认版导出时沿用同一选项。独立音效轨导入剪辑软件时，从 0 秒对齐。
+
+## 新增 4 个组件（本地预览版）
+
+先读 [docs/geo-doc-scenes.md](docs/geo-doc-scenes.md)。新增 `fx-webshot` 网页取证、`fx-docpage` 整页荧光笔、`fx-worldmap` 地图航线（底图用 `scripts/mapshot.mjs` 从天地图生成，Key 只从环境变量 `TIANDITU_TK` 读，不内置）、`fx-graph` 股权穿透。配色沿用工程原有 `theme`（gold/jade/blue），不做额外主题。网页截图与高亮框可用 `scripts/webshot.mjs` 生成；旧工程不自动更新 `lib/` 模板，需在新建工程或同步 `lib/` 后使用。
