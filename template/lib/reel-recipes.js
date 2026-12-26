@@ -1,0 +1,241 @@
+// Linked scene examples are stored without time codes, so they can be recut against a new take.
+(function(R){
+'use strict'
+const recipes={}
+const scene=(name,changes={})=>({...R.catalog['rv-'+name].example,...changes})
+function put(id,name,parts){
+ recipes[id]={name,shots:parts.map(item=>typeof item==='string'?scene(item):scene(...item))}
+}
+put('coffee','门店生意 · 多卖就多赚吗',[
+ ['ask',{title:'一杯能赚多少？',data:[['先看一天的流水']],says:'多卖咖啡就能多赚吗'}],
+ ['price',{brow:'门店生意  / 01 流水',says:'每杯二十，一天卖五百杯'}],
+ ['field',{says:'这还只是销售收入',_audio:[],data:[['门店成本','从原料开始扣']],title:'钱还要花在哪'}],
+ ['cost',{brow:'门店生意  / 02 成本',data:[['原料',40],['人工',26],['房租',22]],says:'每百元还得扣掉八十八元'}],
+ ['even',{brow:'门店生意  / 03 盈亏',title:'一天卖多少杯能保本',hero:true,says:'一天要卖四百杯才保本'}],
+ ['close',{says:'多卖之前先算单位贡献',title:'一杯能赚多少？',data:[['单杯贡献十二元','还要覆盖固定成本']]}]
+])
+put('earnings','公司财报 · 利润和现金',[
+ ['news',{title:'利润和现金同步吗',data:[['本季财报','样本公司公布业绩']],img:'工厂',says:'利润增长现金也会增长吗'}],
+ ['bridge',{data:[['上期',100],['销量',38],['运费',-10],['租金',-8]],hero:true}],
+ ['cash',{says:'一百二十万利润对应七十二万现金'}],
+ ['fact',{data:[['经营现金流低于净利润','可能有应收款增加','对照应收账款附注']]}],
+ ['rule',{title:'还要观察下一季',data:[['核对回款变化','一次背离不足以下判断']],says:'别只看一个季度'}]
+])
+put('trade','商业模式 · 钱与货怎么走',[
+ ['ask',{title:'谁收走了货款？',data:[['沿着一笔订单找']],says:'顾客买单钱先到谁手里'}],
+ 'swap',['roles',{hero:true}],'quote',['rule',{title:'留意结算时间',data:[['按实际合同核对','订单完成不等于已收款']],says:'别忘了核对结算周期'}]
+])
+put('industry','产业链 · 从工厂到港口',[
+ ['chapter',{data:[['01','订单卡在哪里']],title:'交付时间',img:'工厂',says:'这批货为什么还没到'}],
+ ['inspect',{says:'先看生产现场'}],['bottle',{hero:true}],'window','route',
+ ['rule',{title:'瓶颈会变化',data:[['工序串联且无库存缓冲','还要核实临时停机']],says:'别忘了临时停机',img:'仓库'}]
+])
+put('policy','政策解读 · 日期和适用范围',[
+ ['news',{title:'新规从哪天算',data:[['三月一日','示例细则公布']],img:'书桌',says:'公告日就是生效日吗',source:'虚构政策演示'}],
+ ['quote',{title:'先找生效条款',data:[['这份示例办法自','四月一日','起施行']],source:'虚构政策演示',says:'原文写的是四月一日'}],
+ ['calendar',{hero:true}],
+ ['check',{data:[['生效日期','四月一日'],['适用范围','试点门店'],['过渡安排','另查附件']],says:'确认范围再看过渡安排'}]
+])
+put('growth','增长复盘 · 价格与销量',[
+ ['before',{says:'到店外送差了六元'}],['drivers',{hero:true}],['mix',{title:'渠道份额怎么变',says:'还要对照两个渠道的占比'}],
+ ['rule',{title:'拆解的前提',data:[['保持商品规格一致','同口径对比两个时期']],says:'别把规格差异算成涨价'}]
+])
+put('risk','情景推演 · 客流压力',[
+ ['question',{title:'门店如何保本',data:[['先看人流','先算成本','两个条件都得看']],says:'保本要看哪些条件'}],
+ ['even',{hero:true}],'scenario',
+ ['rule',{title:'这是条件推演',data:[['单价和成本保持不变','实际客流尚未确定']],says:'结果要跟着假设一起看'}]
+])
+put('macro','宏观传导 · 从运费到消费',[
+ ['lens',{says:'运费变化怎么影响个人'}],
+ ['window',{title:'先看运费',data:[['同航线、同规格再比较']],says:'先比较同一条航线'}],
+ ['chain',{title:'运费如何传导',data:[['航运','报价走高'],['进口','到岸成本增加'],['零售','或调整售价']],hero:true,says:'运输成本可能影响零售价'}],
+ ['fork',{title:'涨价必然发生吗',data:[['库存充足','暂缓调价'],['库存不足','重新议价']],says:'库存影响调价速度'}]
+])
+put('product','产品选择 · 省钱回本',[
+ ['ask',{prop:'电视',title:'贵一点值得吗？',data:[['先算差价']],says:'多付的钱多久能收回'}],
+ ['before',{prop:'电视',title:'两款设备对照',data:[['基础款',1200],['节能款',4800]],source:'虚构设备报价',says:'节能款贵三千六百元'}],
+ ['saving',{hero:true}],
+ ['close',{prop:'电视',title:'贵一点值得吗？',data:[['每月节省二百四十元','十五个月收回差价']],says:'前提是每月真能省下来'}]
+])
+put('store','门店数据 · 高峰时段',[
+ ['field',{img:'街景',title:'何时最忙',data:[['门店观察','拆开早午晚看']],says:'把一天拆成三个时段'}],
+ ['heat',{hero:true}],['limit',{title:'晚间订单预警',data:[['周一',39],['周二',48],['周三',55],['周四',69],['周五',98]]}],
+ ['rule',{title:'排班看什么',data:[['复核每周晚间订单','节假日要单列']],says:'把节假日单独拿出来'}]
+])
+put('knowledge','知识科普 · 定义到例子',[
+ 'term','quote',['time',{title:'一笔货款的时间线',data:[['三月','签收'],['四月','对账'],['五月','付款']],says:'从签收到付款要一段时间',hero:true}],
+ ['rule',{title:'账期从哪一天算',data:[['先看合同约定','再看交付凭证']],says:'起算时间以合同为准'}]
+])
+put('channel','内容运营 · 转化与复盘',[
+ ['big',{title:'看见不等于下单',data:[['5,000 人','本期触达']],says:'五千人看见了活动'}],
+ ['funnel',{hero:true}],['fact',{title:'先观察再解释',data:[['复购八十二人','可能受优惠影响','需对照无优惠样本']],says:'优惠有没有带来复购'}],
+ ['recipe',{title:'复盘步骤',data:[['锁样本','用同一批人'],['对时间','用相同周期'],['比结果','记录差异']],says:'先统一样本和周期'}]
+])
+put('compare','横向对比 · 两家门店',[
+ ['split',{title:'两家店的差异',data:[['街景','城南'],['喝茶','城北']],says:'两家店谁的变化更大'}],
+ ['slope',{hero:true}],['index',{title:'再看同基趋势',data:[['初',80,115],['中',90,104],['末',125,90]],says:'甲是城南乙是城北'}],
+ ['rule',{title:'先核对口径',data:[['营业天数一致','考虑商圈差异']],says:'要考虑商圈差异'}]
+])
+put('proof','证据核查 · 消息是否可信',[
+ ['question',{title:'一条消息能信吗',data:[['直接转发','找原文','先查出处']],says:'看到消息先做什么'}],
+ ['recipe',{hero:true}],'fact',
+ ['rule',{title:'证据尚不完整',data:[['把判断和事实分开','留出后续更正空间']],says:'证据不够就保留判断'}]
+])
+// Ready-to-expand episode patterns. Keep the final condition visible after the example.
+const part=(key,says,props={})=>[key,{says,...props}]
+const end=(title,condition,note)=>part('rule',note,{title,data:[[condition,note]]})
+put('pricing','消费决策 · 折后价和毛利',[
+ part('answer','两种优惠能同时用吗',{data:[['先领券还是先打折？','先看活动规则']]}),
+ part('quote','这张券是打折后再减',{data:[['按标价八折后','再减十五元','不与其他券同享']],title:'看清使用顺序',source:'虚构优惠 · 练习用'}),
+ part('discount','一百六十元最后付一百一十三元',{hero:true}),
+ part('gross','成本七十元毛利还剩四十三元',{data:[[113,70]],title:'假设店方承担优惠'}),
+ end('再看谁承担','平台也可能分担折扣','还得看实际结算条款')
+])
+put('funding','创业融资 · 现金与稀释',[
+ part('hook','公司还能运转多久',{title:'账上有一百二十万',data:[['能撑一年吗？']]}),
+ part('runway','每月净流出二十万只够六个月',{hero:true}),
+ part('dilution','如果增发后未跟投比例就会下降'),
+ end('两件事分开算','补了多少现金','还要看新股发行价')
+])
+put('retail','零售分析 · 库存与周转',[
+ part('archive','店里还有八百五十件货',{data:[['经营品类','日用百货'],['现有库存','850 件'],['日均销量','75 件']],title:'一间样本小店'}),
+ part('inventory','日均卖七十五件能撑十一天多',{hero:true}),
+ part('loop','补货又会改变现有库存'),
+ end('什么时候下单','核对补货周期','别忘了安全库存')
+])
+put('survey','调查分析 · 样本与分布',[
+ part('poll','在一百张票里有六十八人选自提'),
+ part('matrix','再把建议按价值和难度分类',{title:'怎样决定改进顺序',hero:true}),
+ part('fact','距离的影响还要进一步验证',{data:[['样本内自提票数更多','可能和距离有关','需要分地区数据']]}),
+ end('样本有边界','仅限这批受访者','其他地区需要重新调查')
+])
+put('reading','年报入门 · 用图读术语',[
+ part('glossary','先区分收入和利润'),
+ part('gross','扣掉营业成本后得到毛利',{hero:true}),
+ part('debt','换一张表再看资产和负债'),
+ end('回到原始报表','金额单位和期间要一致','资产数据注明时点')
+])
+put('statistics','数据科普 · 避开平均数陷阱',[
+ part('hook','均价能代表典型订单吗',{title:'五张订单',data:[['平均值靠谱吗？']]}),
+ part('median','大单会拉高平均数',{hero:true}),
+ part('cueword','这五单的中位数只有二十六元',{title:'把订单排好序',data:[['中位数','正中间那一项是二十六元']]}),
+ end('如何选择指标','想知道总量先看均值和数量','想看典型值再看分布')
+])
+put('market','市场知识 · 价格区间',[
+ part('bookmark','先看一个周期的四个价格',{title:'认识行情图',data:[['01','从四个价开始']]}),
+ part('candle','开盘三十二收盘四十',{hero:true}),
+ part('range','这次收盘更靠近最高价',{title:'收盘在区间哪里',data:[[28,40,45]],source:'同一虚构周期 · 高低范围'}),
+ end('只是历史区间','位置不表示概率','不能据此推出下一次涨跌')
+])
+put('science','科技科普 · 从系统到部件',[
+ part('news','这个系统哪里变慢了',{img:'工厂',title:'系统为什么变慢',data:[['示例实验','响应时间拉长']],source:'虚构测试记录'}),
+ part('stack','先把设备服务应用拆开',{title:'拆开三个层次',data:[['应用','响应速度'],['服务','排队时长'],['设备','处理能力']],hero:true}),
+ part('bottle','串联任务里计算这步最慢',{data:[['读取',680],['计算',320],['写回',510]],title:'谁拖慢整条链',unit:'次/秒'}),
+ end('复测条件','同一批输入','换负载后重新测量')
+])
+put('history','历史人文 · 发展与转折',[
+ part('chapter','故事从一家街边小店开始',{img:'街景',title:'一家店的变化',data:[['01','从街边到线上']]}),
+ part('timelinepic','建仓后才开始尝试线上',{hero:true}),
+ part('split','顾客看见商品的地方变了',{title:'场景发生了变化',data:[['街景','街边门店'],['商品','线上陈列']]}),
+ part('fact','先后关系不等于因果',{data:[['先建仓后上线','仓储或许是前提','还要核实决策记录']]})
+])
+put('education','教育培训 · 学习进度',[
+ part('question','怎么知道学习有没有进展',{title:'怎样复盘学习计划',data:[['只看用时','只看天数','再看完成质量']]}),
+ part('track','这一周有五天完成目标',{hero:true}),
+ part('recipe','找出中断原因再定目标',{title:'下一周如何调整',data:[['找原因','记录中断原因'],['定目标','每天只留一项'],['抽查','周末再复测']]}),
+ end('还要看质量','次数只是记录','用实际测验检验掌握度')
+])
+put('workflow','职场管理 · 团队效率',[
+ part('equation','把总产出除以总人天',{title:'什么是人均产出',data:[['完成单量','÷','总人天','人均每日单量']]}),
+ part('efficiency','十二人做七天人均每日四十单',{hero:true}),
+ part('fork','先查订单难度和出勤记录',{title:'效率下降时先查什么',data:[['订单复杂','先分组比较'],['缺人轮休','核对实际人天']]}),
+ end('别漏掉返工','统计验收通过的产出','还要剔除重复计数')
+])
+put('delivery','生活服务 · 时间与路线',[
+ part('chapter','看看一批货怎么到店',{img:'码头',title:'追一趟配送',data:[['01','从仓库到门店']]}),
+ part('maplist','货物在中转站换了一次车',{hero:true}),
+ part('clock','一共九小时二十五分钟',{data:[['08:20','17:45']],title:'从装货到签收'}),
+ end('总时长包括什么','含中转等待','不等于车辆行驶时间')
+])
+put('strategy','经营策略 · 渠道与集中度',[
+ part('share','自营渠道在样本中超过一半',{title:'先按渠道拆开'}),
+ part('pareto','北区和南区合计六成九',{hero:true,title:'再按区域汇总',unit:'单'}),
+ part('matrix','根据资源给任务排优先级',{title:'任务价值和难度'}),
+ end('两个维度要分开','渠道与区域分别统计','不要把比例直接相加')
+])
+put('comparegoods','产品测评 · 按需求做选择',[
+ part('aside','同样价钱怎么挑',{title:'两双鞋同价',data:[['通勤？','旅行？']]}),
+ part('duo','跑鞋和帆布鞋的需求不同',{hero:true}),
+ part('venn','舒适可能是两边的共同需求',{title:'看看重合需求',data:[['通勤需求','穿着舒适','旅行需求']]}),
+ end('下决定前','试穿再比较','脚型和步行距离都重要')
+])
+put('research','行业研究 · 数据与情景',[
+ part('spark','三条产线这一月表现不同'),
+ part('scatter','再看不同车间的时长和产量',{hero:true,title:'产量与开工时长',axes:['时长 / 小时','产量 / 件']}),
+ part('sigma','下限和上限来自不同假设',{title:'四季产出情景',unit:'万件'}),
+ end('读图的边界','相关性不能说明因果','情景区间没有附带概率')
+])
+put('qa','答疑澄清 · 评论到证据',[
+ part('answer','什么时候能收到货款',{title:'常见提问',data:[['能不能马上结算？','先翻回合同']]}),
+ part('proofread','提前结算需要双方书面同意',{hero:true}),
+ part('chat','签收和验收的时间还要确认'),
+ end('核对两处','找生效条款','再确认书面约定')
+])
+put('workshop','产业观察 · 全景和三个工位',[
+ ['roll',{title:'生产线突然变慢了',data:[['工厂']],says:'哪里会卡住这条线'}],
+ ['cutins',{title:'从生产到发货',data:[['工厂','仓库','码头']],says:'看看入库和发货的节奏'}],
+ ['freeze',{hero:true}],['hostcut',{says:'实际速度还要看每道工序'}]
+])
+put('pressroom','公司公告 · 从原文到进度',[
+ ['headline',{title:'扩产计划有进展吗',data:[['工厂','进度追踪','先看原文']],says:'怎么判断项目到了哪一步'}],
+ ['browser',{title:'打开公告',data:[['assets/studio/webshot-sample.png','先看措辞']],says:'找到原文里的关键表述'}],
+ ['evidence',{hero:true}],['rest',{says:'再看后续披露的实际产量'}]
+])
+put('channels','经营观察 · 比较两个销售渠道',[
+ 'printpair',['dualscreen',{title:'两个渠道一起看',data:[['商品','线上'],['街景','线下']],says:'成本结构可能不同'}],
+ ['check',{title:'比较同一套口径',data:[['订单','是否扣除退款'],['获客','计入哪些费用'],['履约','由谁承担运费']],hero:true,says:'先把订单、获客和履约分开'}],
+ ['rest',{says:'这样才知道差别在哪儿'}]
+])
+put('roaster','单店分析 · 从生产到保本',[
+ 'dissolve','objectcut',['price',{says:'假如每杯二十元，卖五百杯'}],
+ 'contact',['even',{hero:true,says:'固定成本四千八，每杯贡献十二元'}],
+ ['roll',{title:'保本线在哪里',data:[['街景']],says:'先看销量能不能超过四百杯'}]
+])
+put('port','物流链路 · 场地和节拍',[
+ ['softwide',{title:'先看仓库',says:'库存多不代表运得快'}],'relay',
+ ['wipe',{title:'从工厂到码头',data:[['工厂','码头','生产端','出货端']],says:'交付还要看航线的节奏'}],
+ ['bottle',{hero:true}]
+])
+function prepare(key){
+ R.must(R.has(recipes,key),'请使用以下组合名称 '+Object.keys(recipes).join(' / '))
+ return structuredClone(recipes[key].shots).map(shot=>({shot,seconds:R.catalog[shot.scene].seconds}))
+}
+// A real timeline supplies boundaries, never example durations. User-edited breakpoints are kept in the queue.
+function arrange(queue,time){
+ R.must(Array.isArray(queue)&&queue.length,'请先加入一个镜头')
+ if(time){
+  R.must(Number.isFinite(time.duration)&&time.duration>0&&time.duration<=3600,'时间轴时长应在一小时以内')
+  R.must(Array.isArray(time.beats)&&new Set(time.beats.map(b=>b.id)).size===time.beats.length,'请使用不重复的字幕编号')
+  R.must(time.beats?.length>=queue.length,'字幕段少于镜头数，请减少镜头')
+  R.must(time.beats.every((b,i)=>typeof b.id==='string'&&/^[a-zA-Z0-9_]+$/.test(b.id)&&typeof b.text==='string'&&Number.isFinite(b.end)&&b.end>b.start&&b.end<=time.duration+.1&&Number.isFinite(b.start)&&b.start>=0&&b.start<time.duration&&(!i||b.start>time.beats[i-1].start)),'字幕起点必须递增，不能超过片长')
+ }
+ let total=0,last=0
+ const shots=queue.map(({shot,seconds,start},i)=>{
+  R.must(Number.isFinite(seconds)&&seconds>=1&&seconds<=60,'每镜时长须为 1–60 秒')
+  const item=structuredClone(shot)
+  delete item.until
+  total=Math.round((total+seconds)*1000)/1000
+  if(i<queue.length-1){
+   const idx=queue[i+1].start??Math.floor((i+1)*(time?.beats.length||0)/queue.length)
+   if(time){
+    R.must(Number.isInteger(idx)&&idx>last&&idx<time.beats.length,'请按顺序设置每一镜的起始字幕')
+    last=idx
+    item.until='@'+time.beats[idx].id
+   }else item.until=total
+  }
+  return item
+ })
+ return {shots,duration:time?.duration??total}
+}
+Object.assign(R,{recipes,prepare,arrange})
+})(globalThis.Reels)

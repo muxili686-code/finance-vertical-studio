@@ -1,8 +1,46 @@
 # Finance Vertical Studio ｜ 竖屏财经口播工作室
 
-把真人口播、字幕、图片和数据编排成 9∶16 视频。适用于商业分析、消费、产业、宏观和公司研究。包含 49 个基础场景、31 个图解和 30 个配音效的场景，按时间点确定画面，支持逐帧复现。
+把一条 9∶16 口播交给 Agent，直接在本机导出带原声、字幕、动效和音效的 1080 × 1920 MP4。适合财报、商业模式、宏观传导、门店生意和产业链解读。科技公司的订单、定价、成本和现金流可以复用同一套图解。
 
-## v1.2.0 动效和声音
+![门店拆账中使用的相关视频、双片对照、保本线与结论](docs/vertical.jpg)
+
+## 一条口播直接出片
+
+在 Codex、WorkBuddy 或 Antigravity 中打开这个项目，附上成片所需的原始文件。可以直接对 Agent 说
+
+> 把这条竖屏口播做成 1080p 成片。保留我的声音，自己复核字幕和金额。讲到具体动作就切到我给的照片或相关视频，重点数字用图解，讲结论时切回我。不加来源条或示意标签，直接交付 MP4 和可复用镜表。
+
+本地调用需要 Node.js 20+、FFmpeg、FFprobe 和 Chromium 或 Edge。安装完整步骤见 [Agent 手册](docs/agent.md)。首次没有字幕时，命令行会下载转写模型，此后可以离线工作。
+
+```sh
+npm ci --include=optional
+npm run setup
+node agent.mjs doctor
+node agent.mjs render "口播.mp4" --out "成片.mp4"
+```
+
+已有字幕可加 `--srt "口播.srt"`。只想试一遍可用 `node agent.mjs render examples/shop.json --out "示例.mp4"`。真人视频使用原声，没有口播的样例仅演示画面与音效。脚本不会合成配音、自动抓取网上的视频或发布到平台。
+
+## 复用方式
+
+| 任务 | 入口 |
+|---|---|
+| 让 Agent 直接操作 | [项目指令](AGENTS.md) · [技能](SKILL.md) · [CLI、Node 和 MCP](docs/agent.md) |
+| 换一组数据复用整段 | `node agent.mjs catalog formats` 查看 13 套参数化选题，`node agent.mjs example cashflow --out 新一期.json` 导出可改数据 |
+| 找一个具体场景 | [完整索引](docs/vertical-index.md) 覆盖 185 个场景、40 个叠加图层、35 个多镜组合和 65 个音效 |
+| 放图片、官网、新闻、录屏或相关视频 | [图视频手册](docs/media.md) 介绍 20 个专用组件和素材目录自动匹配。运行 `npm run demo:press` 可重建滚动网页与新闻讲解样片 |
+| 可视化挑选与编辑 | 打开 [vertical.html](vertical.html)，或运行 `npm run vertical` 生成可双击的 `out/vertical-studio.html`。支持本地视频、逐镜编辑、字幕切点、挂件拖放、音效试听和导出 Agent 任务 |
+| 单独整理声音 | `npm run sounds` 生成 WAV、MP3、本地试听页、CSV 和机器可读清单 |
+
+本版增加 120 个 `rv-` 场景，其中包括上述 20 个图视频场景。Agent 同时可以调用 35 个 `fx-` 图解和 30 个 `xy-` 动效。基础库另有 49 个历史场景，仍由旧命令行调用，未重复统计。画面按时间求值，能逐帧重现。每次导出自动新建工程并保留字幕、镜表、按镜头分页的抽帧图和质检信息。
+
+自动编排依靠本地转写和文本规则。涉及人名、金额、百分比和前提条件，请让 Agent 对照声音和原文复核。默认不额外绘制来源和“示意画面”字样，原素材里的文字、商标和水印保持原样。
+
+## 旧工程和版本资料
+
+下文保留原有 `studio.mjs` 手工预览和分版导出流程。新版 `agent.mjs render` 会自行执行检查和 1080p 导出，不需要预览审批。
+
+### v1.2.0 动效和声音
 
 ![年均成本对照与同步试听](docs/xy/studio.jpg)
 
@@ -26,7 +64,7 @@ node studio.mjs xy-demo example
 
 新增 6 个场景的用法见 [跨镜头剪辑指南](docs/series.md)。安装后运行 `node studio.mjs series freight` 新建九镜物流示例，再用 `node studio.mjs preview freight v1` 导出 36.8 秒无声预览。
 
-## 五分钟跑通一个短样例
+### 五分钟跑通一个短样例
 
 使用 Node.js 20+、npm、FFmpeg 和 FFprobe。确保命令行可调用 ffmpeg、ffprobe，FFmpeg 需带 libx264 和 AAC。Windows PowerShell 如果禁止 npm.ps1，改用 npm.cmd。
 
@@ -42,7 +80,7 @@ node studio.mjs preview coffee v1
 
 `npm run demo` 新建完整 31 镜工程并输出联系表。再运行 `node studio.mjs preview demo v1` 可导出整套示例。重复检查旧示例不会重置镜表，更新模板后请换个工程名。
 
-## 制作真人口播
+### 制作真人口播
 
 ```sh
 node studio.mjs init episode01 "rough.mp4" "speech.srt"
@@ -63,7 +101,7 @@ node studio.mjs final episode01 v1 --approved
 
 如有改动，另出新版预览。该开关是本地流程提醒，不是权限控制系统。底层脚本提供渲染接口。
 
-## 一个可以放进 shots.json 的例子
+### 一个可以放进 shots.json 的例子
 
 假设有至少 5 条字幕。第二镜从 b03 开口开始，在 b05 开口前结束。请替换为自己时间轴里的编号。单镜建议 2–7 秒。
 
@@ -75,10 +113,10 @@ node studio.mjs final episode01 v1 --approved
 ]
 ```
 
-## 文档与再开发
+### 文档与再开发
 
-- [31 个新增组件与 49 个基础场景](docs/components.md)
-- 本地预览新增（未上传）：[新增 4 个组件：网页取证、整页荧光笔、地图航线、股权穿透](docs/geo-doc-scenes.md)（`fx-` 场景共 35 个，配色仍用 gold/jade/blue）
+- [31 个原有图解与 49 个基础场景](docs/components.md)
+- 另见 [新增 4 个组件：网页取证、整页荧光笔、地图航线、股权穿透](docs/geo-doc-scenes.md)（`fx-` 场景共 35 个，配色仍用 gold/jade/blue）
 - [从收片到交付的流程、音效与检查](docs/production.md)
 - [给制作助手的项目指引](SKILL.md)
 - 修改 `template/lib/finance-fx.js` 或 `scripts/gallery.html` 后运行 `node scripts/gallery.mjs`，再运行 `npm test`。镜表只使用可信本地输入，旧场景允许 HTML，勿直接运行来路不明的工程或镜表。

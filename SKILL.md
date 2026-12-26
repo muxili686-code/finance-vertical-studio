@@ -1,23 +1,36 @@
 ---
 name: finance-vertical-studio
-description: Build 9:16 finance explainers from a speaker video and subtitles with image-led motion graphics, financial charts and reproducible local rendering.
+description: Create and export Chinese 9:16 financial explainers from speaker videos, local voice recordings, subtitles, data, website captures, photos and cutaway footage. Use for agent-led assembly, scene selection, effects and delivery of a finished MP4.
 ---
 
-# 竖屏财经口播制作
+# 财经口播直接出片
 
-从仓库根目录工作。先读 README.md、docs/components.md 和 docs/production.md。可用本地 Node、Playwright 和 FFmpeg。输入粗剪及字幕留在本地。不要将真实工程、原片、音频和未授权内容提交到仓库。
+从含 `agent.mjs` 的根目录运行。输入文件由用户指定。未知的素材不要擅自替换或上传。保持原声和时间线，不剪掉可能改变原意的停顿。用户只要成片时，自己完成检查和返修，直接交新的 1080 × 1920 MP4。
 
-1. 确认片名与素材版本。执行 `node studio.mjs init 工程名 文件.mp4 字幕.srt`。没有字幕时可用已安装的本地 Whisper 转写，先校对再编排。
-2. 根据字幕和原声提取问题、事实、演示假设、结论。核对网格与脸中心，写 config.json。在 shots.json 按信息点写镜表，尽可能让照片或实拍参与推导。先保证字幕、证据、原文和数字准确，再考虑动效。
-3. 运行 `node studio.mjs check 工程名`，自己查看联系表并抽帧。先交带原声的 720p 版本，未确认时不要执行正式导出。每次修改另存新版。
-4. 预览确认后再做音效与 1080p 正式导出。以实际检测结果、画面与听感验收，附上文件名、改动、自检、标题、简介和标签。默认不代发。
+## 1. 建立镜表
 
+- `node agent.mjs doctor` 检查本机。缺环境时读 [安装与接口](docs/agent.md)。有字幕可跳过模型下载。仅无字幕视频需要本机识别。找不到 SRT 时先尝试本地识别。
+- 极简入口为 `node agent.mjs render "口播.mp4" --out "成片.mp4"`。用户要精品剪辑或给了附加材料时，优先在渲染前执行下面的命令。草稿只生成 JSON，节省一次完整渲染。
+- `node agent.mjs inspect "口播.mp4" --out "本期.agent.json"`。可带 `--srt "同版.srt"`、`--library "materials.json"`。若已给相关素材目录，先运行 `node agent.mjs library "资料" --out "materials.json"`，根据真实内容调整匹配词和时间段。只索引用户指定的资料目录，排除主片。
+- 保存输出中的 `uncertain`，回听争议位置。核对专有名词、时间、金额、币种、单位、正负号、同比和百分点。草稿的 `srtText` 与镜头中的文字、数字要一起改，播讲原意优先。画面已烧字幕时设 `captions:false`。实在听不清的金额不做放大或推算，交付时说明时间点。
 
+## 2. 按这句话的作用挑组件
 
-## 动效与音效复用
+用 `node agent.mjs catalog scenes 现金流 6`、`node agent.mjs show rv-cash` 获取结构。查看 [完整索引](docs/vertical-index.md) 或 [图视频手册](docs/media.md)。拿到的示例值只用于理解数据形状。
 
-读取 [动效与声音使用指南](docs/xy/README.md)。用 xy-gallery.html 选择场景和试听。需要带音效的预览时追加 `--xy`，确认版导出时沿用同一选项。独立音效轨导入剪辑软件时，从 0 秒对齐。
+- 开头让讲者说清冲突。用 `rv-hook`、`rv-ask` 或一个短插片。没有需要强调的内容时使用 `rv-rest`。
+- 讲实体和动作时用同类视频、照片或屏幕录制。对齐动词，讲完切回讲者。用 `rv-hostcut` 做一镜内的真人往返，用 `rv-dissolve` 连接两个动作，用 `rv-dualscreen` 对照两个对象。确认资料与原话一致，普通关联画面只能说明概念。不要把无关公司的镜头说成当事公司的现场。
+- 讲公告时先看全文位置，再用 `rv-webfocus` 或 `rv-pagepan` 定位关键条款。图片和录屏在本地使用，避免出现私人标签页、账号或通知。成片不另加来源条、水印、网址和“示意画面”字样。保留底片原有内容。
+- 数字齐全再上 `rv-price`、`rv-even`、`rv-cash`、`rv-surprise` 等图解。确保分母、期间和单位一致，区分情景假设与已经发生的结果。信息不足时先用原声、原文和短词。给全片最关键的一镜写 `hero:true`。
+- 自动镜表可编辑 `until`，最后一镜省略。用 `@b03:毛利率` 对齐强调动作。已生成的 `_audio` 是固定音效表。换镜时删除它以重算，或用 `sfx:[]` 静音。已有 `_audio` 和 `sfx` 不能同时填。真人留白和铺叙通常不放音效。
 
-## 新增 4 个组件（本地预览版）
+## 3. 渲染、检查、交付
 
-先读 [docs/geo-doc-scenes.md](docs/geo-doc-scenes.md)。新增 `fx-webshot` 网页取证、`fx-docpage` 整页荧光笔、`fx-worldmap` 地图航线（底图用 `scripts/mapshot.mjs` 从天地图生成，Key 只从环境变量 `TIANDITU_TK` 读，不内置）、`fx-graph` 股权穿透。配色沿用工程原有 `theme`（gold/jade/blue），不做额外主题。网页截图与高亮框可用 `scripts/webshot.mjs` 生成；旧工程不自动更新 `lib/` 模板，需在新建工程或同步 `lib/` 后使用。
+```sh
+node agent.mjs validate "本期.agent.json"
+node agent.mjs render "本期.agent.json" --out "成片.mp4"
+```
+
+检查 JSON 的 `ok`、`mp4`、`qc`、`warnings` 和全部 `sheet`。看首尾、换景、口型、小窗取景、单位和字幕，听人声与音效落点。若出现明显遮挡、黑帧、重复语音或错误数字，修改后导出新文件。保留原片和已有版本。向用户交付 MP4 路径、字幕、工程里的 `edit.agent.json` 以及仍有疑点的时间点。工程外的原始素材也应保留。只在用户另有要求时对外发布。
+
+使用 MCP 时，通过 `vertical_plan` 读转写和 `chosen`，通过 `vertical_render` 启动渲染，再用同一连接的 `vertical_status` 查询到结束。不要只交任务号。

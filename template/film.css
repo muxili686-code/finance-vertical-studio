@@ -5,3 +5,9 @@ html,body{margin:0;background:#000;overflow:hidden}
 /* 字幕：中线在画面 71% 高（y≈1363），白字细深边，一行 12–14 个字；film_base.js 负责拆句（subMax:12，按逗号拆） */
 .sub{position:absolute;left:40px;right:40px;top:1322px;z-index:90;text-align:center;font-family:Mi,'Noto Sans SC',sans-serif;font-weight:800;font-size:62px;line-height:1.25;letter-spacing:2px;color:#fff;-webkit-text-stroke:6px #17181c;paint-order:stroke fill;text-shadow:0 3px 10px rgba(0,0,0,.75)}
 .sub .lat{font-family:Mont,Montserrat,sans-serif;font-style:italic;font-weight:700;font-size:.94em;letter-spacing:0;margin:0 .06em}
+/* An agent job keeps the lower platform area clear without a visible divider. */
+#stage.studio-blend .v-root .v-seam{display:none}
+#stage.studio-blend .v-root .v-bar{top:1380px;height:540px;background:linear-gradient(transparent,#091217 36%,#071117)}
+#stage.studio-blend .v-brandpill{top:1518px;left:68px;transform:none;color:#c0d0d1;font-size:30px;border:none;letter-spacing:4px;box-shadow:none;background:none;border-left:5px solid var(--topic);padding:0 22px}
+#stage.studio-blend .sub{left:48px;right:78px;top:1327px;letter-spacing:1px;font-weight:770;-webkit-text-stroke:4.5px #061115;paint-order:stroke fill;line-height:1.21}
+#stage.studio-blend .sub .lat{color:var(--topic);font-style:normal;font-weight:800}

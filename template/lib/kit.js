@@ -293,7 +293,7 @@ async function use(F){
  let VOCAB;
  async function vocab(){
   if(VOCAB!==undefined)return VOCAB;
-  const urls=[...document.scripts].map(s=>s.src).filter(s=>/\/(stage25d|film_base|moves|kit|scenes|scenes_plus|host|vert|vpro)\.js(\?.*)?$/.test(s));
+  const urls=[...document.scripts].map(s=>s.src).filter(s=>/\/(stage25d|film_base|moves|kit|scenes|scenes_plus|host|vert|vpro|reel-media)\.js(\?.*)?$/.test(s));
   try{const set=new Set();for(const u of urls){const t=await (await fetch(u)).text();for(const m of t.matchAll(/[A-Za-z_$][\w$]*/g))set.add(m[0]);}VOCAB=urls.length>=2&&set.size>500?set:null;}
   catch{VOCAB=null;}   // 双击直接打开（file://）读不到源码：这一项不查
   return VOCAB;
@@ -359,7 +359,13 @@ async function use(F){
    c.bg=(t,cam,camp,o={})=>enter==='flat'&&c.prev?MV.layFlat(t,{t0:c.t0,d:.7,html:MV.still(c.prev,c.t0-.01),why:sp.says}):L(cam,camp,o.z??.25,o.html??stage(o),{zi:0});   // 底层 z-index:0，写在后面的东西自然盖在上面
    if(def.prep)await def.prep(p,c);
    def.check?.(p,c);
-   const f=wrapEnter(def.make(p,c),c);
+   const draw=def.make(p,c)
+   let composed=draw
+   if(p._layers!=null){
+    const layers=Reels.layerSettings(p._layers,c)
+    composed=t=>draw(t)+Reels.overlays(layers,(t-c.t0)/c.d,p.theme)
+   }
+   const f=wrapEnter(composed,c);
    F.shot(t0,t1,f);
    out.push({i,scene:sp.scene,t0,t1,says:sp.says??'',enter,f,p});
    t0=t1;

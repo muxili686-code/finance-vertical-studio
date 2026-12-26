@@ -1,0 +1,98 @@
+// Local stdio only. No transport port or client credentials are needed.
+import fs from 'node:fs'
+import {createInterface} from 'node:readline'
+import {randomUUID} from 'node:crypto'
+import {fork} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
+import {catalog,counts,detail} from './components.mjs'
+import {doctor} from './production.mjs'
+
+const tool=(name,description,properties={},required=[],readOnly=true)=>({
+ name,description,inputSchema:{type:'object',properties,required,additionalProperties:false},
+ annotations:{readOnlyHint:readOnly,destructiveHint:false,openWorldHint:false,idempotentHint:readOnly}
+})
+const type={type:'string',enum:Object.keys(counts)}
+const job={type:'object',description:'竖屏任务。只提供 video 时自动转写和编排。路径相对素材根目录，可选 srt、shots、voice、name、brand、size、images、clips、library、broll、corrections。',properties:{
+ video:{type:'string'},voice:{type:'string'},srt:{type:'string'},srtText:{type:'string'},name:{type:'string'},recipe:{type:'string'},format:{type:'string'},values:{type:'object'},
+ size:{type:'integer',enum:[720,1080]},theme:{type:'string',enum:['gold','jade','blue']},brand:{type:'string'},
+ autoFrame:{type:'boolean'},captions:{type:'boolean'},sound:{type:'string',enum:['smart','auto','off']},sfxDb:{type:'number'},
+ library:{type:'string'},broll:{type:'array',items:{type:'object'}},images:{type:'object'},clips:{type:'object'},corrections:{type:'object'},host:{type:'object'},shots:{type:'array',items:{type:'object'}}
+}}
+const tools=[
+ tool('vertical_doctor','检查本机视频导出依赖、语音模型与素材根目录。'),
+ tool('vertical_search','按叙事用途搜索财经组合 formats、场景、挂件、音效、镜头组合、图片或物件。',{type,q:{type:'string'},limit:{type:'integer',minimum:1,maximum:250}}),
+ tool('vertical_describe','返回组件字段、数据格式、示例及音效。图片和道具应自行匹配。',{id:{type:'string'},type},['id']),
+ tool('vertical_plan','检查任务，按口播原文返回时间点、可选场景、镜头方案和待复核转写。不会生成视频。',{job},['job']),
+ tool('vertical_render','用本地素材自动出片。立即返回 task，随后一直用 vertical_status 检查到完成，读取成片路径和质检结果。',{job},['job'],false),
+ tool('vertical_status','查询已启动的导出。done 时返回 MP4、本地字幕、镜表、联系表和媒体检查结果。',{task:{type:'string'}},['task'])
+]
+const versions=['2025-11-25','2025-06-18','2025-03-26','2024-11-05']
+export function serve(base){
+ const dir=fs.realpathSync(base)
+ if(!fs.statSync(dir).isDirectory())throw Error('需要本地素材目录')
+ const jobs=new Map()
+ function start(data,render){
+  if(!data||Array.isArray(data)||typeof data!=='object')throw Error('请给出 job 对象')
+  if([...jobs.values()].some(x=>x.state==='running'))throw Error('请先等待当前任务完成')
+  while(jobs.size>=32)jobs.delete(jobs.keys().next().value)
+  const task=randomUUID(),item={task,state:'running',stage:'正在检查素材'}
+  jobs.set(task,item)
+  const child=fork(fileURLToPath(new URL('agent-worker.mjs',import.meta.url)),[],{stdio:['ignore','ignore','pipe','ipc'],windowsHide:true})
+  let tail=''
+  child.stderr.setEncoding('utf8');child.stderr.on('data',chunk=>tail=(tail+chunk).slice(-800))
+  const ready=new Promise(resolve=>{
+   const fail=msg=>{if(item.state==='running'){item.state='failed';item.error=msg;delete item.stage;resolve(item)}}
+   child.on('error',e=>fail(e.message))
+   child.on('exit',code=>fail('工作进程退出 '+code+' '+tail))
+   child.on('message',data=>{
+    if(data.progress){item.stage=data.progress;return}
+    if(data.error){fail(data.error);return}
+    item.state='done';item.result=data.result;delete item.stage
+    resolve(item)
+   })
+  })
+  child.send({dir,render,data})
+  if(render)return {task,state:item.state}
+  return ready.then(r=>{if(r.error)throw Error(r.error);return r.result})
+ }
+ async function call(name,x){
+  switch(name){
+  case 'vertical_doctor':return {...await doctor(),mediaRoot:dir}
+  case 'vertical_search':return {counts,results:catalog(x.type||'scenes',x.q||'',x.limit??12)}
+  case 'vertical_describe':return detail(x.id,x.type)
+  case 'vertical_plan':return start(x.job,false)
+  case 'vertical_render':return start(x.job,true)
+  case 'vertical_status':if(!jobs.has(x.task))throw Error('找不到本次连接的任务');return jobs.get(x.task)
+  default:throw Error('未知工具')
+  }
+ }
+ const send=o=>process.stdout.write(JSON.stringify({jsonrpc:'2.0',...o})+'\n')
+ const error=(id,code,message)=>send({id,error:{code,message}})
+ const input=createInterface({input:process.stdin,crlfDelay:Infinity})
+ let initialized=false
+ input.on('line',async line=>{
+  let rpc
+  try{rpc=JSON.parse(line)}catch{return error(null,-32700,'Invalid JSON')}
+  if(!rpc||rpc.jsonrpc!=='2.0'||typeof rpc.method!=='string')return error(rpc?.id??null,-32600,'Invalid request')
+  const {method,id,params={}}=rpc
+  if(id===undefined)return
+  const reply=result=>send({id,result})
+  try{
+   if(method==='initialize'){
+    initialized=true
+    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'1.4.0'},capabilities:{tools:{listChanged:false}}})
+   }
+   if(method==='ping')return reply({})
+   if(!initialized)return error(id,-32002,'Initialize first')
+   if(method==='tools/list')return reply({tools})
+   if(method!=='tools/call')return error(id,-32601,'Unknown method')
+   const def=tools.find(t=>t.name===params.name)
+   const args=params.arguments??{}
+   if(!def||typeof args!=='object'||Array.isArray(args)||def.inputSchema.required.some(k=>!Object.hasOwn(args,k))||Object.keys(args).some(k=>!Object.hasOwn(def.inputSchema.properties,k)))return error(id,-32602,'Invalid tool or arguments')
+   try{
+    const r=await call(params.name,args)
+    return reply({content:[{type:'text',text:JSON.stringify(r)}]})
+   }catch(e){return reply({isError:true,content:[{type:'text',text:e.message}]})}
+  }catch(e){return error(id,-32603,e.message)}
+ })
+}
