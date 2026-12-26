@@ -23,6 +23,7 @@
   "test:render": "node scripts/smoke-agent.mjs",
   "test:media": "node scripts/media-check.mjs",
   "sounds": "node scripts/export-sounds.mjs",
+  "templates": "node scripts/export-templates.mjs",
   "catalog": "node scripts/index-vertical.mjs"
  },
  "dependencies": {

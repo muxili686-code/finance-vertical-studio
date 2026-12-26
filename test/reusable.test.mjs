@@ -13,6 +13,24 @@ import {grounded,amount} from '../scripts/intent.mjs'
 import {createServer} from 'node:http'
 import {randomInt} from 'node:crypto'
 import {listenForRender} from '../scripts/render-port.mjs'
+import {exportTemplates} from '../scripts/export-templates.mjs'
+
+test('exported task library preflights every job, keeps editable layers and refuses overwrites',async t=>{
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'vertical-json-'))
+ t.after(()=>fs.rmSync(tmp,{recursive:true,force:true}))
+ const folder=path.join(tmp,'templates')
+ const {count}=await exportTemplates(folder)
+ const read=name=>JSON.parse(fs.readFileSync(path.join(folder,name),'utf8'))
+ const {items}=read('index.json')
+ assert.equal(count,275)
+ assert.equal(new Set(items.map(x=>x.file)).size,count)
+ assert.ok(items.every(x=>x.shots>=1&&x.seconds>0&&fs.existsSync(path.join(folder,x.file))))
+ assert.equal(read('recipes/coffee.json').format,'reel/1')
+ assert.equal(read('layers/ring.json')._layers[0].kind,'ring')
+ assert.equal(read('formats/cash-bridge.json').values.净利润,120)
+ assert.equal(read('scenes/rv-bridge.json').source,undefined)
+ await assert.rejects(exportTemplates(folder),{code:'EEXIST'})
+})
 
 test('render server uses a high loopback port and retries a port already in use',async t=>{
  const first=createServer(),second=createServer()
