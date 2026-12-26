@@ -4,9 +4,8 @@ import {spawnSync} from 'node:child_process'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 const script=fileURLToPath(import.meta.url)
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''))
-const sr=48000
-const frame=s=>Math.round(sr*s)
-function timer(T){
+import "./reel-mix.js"
+export function timer(T){
  const BT=Object.fromEntries(T.beats.map(b=>[b.id,b])),INS=Object.fromEntries((T.inserts||[]).map(i=>[i.id,i]));
  return v=>{
   if(typeof v==='number')return v;
@@ -25,66 +24,21 @@ function timer(T){
  };
 }
 
-// ---------- 状态随时间变：set(时刻, 值, 过渡秒数)，at(t) 取值（两头缓） ----------
-
-// PCM16 stereo source clips rendered at their approved levels. Preserve their original attack.
-function clip(file){
- const b=fs.readFileSync(file)
- if(b.toString('ascii',0,4)!=='RIFF'||b.toString('ascii',8,12)!=='WAVE')throw Error('WAV '+file)
- let ok=false
- for(let i=12;i+8<=b.length;){
-  const t=b.toString('ascii',i,i+4),n=b.readUInt32LE(i+4),j=i+8
-  if(t==='fmt ')ok=b.readUInt16LE(j)===1&&b.readUInt16LE(j+2)===2&&b.readUInt32LE(j+4)===sr&&b.readUInt16LE(j+14)===16
-  if(t==='data'&&ok&&j+n<=b.length)return b.subarray(j,j+n)
-  i=j+n+n%2
- }
- throw Error('需要 48 kHz 双声道 PCM16 '+file)
-}
-function wav(data){
- const b=Buffer.alloc(44+data.length*2)
- b.write('RIFF');b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16)
- b.writeUInt16LE(1,20);b.writeUInt16LE(2,22);b.writeUInt32LE(sr,24);b.writeUInt32LE(sr*4,28)
- b.writeUInt16LE(4,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(b.length-44,40)
- let peak=0
- for(let x of data)peak=Math.max(peak,Math.abs(x))
- const scale=Math.min(1,30000/(peak||1))
- for(let i=0;i<data.length;i++)b.writeInt16LE(Math.round(data[i]*scale),44+i*2)
- return b
-}
 export async function track(dir,opts={}){
  const P=f=>path.resolve(dir,f)
  const source=fs.existsSync(P('lib/xy-motion.js'))?dir:path.resolve(path.dirname(script),'../template')
  const lib=path.resolve(path.dirname(script),'../template/lib')
  await import(pathToFileURL(path.join(lib,'xy-data.js')).href)
  await import(pathToFileURL(path.join(lib,'xy-motion.js')).href)
- const {bank,settings,events}=globalThis.XYStudio
+ for(const f of ['reel-catalog','reel-sounds','reel-core','reel-topics','reel-media'])await import(pathToFileURL(path.join(lib,f+'.js')).href)
  const shots=opts.shots??read(P('shots.json')),time=opts.time??read(P('timeline.json')),at=timer(time)
- if(!Number.isFinite(time.duration)||time.duration<=0||time.duration>3600)throw Error('请核对时间轴，最长一小时')
- const cues=[]
- let start=0
- for(const [i,s] of shots.entries()){
-  const end=s.until==null?time.duration:at(s.until)
-  if(!Number.isFinite(end)||end<=start||end>time.duration+.000001)throw Error('请检查第 '+(i+1)+' 镜截止点')
-  if(s.scene.startsWith('xy-'))settings(s)
-  for(const [id,k,db] of events(s)){
-   const b=bank.find(x=>x.id===id),t=start+(end-start)*k
-   cues.push({shot:i+1,scene:s.scene,id,t:+t.toFixed(6),startSample:frame(t-b.lead),db,file:b.file})
-  }
-  start=end
- }
- if(Math.abs(start-time.duration)>.001)throw Error('镜表没有覆盖全片')
- const stem=new Float32Array(frame(time.duration)*2)
- for(const e of cues){
-  const src=clip(path.resolve(source,'assets/sfx',e.file)),amp=10**(e.db/20)
-  const offset=e.startSample*2,hi=Math.min(src.length/2,stem.length-offset)
-  for(let j=Math.max(0,-offset);j<hi;j++)stem[j+offset]+=amp*src.readInt16LE(2*j)
- }
- const fade=Math.min(frame(.12),stem.length/2)
- for(let i=0;i<fade;i++)for(const ch of [1,2])stem[stem.length-2*i-ch]*=i/Math.max(1,fade-1)
+ const job=ReelMix.schedule(shots,time.duration,at)
+ const {cues}=job
+ const bytes=await ReelMix.mix(job,file=>fs.readFileSync(path.resolve(source,'assets/sfx',file)))
  const root=P('out/xy-'+Date.now())
  fs.mkdirSync(root,{recursive:true})
  const file=path.join(root,'effects.wav')
- fs.writeFileSync(file,wav(stem),{flag:'wx'})
+ fs.writeFileSync(file,bytes,{flag:'wx'})
  fs.writeFileSync(path.join(root,'events.json'),JSON.stringify(cues,null,2),{flag:'wx'})
  let mix=null
  if(opts.mix){

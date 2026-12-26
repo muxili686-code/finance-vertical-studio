@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright'
+import path from 'node:path'
+import fs from 'node:fs/promises'
+import {pathToFileURL} from 'node:url'
+const browser=await chromium.launch().catch(()=>chromium.launch({channel:'msedge'}))
+try{
+ const page=await browser.newPage({viewport:{width:1366,height:850}})
+ const errors=[]
+ page.setDefaultTimeout(7000)
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('requestfailed',r=>errors.push(r.url().slice(-120)))
+ page.on('dialog',d=>d.accept('我的咖啡'))
+ await page.goto(pathToFileURL(path.resolve(process.argv[2]||'vertical.html')).href)
+ const at=sel=>page.locator(sel),click=sel=>at(sel).click()
+ await at('#stage img').first().waitFor()
+ assert.equal(await at('.tile').count(),185)
+ assert.ok((await at('.tile').first().boundingBox()).height>145)
+ const checks=await page.evaluate(async()=>{
+  let failures=[],frames=0
+  const tiles=Array.from(document.querySelectorAll('.tile'))
+  for(const tile of tiles){
+   tile.click()
+   const id=tile.dataset.id
+   for(const u of [50,380,750,970]){
+    const slider=document.getElementById('seek')
+    slider.value=u;slider.dispatchEvent(new Event('input'))
+    const stage=document.getElementById('stage')
+    if(document.querySelector('#status.bad'))failures.push([id,document.getElementById('status').innerText])
+    if(/NaN|undefined|Infinity/.test(stage.innerHTML))failures.push([id,'异常渲染'])
+    await Promise.all([...stage.querySelectorAll('img')].map(im=>im.decode().catch(()=>failures.push([id,'图片',im.src.slice(-60)]))))
+    if(id.startsWith('rv-')){
+     for(const n of stage.querySelectorAll('div')){
+      if(n.style.whiteSpace==='nowrap'&&n.scrollWidth>n.clientWidth+5)failures.push([id,n.innerText,n.scrollWidth,n.clientWidth])
+     }
+    }
+    frames++
+   }
+  }
+  return {failures,frames}
+ })
+ console.log('组件抽帧',checks.frames,JSON.stringify(checks.failures.slice(0,20)))
+ assert.deepEqual(checks.failures,[])
+ await at('#find').fill('量价演算')
+ assert.equal(await at('.tile').count(),1)
+ await click('.tile[data-id="rv-price"]')
+ await page.getByLabel('单价',{exact:true}).fill('25')
+ assert.match(await at('#stage').innerText(),/12,500/)
+ await click('#keep')
+ assert.equal(await at('#cards .tile').count(),1)
+ await click('#cards .tile')
+ await click('[data-tab=layers]')
+ await at('#layerType').selectOption('ring')
+ await click('#panel button.soft')
+ const box=await at('#outline div').boundingBox()
+ await page.mouse.move(box.x+10,box.y+10);await page.mouse.down()
+ await page.mouse.move(box.x+47,box.y+50);await page.mouse.up()
+ const download=async sel=>{
+  const [file]=await Promise.all([page.waitForEvent('download'),click(sel)])
+  if(process.env.REEL_AUDIT)await file.saveAs(path.join(process.env.REEL_AUDIT,file.suggestedFilename()))
+  return await fs.readFile(await file.path())
+ }
+ for(const sel of ['#only',...(process.argv[2]?['#png']:[])]){
+  const png=await download(sel)
+  assert.equal(png.readUInt32BE(16),1080);assert.equal(png.readUInt32BE(20),1920)
+  assert.equal(png[25],6)
+ }
+ await click('[data-tab=audio]')
+ assert.equal(await at('.audition').count(),65)
+ await page.getByText('本镜静音',{exact:true}).click()
+ await at('#audioSearch').fill('rv_glass')
+ assert.equal(await at('.audition').count(),1)
+ await page.getByText('配入',{exact:true}).click()
+ await click('#play')
+ await page.waitForFunction(()=>+document.querySelector('#seek').value<500)
+ await click('#pause')
+ await click('#add')
+ const first=JSON.parse(await download('#export'))
+ assert.equal(first[0].data[0][0],25)
+ assert.equal(first[0]._audio[0][0],'rv_glass')
+ assert.ok(first[0]._layers[0].x>68)
+ await click('#load')
+ assert.equal(await at('#count').innerText(),'7')
+ const beats=Array.from({length:14},(_,i)=>({id:'b'+(i+1),text:'内容'+i,start:i*2,end:i*2+2}))
+ await at('#panel input[type=file]').setInputFiles({name:'timeline.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({beats,duration:28}))})
+ await at('#panel .entry select').first().waitFor()
+ const many=JSON.parse(await download('#export'))
+ if(process.argv[2]){
+  const bytes=await download('button:has-text("全片音轨 WAV")')
+  assert.equal(bytes.length,28*192000+44)
+  assert.ok(bytes.subarray(44).some(x=>x>0))
+ }
+ const task=JSON.parse(await download('button:has-text("导出 Agent 任务")'))
+ assert.equal(task.shots.length,7);assert.equal(task.shots[1].start,4)
+ assert.ok(task.srtText.includes('内容13'))
+ assert.equal(many[0].until,'@b3');assert.ok(!many.at(-1).until)
+ await at('#input').setInputFiles({name:'import.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(first))})
+ await page.waitForFunction(()=>document.getElementById('count').textContent==='8')
+ for(const width of [320,390,768,960,1280,1700]){
+  await page.setViewportSize({width,height:850})
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+  const layout=await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth,document.querySelector('#phone').clientWidth])
+  if(layout[0]!==layout[1])console.log(await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.scrollWidth>e.clientWidth&&!e.closest('#stage,.mini')).slice(0,12).map(e=>[e.tagName,e.id,e.className,e.scrollWidth,e.clientWidth,e.getBoundingClientRect().right])))
+  assert.equal(layout[0],layout[1],'屏宽 '+width);assert.ok(layout[2]>100)
+ }
+ console.log('界面检查',errors)
+ assert.deepEqual(errors,[])
+}finally{await browser.close()}

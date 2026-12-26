@@ -1,0 +1,85 @@
+// A single registry shared by TypeScript/JS callers, the CLI and the stdio bridge.
+import {formats} from './formats.mjs'
+import '../template/lib/finance-fx.js'
+import '../template/lib/finance-geo-doc.js'
+import '../template/lib/xy-data.js'
+import '../template/lib/xy-motion.js'
+import '../template/lib/reel-catalog.js'
+import '../template/lib/reel-sounds.js'
+import '../template/lib/reel-core.js'
+import '../template/lib/reel-topics.js'
+import '../template/lib/reel-media.js'
+import '../template/lib/reel-recipes.js'
+import '../template/lib/reel.js'
+import './reel-mix.js'
+const R=globalThis.Reels
+export {R}
+const scenes={}
+for(const [id,d] of Object.entries(R.catalog)){
+ const {label,group,use,columns,example,seconds,sounds}=d
+ const host=R.hostIds.has(id.slice(3))
+ scenes[id]={id,label,group,use,host,seconds,...d.media?{media:d.media}:{},columns:columns.map(k=>({
+  name:k.replace(/^[#%*]/,''),type:({'#':'number','%':'media','*':'prop'})[k[0]]||'text'
+ })),rows:R.variable[id.slice(3)]||[example.data.length,example.data.length],sounds:sounds.map(x=>'rv_'+x),example}
+}
+for(const example of FinanceFX.examples()){
+ const id=example.scene,{label,group,shape}=FinanceFX.list[id]
+ scenes[id]={id,label,group:'图解 · '+group,use:shape,seconds:4,example}
+}
+for(const [id,d] of Object.entries(XYStudio.catalog)){
+ scenes[id]={id,label:d.label,group:'同步动效',use:d.guide,example:d.example,seconds:+Math.min(12,Math.max(2,d.t1-d.t0)).toFixed(3)}
+}
+const registries={
+ scenes,
+ formats:Object.fromEntries(Object.entries(formats).map(([k,{make,...f}])=>[k,f])),
+ layers:Object.fromEntries(Object.entries(R.layers).map(([id,[label,value]])=>[id,{id,label,example:{kind:id,value,x:68,y:115,w:420,h:100,from:.12,to:1}}])),
+ sounds:Object.fromEntries(R.bank.map(({id,name,kind,note,file,lead,duration,peak})=>[id,{id,label:name,group:kind,use:note,file,lead,duration,peak}])),
+ recipes:Object.fromEntries(Object.entries(R.recipes).map(([id,{name,shots}])=>[id,{id,label:name,scenes:shots.map(s=>s.scene),example:{name:id,shots:R.prepare(id).map(({shot,seconds})=>({...shot,seconds}))}}])),
+ photos:Object.fromEntries(Object.keys(R.photos).map(id=>[id,{id,label:id}])),
+ props:Object.fromEntries(Object.keys(R.props).map(id=>[id,{id,label:id}]))
+}
+export const counts=Object.fromEntries(Object.entries(registries).map(([k,v])=>[k,Object.keys(v).length]))
+const synonyms={
+ 同比:'同比 增幅 同期',客单价:'均价 单价',盈亏:'保本 毛利 利润',利润:'利润 毛利 毛利率',现金流:'现金 月净流出',
+ 股权:'增发 持股 穿透',成本:'成本 开支 贡献 拆账',销量:'数量 量价 销量',增速:'同比 增长 复合',政策:'公告 生效 适用 条款',
+ 采访:'对话 评论 回复',证据:'来源 资料 摘录 原文 取证',科普:'概念 术语 例子',供应链:'物流 产地 仓库 串联',开场:'问题 设问 反差 开头 悬念',
+ 结尾:'回扣 收尾 条件 结论',口播:'真人 讲者 人物',历史:'年表 年鉴 时期',地图:'航线 地图',回本:'回收 保本',
+ 数字:'数值 读数 数字',电商:'销售 单价 订单 优惠券',用户:'转化 复购 客户',对照:'比较 对照 对比',比较:'对照 对比 差额'
+}
+function score(item,q){
+ if(!q)return 1
+ const fields=[item.id,item.label,item.group,item.use,item.example?.title,item.example?.says,item.columns?.map(x=>x.name).join(' ')]
+ const text=fields.filter(Boolean).join(' ').toLowerCase()
+ if(q===item.id||q===item.label)return 500
+ let s=text.includes(q)?80:0
+ const parts=new Set(q.split(/[\s，。？、,!?和与的]+/u).filter(Boolean))
+ for(const [k,words] of Object.entries(synonyms))if(q.includes(k))for(const w of words.split(' '))parts.add(w)
+ for(let i=0;i<q.length-1;i++)if(/^[\p{Script=Han}]{2}$/u.test(q.slice(i,i+2)))parts.add(q.slice(i,i+2))
+ for(const w of parts)if(text.includes(w))s+=(item.label.includes(w)?6:1)*Math.min(w.length,8)
+ return s
+}
+export function catalog(type='scenes',q='',limit=250){
+ R.must(Object.hasOwn(registries,type),'选择 '+Object.keys(registries).join(' / '))
+ R.must(typeof q==='string'&&q.length<=5000&&Number.isInteger(limit)&&limit>0&&limit<=500,'请输入简短的查询词和正整数条数')
+ return Object.values(registries[type]).map(item=>[score(item,q.trim().toLowerCase()),item]).filter(([k])=>k>0).sort(([a],[b])=>b-a)
+  .slice(0,limit).map(([,item])=>{const {id,label,group}=item;return {id,label,...group?{group}:{}}})
+}
+export function detail(id,type){
+ const found=type?Object.hasOwn(registries,type)&&registries[type]:Object.values(registries).find(o=>Object.hasOwn(o,id))
+ R.must(found&&Object.hasOwn(found,id),'未找到 '+id+'，请用 catalog 查询')
+ return structuredClone(found[id])
+}
+export const example=id=>detail(id,'scenes').example
+export const recipe=id=>detail(id,'recipes').example
+export const lookup=scene=>Object.hasOwn(scenes,scene)?scenes[scene]:null
+export function overview(){
+ return {schema:'vertical/1',counts,themes:Object.keys(R.themes),commands:[
+  'node agent.mjs render speech.mp4 [--srt speech.srt] [--out done.mp4]',
+  'node agent.mjs inspect speech.mp4 [--out draft.json]',
+  'node agent.mjs catalog scenes 利润 8','node agent.mjs show rv-price',
+  'node agent.mjs catalog scenes 视频','node agent.mjs render speech.mp4 --library 素材目录','node agent.mjs library 素材目录 --out materials.json',
+  'node agent.mjs render speech.mp4 --library materials.json','node agent.mjs catalog formats','node agent.mjs show cashflow formats','node agent.mjs example earnings','node agent.mjs validate job.json',
+  'node agent.mjs render job.json [--size 720|1080] [--out video.mp4]',
+  'node agent.mjs doctor','node agent.mjs setup-asr','node agent.mjs mcp-config'
+ ]}
+}

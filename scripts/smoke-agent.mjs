@@ -1,0 +1,37 @@
+// Isolated test input with a calibration tone, a 9:16 background and a landscape insert.
+// No sample users, third-party footage or external transcription service is required.
+import fs from 'node:fs'
+import path from 'node:path'
+import assert from 'node:assert/strict'
+import {compile,render,doctor} from '../agent.mjs'
+import {root} from './production.mjs'
+import {ff,probe} from './project.mjs'
+const ready=await doctor()
+assert.ok(ready.ready,JSON.stringify(ready))
+fs.mkdirSync(path.join(root,'out'),{recursive:true})
+const dir=fs.mkdtempSync(path.join(root,'out','smoke-')),P=f=>path.join(dir,f)
+const from='测试竖屏.mp4',insert='补充横片.mp4'
+ff('-f','lavfi','-i','color=c=0x26384B:s=360x640:r=30','-f','lavfi','-i','sine=f=330:r=48000','-vf','drawgrid=width=60:height=60:color=white@.1:thickness=1','-t','6','-codec:v','libx264','-pix_fmt','yuv420p','-codec:a','aac',P(from))
+ff('-f','lavfi','-i','testsrc2=s=640x360:r=30','-t','2','-an','-codec:v','libx264','-pix_fmt','yuv420p',P(insert))
+const srtText='1\n00:00:00,000 --> 00:00:02,000\n经营现金流与利润相同吗？\n\n2\n00:00:02,000 --> 00:00:04,000\n看一眼生产现场\n\n3\n00:00:04,000 --> 00:00:06,000\n净利润十万，经营现金流六万。'
+const job={name:'AgentSmoke',size:720,video:from,srtText,brand:'测试演播室',
+ images:{'示例杯.png':path.join(root,'template/assets/studio/cup.png')},clips:{detail:{file:insert,seconds:2}},
+ shots:[
+  {scene:'rv-ask',title:'赚到钱了吗？',prop:'assets/img/示例杯.png',data:[['看现金流']],layers:[{kind:'tag',value:'经营核查',x:80,y:104}]},
+  {scene:'rv-window',title:'生产现场',img:'工厂',data:[['寻找证据']],source:'测试素材',start:'@b02',clip:'detail',avatar:true},
+  {scene:'rv-cash',title:'差额来自哪',data:{净利润:10,经营现金流:6},start:'@b03',source:'虚构数据',unit:'万元',hero:true,avatar:true,cues:['@b03:利润','@b03:现金流']}
+ ]}
+const out=P('成片.mp4')
+const result=await render(job,{dir,out})
+assert.deepEqual([result.qc.width,result.qc.height,result.qc.fps],[720,1280,'30/1'])
+assert.equal(result.shots.length,3)
+assert.ok(result.sounds>0)
+assert.equal(result.qc.black.length+result.qc.edges.length,0)
+assert.ok(result.sheet.length>0&&fs.existsSync(result.sheet[0]))
+assert.equal(probe(out).streams.filter(x=>x.codec_type==='audio').length,1)
+assert.ok(Math.abs(result.qc.duration-6)<.1)
+const reopened=await compile(JSON.parse(fs.readFileSync(result.manifest)),{dir:result.dir})
+assert.deepEqual(reopened.shots.map(x=>x.scene),job.shots.map(x=>x.scene))
+await assert.rejects(render(job,{dir,out}),/输出/)
+await assert.rejects(compile({...job,images:{'示例杯.png':path.join(root,'template/assets/studio/cup.png')}},{dir,allowRoot:dir}),/目录/)
+console.log('Agent 竖屏、横片、自备图、字级落点、语音混音、字幕、重新打开与质检均通过',out)

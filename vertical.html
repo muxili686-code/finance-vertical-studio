@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>纵览 · 竖屏组件工作室</title>
+<link rel="stylesheet" href="template/lib/xy.css">
+<link rel="stylesheet" href="scripts/vertical.css">
+</head>
+<body>
+<header class="mast">
+ <div class="logo"><svg viewBox="0 0 38 38" width="35" height="35" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#153a37"/><path d="M9 10h4v18H9zm8 5h4v13h-4zm8-8h4v21h-4z" fill="#e7f3dd"/><circle cx="19" cy="10" r="2.4" fill="#f8c865"/></svg><strong>纵览</strong><span>竖屏组件工作室</span></div>
+ <div class="meta">9∶16　·　1080 × 1920　·　30 FPS</div>
+ <div class="actions"><button id="open">导入配置</button><input type="file" id="input" accept=".json" hidden><button id="board">我的镜表 <b id="count">0</b></button><button id="export" class="dark">导出镜表 ↓</button></div>
+</header>
+<main>
+ <section class="library">
+  <div class="shelf">
+   <h2>组件库 <small id="total"></small></h2>
+   <input id="find" aria-label="搜索组件" placeholder="搜索题材、动作或组件 ID">
+   <div class="row"><select id="group" aria-label="组件分类"></select><button id="fav" title="仅显示收藏" aria-pressed="false">☆ 收藏</button></div>
+   <div class="row"><select id="recipes" aria-label="镜头组合"></select><button id="load" class="soft">加入组合</button></div>
+  </div>
+  <div id="cards"></div>
+ </section>
+ <section class="viewer">
+  <div class="viewTop"><span id="sceneName"></span><label><input type="checkbox" id="guide"> 安全区</label></div>
+  <div class="canvas"><div id="phone"><div id="stage"></div><div id="outline"></div></div></div>
+  <div class="transport">
+   <div class="track"><div id="marks"></div><input aria-label="镜内进度" type="range" min="0" max="1000" value="945" id="seek"></div>
+   <div class="row"><button id="play" aria-label="播放当前镜头">▶ 播放</button><button id="pause">暂停</button><span id="time"></span><button id="sound" aria-pressed="true">声音开</button></div>
+   <div class="row quick"><button id="png" title="按当前位置导出 1080 × 1920 透明 PNG">透明组件 PNG</button><button id="only" title="仅导出当前可见挂件">仅挂件 PNG</button><button id="keep">存为模板</button></div>
+  </div>
+ </section>
+ <section class="work">
+  <nav id="tabs"><button data-tab="edit">内容</button><button data-tab="layers">挂件</button><button data-tab="audio">音效</button><button data-tab="shots">镜表</button></nav>
+  <div id="panel"></div>
+  <p id="status" role="status"></p>
+  <div class="bottom"><button id="copy">复制 JSON</button><button id="save">保存单镜</button><button class="dark" id="add">＋ 加入镜表</button></div>
+ </section>
+</main>
+<div id="notice" hidden role="status"></div>
+<script src="template/lib/finance-fx.js"></script>
+<script src="template/lib/finance-geo-doc.js"></script>
+<script src="template/lib/xy-data.js"></script>
+<script src="template/lib/xy-motion.js"></script>
+<script src="template/lib/reel-catalog.js"></script>
+<script src="template/lib/reel-sounds.js"></script>
+<script src="template/lib/reel-core.js"></script>
+<script src="template/lib/reel-topics.js"></script><script src="template/lib/reel-media.js"></script>
+<script src="scripts/reel-mix.js"></script>
+<script src="scripts/captions.js"></script>
+<script src="template/lib/reel-recipes.js"></script>
+<script src="template/lib/reel.js"></script>
+<script src="scripts/vertical.js"></script>
+</body></html>

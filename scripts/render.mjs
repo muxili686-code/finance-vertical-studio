@@ -14,6 +14,7 @@ import fs from 'node:fs/promises'; import path from 'node:path'; import http fro
 import {spawn} from 'node:child_process'; import {once} from 'node:events';
 import {createRequire} from 'node:module'; import fsSync from 'node:fs'; import {fileURLToPath} from 'node:url';
 import {stub} from './timeline_stub.mjs';
+import {listenForRender} from './render-port.mjs';
 
 const arg = k => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : null; };
 const has = k => process.argv.includes(k);
@@ -62,7 +63,7 @@ if (!worker) {
     try { const p = path.join(here, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if(!p.startsWith(here+path.sep))throw Error('path');const b = await fs.readFile(p); r.writeHead(200, {'Content-Type': mime[path.extname(p)] ?? 'application/octet-stream'}).end(b); }
     catch { r.writeHead(404).end(); }
   });
-  await new Promise(r => server.listen(0, '127.0.0.1', r)); port = server.address().port;
+  port = await listenForRender(server);
 }
 async function page() {
   const opt = {args: ['--force-color-profile=srgb', '--disable-lcd-text']};
@@ -82,6 +83,14 @@ async function page() {
     await b.close(); process.exit(3);
   }
   return {b, p, errs, warns};
+}
+if (arg('--alpha')) {
+  const {b,p,errs}=await page()
+  try {
+    const {exportAlpha}=await import('./transparent.mjs')
+    await exportAlpha({page:p,shot:Number(arg('--alpha')),only:has('--layers-only'),out,ffmpeg:FF,errs})
+  } finally {await b.close();server.close()}
+  process.exit(0)
 }
 if (arg('--stills')) {
   const {b, p, errs, warns} = await page(); const ts = arg('--stills').split(',').map(Number);
@@ -107,17 +116,21 @@ if (has('--check')) {
 if (has('--sheet')) {
   const {b, p, errs, warns} = await page();
   const shots = await p.evaluate(() => window.KIT_REPORT?.shots ?? (window.FB?.shots ?? []).map((s, i) => ({i, t0: s.t0, t1: s.t1, scene: '', says: ''})));
-  const cells = [];
-  for (const s of shots) for (const [k, t] of [['开头', Math.min(s.t1 - .05, s.t0 + .35)], ['中间', (s.t0 + s.t1) / 2], ['末尾', Math.max(s.t0, s.t1 - .12)]]) {
-    await p.evaluate(t => window.seek(t), t);
-    cells.push({i: s.i, k, t, src: 'data:image/jpeg;base64,' + (await p.screenshot({type: 'jpeg', quality: 80})).toString('base64')});
-  }
-  const esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const rows = shots.map(s => `<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid #333"><div style="width:230px;font-size:15px;line-height:1.45"><b style="font-size:20px;color:#fff">${s.i + 1} ${esc(s.scene)}</b><br>${s.t0.toFixed(1)}–${s.t1.toFixed(1)} 秒<br>${esc(s.says)}</div>` +
-    cells.filter(c => c.i === s.i).map(c => `<div style="position:relative"><img src="${c.src}" style="width:${VERT ? 240 : 480}px;height:${VERT ? 427 : 270}px;display:block"><span style="position:absolute;left:6px;top:4px;font-size:13px;background:#000a;padding:1px 6px">${c.k} ${c.t.toFixed(2)}</span></div>`).join('') + '</div>').join('');
   const sp = await b.newPage({viewport: {width: VERT ? 990 : 1720, height: 600}});
-  await sp.setContent(`<html><body style="margin:0;background:#111;color:#ccc;font-family:'Microsoft YaHei',sans-serif">${rows}</body></html>`, {waitUntil: 'load'});
-  await sp.screenshot({path: path.join(out, 'sheet.png'), fullPage: true});
+  // Keep long programmes below Chromium image-size limits and bound peak memory.
+  for(let pageIndex=0;pageIndex*24<shots.length;pageIndex++){
+    const batch=shots.slice(pageIndex*24,(pageIndex+1)*24);
+    const cells = [];
+    for (const s of batch) for (const [k, t] of [['开头', Math.max(s.t0, Math.min(s.t1 - .05, s.t0 + .35))], ['中间', (s.t0 + s.t1) / 2], ['末尾', Math.max(s.t0, s.t1 - .12)]]) {
+      await p.evaluate(t => window.seek(t), t);
+      cells.push({i: s.i, k, t, src: 'data:image/jpeg;base64,' + (await p.screenshot({type: 'jpeg', quality: 80})).toString('base64')});
+    }
+    const esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const rows = batch.map(s => `<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid #333"><div style="width:230px;font-size:15px;line-height:1.45"><b style="font-size:20px;color:#fff">${s.i + 1} ${esc(s.scene)}</b><br>${s.t0.toFixed(1)}–${s.t1.toFixed(1)} 秒<br>${esc(s.says)}</div>` +
+      cells.filter(c => c.i === s.i).map(c => `<div style="position:relative"><img src="${c.src}" style="width:${VERT ? 240 : 480}px;height:${VERT ? 427 : 270}px;display:block"><span style="position:absolute;left:6px;top:4px;font-size:13px;background:#000a;padding:1px 6px">${c.k} ${c.t.toFixed(2)}</span></div>`).join('') + '</div>').join('');
+    await sp.setContent(`<html><body style="margin:0;background:#111;color:#ccc;font-family:'Microsoft YaHei',sans-serif">${rows}</body></html>`, {waitUntil: 'load'});
+    await sp.screenshot({path: path.join(out, pageIndex===0?'sheet.png':'sheet-'+String(pageIndex+1).padStart(3,'0')+'.png'), fullPage: true});
+  }
   await b.close(); server.close();
   if (errs.length) console.log('页面报错（先修再看图）：\n- ' + [...new Set(errs)].slice(0, 8).join('\n- '));
   if (warns.length) console.log([...new Set(warns)].join('\n'));
@@ -167,7 +180,7 @@ const fps = T.fps ?? 30, N = Math.ceil(T.duration * fps);
 if (worker) {
   const [a, z] = worker.split(':').map(Number); const {b, p, errs} = await page();
   const enc = spawn(FF, ['-v', 'error', '-y', '-f', 'image2pipe', '-vcodec', 'mjpeg', '-framerate', String(fps), '-i', 'pipe:0', '-c:v', 'libx264', '-preset', 'medium', '-threads', String(arg('--threads') ?? 4),   // 工作室规矩：ffmpeg 限 4 线程
-    '-crf', H >= 1080 ? '14' : '18', '-pix_fmt', 'yuv420p', '-r', String(fps), path.join(out, `seg_${H}_${a}.mp4`)], {stdio: ['pipe', 'ignore', 'inherit']});
+    '-crf', arg('--crf') ?? (H >= 1080 ? '14' : '18'), ...(has('--stream')?['-g',String(fps*2),'-maxrate',H>=1080?'14M':'8M','-bufsize',H>=1080?'28M':'16M']:[]), '-pix_fmt', 'yuv420p', '-r', String(fps), path.join(out, `seg_${H}_${a}.mp4`)], {stdio: ['pipe', 'ignore', 'inherit']});
   for (let f = a; f < z; f++) { await p.evaluate(t => window.seek(t), f / fps); const buf = await p.screenshot({type: 'jpeg', quality: H >= 1080 ? 96 : 92}); if (!enc.stdin.write(buf)) await once(enc.stdin, 'drain'); }
   enc.stdin.end(); if((await once(enc, 'exit'))[0]!==0)throw Error('Encoding failed'); await b.close(); if (errs.length) { console.error([...new Set(errs)].slice(0, 5)); process.exit(2); } process.exit(0);
 }
@@ -176,11 +189,12 @@ const RG = arg('--range'), F0 = RG ? Math.round(Number(RG.split(':')[0]) * fps) 
 // 并发路数：每路一个浏览器页 + 一个 ffmpeg。1080p 一路开渲几秒内就多占约 2G（2026-11-05 实测：内存提交 85% → 95%，ffmpeg 限 4 线程也一样），开之前留够余量。16G 内存的机器默认 2 路
 const K = Number(arg('--workers') ?? 2), size = Math.ceil((F1 - F0) / K), starts = []; const t0 = Date.now();
 await Promise.all(Array.from({length: K}, (_, i) => { const a = F0 + i * size, z = Math.min(F1, a + size); if (a >= z) return null; starts.push(a);
-  return new Promise((res, rej) => { const c = spawn(process.execPath, [fileURLToPath(import.meta.url), '--dir', here, '--page', PAGE, '--out', out, '--worker', `${a}:${z}`, '--port', String(port), '--h', String(H)], {stdio: 'inherit'}); c.on('exit', x => x === 0 ? res() : rej(new Error('worker ' + a))); }); }));
+  return new Promise((res, rej) => { const c = spawn(process.execPath, [fileURLToPath(import.meta.url), '--dir', here, '--page', PAGE, '--out', out, '--worker', `${a}:${z}`, '--port', String(port), '--h', String(H),
+      ...['--threads','--crf'].flatMap(k=>arg(k)?[k,arg(k)]:[]),...(has('--stream')?['--stream']:[])], {stdio: 'inherit'}); c.on('exit', x => x === 0 ? res() : rej(new Error('worker ' + a))); }); }));
 starts.sort((a, b) => a - b);
 await fs.writeFile(path.join(out, `list_${H}.txt`), starts.map(s => `file 'seg_${H}_${s}.mp4'`).join('\n'));
 const vout = path.join(out, RG ? `visual_${H}_range.mp4` : `visual_${H}.mp4`);
-await new Promise((res, rej) => { const c = spawn(FF, ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', path.join(out, `list_${H}.txt`), '-c', 'copy', vout], {stdio: 'inherit'}); c.on('exit', x => x === 0 ? res() : rej()); });
+await new Promise((res, rej) => { const c = spawn(FF, ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', path.join(out, `list_${H}.txt`), '-c', 'copy', '-movflags', '+faststart', vout], {stdio: 'inherit'}); c.on('exit', x => x === 0 ? res() : rej()); });
 server.close(); console.log('rendered', F1 - F0, 'frames in', ((Date.now() - t0) / 1000).toFixed(1), 's ->', vout);
 // 空画面检查：一段画面几乎是纯色（标签没闭合把一镜套进上一镜一起藏了、图片 404、时刻算错都会这样）。
 // 《谷歌给苹果的两百亿》1080p 结尾 3.5 秒就是这样空着交出去的：改页面后只看了两张静帧。看不了图也能靠这条提醒发现。
