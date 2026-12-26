@@ -13,6 +13,7 @@ node agent.mjs doctor
 node agent.mjs setup-asr
 ```
 
+- Windows 下可用 `.\studio.cmd` 代替 `node agent.mjs`。例如 `.\studio.cmd render "inbox/口播.mp4" --library "inbox/资料"`。启动器优先加载项目内 `.runtime/node.exe`，没有时用 PATH 里的 Node。源码包不含运行时。
 - 如果本机 Edge 可用且 doctor 报告 `ready:true`，可以跳过 Chromium 安装。PowerShell 禁止 npm 脚本时可使用 `npm.cmd`。
 - 使用同版 UTF-8 SRT 时，转写模型可省略。离线无字幕出片先确保 `canTranscribe:true`。命令行初次自动转写会下载 [SenseVoice INT8 模型](https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/blob/main/model.int8.onnx) 和词表并校验摘要，约 240 MB。可通过 `STUDIO_ASR_DIR` 指向已准备好的 `model.int8.onnx` 与 `tokens.txt` 所在文件夹。推理由 [sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/sense-voice/export.html) 在本地执行。可选原生依赖安装失败时可改用本地 SRT。
 - 真人位置在本地用多张抽帧估计。若未检测到稳定的单个讲者，只使用默认构图。无需录入身份。没有使用云端人脸或转写接口。
@@ -25,6 +26,7 @@ node agent.mjs setup-asr
 
 ```sh
 node agent.mjs render "inbox/口播.mp4" --out "out/口播成片.mp4"
+node agent.mjs render "inbox/本期.mp4" --library "inbox/资料" --out "out/本期成片.mp4"
 node agent.mjs render "inbox/口播.mov" --srt "inbox/口播.srt" --out "out/第二期.mp4"
 node agent.mjs render "inbox/讲稿.wav" --library "inbox/materials.json" --size 720
 ```
@@ -52,6 +54,8 @@ node agent.mjs example coffee --out "inbox/门店.json"
 node agent.mjs catalog layers
 node agent.mjs catalog sounds 翻页
 node agent.mjs render examples/shop.json --out "out/门店演示.mp4"
+node agent.mjs render examples/cash-bridge.json --out "out/经营现金流.mp4"
+node agent.mjs render examples/capacity-film.json --out "out/产线瓶颈.mp4"
 ```
 
 `format` 只需要替换一份 `values`，后续镜头引用同一组数字和素材。参考 [门店](../examples/shop.json)、[财报](../examples/cashflow.json)、[产业链](../examples/process.json)。`recipe` 会展开可自由替换的多镜组合，示例数据只作测试。真实节目通常使用 `shots`。三者任选一项，全部省略时自动选镜。多类同名 ID 用 `show ID 类别` 区分。所有相对素材路径以 JSON 文件所在目录为准，命令行 `--out` 按当前工作目录计算。
@@ -110,7 +114,7 @@ node agent.mjs mcp-config --root "inbox"
 桥接采用 [MCP stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)，素材目录必须先存在。只允许从目录内读取任务所用的原片、字幕、素材库和插片。结果写在本项目的 `projects` 下。每个连接一次运行一个任务，先用 CLI 准备识别模型。
 
 1. `vertical_doctor` 确认依赖和素材目录，`vertical_search` 接收 `{"type":"scenes","q":"利润","limit":6}`，`vertical_describe` 接收 `{"type":"scenes","id":"rv-cash"}`。
-2. `vertical_plan` 的入参如 `{"job":{"video":"口播.mp4"}}`。校对转写和 `chosen` 后，可把编辑过的镜头数组写回 `job.shots`。已转成固定音量的表设 `job.sfxDb=0`。
+2. `vertical_plan` 的入参如 `{"job":{"video":"口播.mp4","library":"资料"}}`。未提供插片时省略 `library`。用目录匹配后需要手调镜头时，优先使用 CLI 的 `inspect --out` 固定素材路径，避免目录变动影响编号。已转成固定音量的表设 `job.sfxDb=0`。
 3. `vertical_render` 使用同样结构，返回 `task`。保持连接，用 `vertical_status` 传回该标识，直到状态变成 `done` 或 `failed`。完成时读取 `result.mp4`。命令行与 Node 调用可直接等待成片。
 
 ```js

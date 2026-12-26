@@ -19,14 +19,16 @@ node agent.mjs doctor
 node agent.mjs render "口播.mp4" --out "成片.mp4"
 ```
 
-已有字幕可加 `--srt "口播.srt"`。只想试一遍可用 `node agent.mjs render examples/shop.json --out "示例.mp4"`。真人视频使用原声，没有口播的样例仅演示画面与音效。脚本不会合成配音、自动抓取网上的视频或发布到平台。
+已有字幕可加 `--srt "口播.srt"`。有照片、录屏或相关视频时，加 `--library "素材目录"` 就能按文件名中的关键词插片。比如 `【回切】生产线_工厂.mp4` 会在提到生产线或工厂时切到视频，再回到讲者。支持的五种文件名前缀见 [图视频手册](docs/media.md)。
+
+试用财报拆解可运行 `node agent.mjs render examples/cash-bridge.json --out "财报.mp4"`。真人视频使用原声，没有口播的样例仅演示画面与音效。脚本不会合成配音、自动抓取网上的视频或发布到平台。
 
 ## 复用方式
 
 | 任务 | 入口 |
 |---|---|
 | 让 Agent 直接操作 | [项目指令](AGENTS.md) · [技能](SKILL.md) · [CLI、Node 和 MCP](docs/agent.md) |
-| 换一组数据复用整段 | `node agent.mjs catalog formats` 查看 13 套参数化选题，`node agent.mjs example cashflow --out 新一期.json` 导出可改数据 |
+| 换一组数据复用整段 | `node agent.mjs catalog formats` 查看 15 套参数化选题，`node agent.mjs example cashflow --out 新一期.json` 导出可改数据 |
 | 找一个具体场景 | [完整索引](docs/vertical-index.md) 覆盖 185 个场景、40 个叠加图层、35 个多镜组合和 65 个音效 |
 | 放图片、官网、新闻、录屏或相关视频 | [图视频手册](docs/media.md) 介绍 20 个专用组件和素材目录自动匹配。运行 `npm run demo:press` 可重建滚动网页与新闻讲解样片 |
 | 可视化挑选与编辑 | 打开 [vertical.html](vertical.html)，或运行 `npm run vertical` 生成可双击的 `out/vertical-studio.html`。支持本地视频、逐镜编辑、字幕切点、挂件拖放、音效试听和导出 Agent 任务 |

@@ -10,12 +10,27 @@ import {parseSrt} from '../scripts/timing.mjs'
 import {framing} from '../scripts/framing.mjs'
 import {windows,toSrt} from '../scripts/transcribe.mjs'
 import {grounded,amount} from '../scripts/intent.mjs'
+import {createServer} from 'node:http'
+import {randomInt} from 'node:crypto'
+import {listenForRender} from '../scripts/render-port.mjs'
+
+test('render server uses a high loopback port and retries a port already in use',async t=>{
+ const first=createServer(),second=createServer()
+ t.after(()=>{for(const s of [first,second])if(s.listening)s.close()})
+ const busy=await listenForRender(first)
+ let attempts=0
+ const chosen=await listenForRender(second,(lo,hi)=>attempts++===0?busy:randomInt(lo,hi))
+ assert.ok(attempts>1)
+ assert.ok(chosen>=49152&&chosen<=65535&&chosen!==busy)
+ assert.equal(second.address().address,'127.0.0.1')
+ assert.equal(second.listenerCount('error'),0)
+})
 
 const srtText='1\n00:00:00,100 --> 00:00:03,900\n营业收入80元，营业成本52元。\n\n2\n00:00:04,000 --> 00:00:07,980\n还有哪些成本需要确认？\n'
 const result=(name,data)=>R.validate({...example('rv-'+name),data})
 const all=Object.values(R.catalog)
 test('one registry covers 185 scenes, 40 layers, 65 sounds and two kinds of reusable sequences',()=>{
- assert.deepEqual([counts.scenes,counts.layers,counts.sounds,counts.recipes,counts.formats],[185,40,65,35,13])
+ assert.deepEqual([counts.scenes,counts.layers,counts.sounds,counts.recipes,counts.formats],[185,40,65,35,15])
  assert.equal(all.length,120)
  assert.equal(catalog('scenes','利润和现金流',1)[0].id,'rv-cash')
  const p=example('rv-price');p.data[0][0]=999

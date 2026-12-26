@@ -73,7 +73,7 @@ function extraCompute(p){
  case 'discount':positive();must(b<=100,'折后百分数在 0 到 100 之间');return ['实付金额',N(Math.max(0,a*b/100-c))+u]
  case 'change':{
   const k=v[1]-v[0]
-  return [b>0?'相对基期变化  '+S(100*k/b)+'%':'基期非正 · 仅列差额','差额  '+S(k)+u]
+  return [b>0?'相对基期变化  '+S(+((100*k/b).toFixed(2)))+'%':'基期非正 · 仅列差额','差额  '+S(k)+u]
  }
  case 'debt':positive();return [a>0?'资产负债率  '+P(b/a):'资产为零 · 仅列权益','权益  '+N(a-b)+u]
  case 'runway':positive();return ['月净流出  '+N(b-c)+u,b>c?N(a/(b-c))+' 个月':'未形成净流出']

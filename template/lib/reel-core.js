@@ -55,7 +55,7 @@ function compute(p){
  case 'margin':return ['变动  /  '+signed(delta*100)+' 个基点',signed(delta)+' 个百分点']
  case 'surprise':return [v[0]>0?'相对预期  '+signed(delta/v[0]*100)+'%':'基准非正 · 仅看差额',signed(delta)+u]
  case 'cash':return a>0?['经营现金流 ÷ 净利润',pct(b/a)]:['净利润非正 · 现金流减利润',signed(b-a)+u]
- case 'bridge':return ['期末合计',fmt(sum(v))+u]
+ case 'bridge':return ['合计',fmt(sum(v))+u]
  case 'cost':positive();return [sum(v)>100?'超出金额':'未列项前余额',fmt(Math.abs(100-sum(v)))+' 元']
  case 'even':{
   positive()
@@ -99,7 +99,7 @@ function validate(p){
  const def=catalog[p.scene]
  must(def&&has(catalog,p.scene),'未知竖屏组件 '+p.scene)
  const id=p.scene.slice(3),ex=def.example
- plain(p.title,16,['rest','big','cueword','roll','dissolve','hostcut','softwide','objectcut','relay','cutins'].includes(id))
+ plain(p.title,16,['rest','big','cueword','roll','dissolve','hostcut','softwide','objectcut','relay','cutins','browser','pagepan'].includes(id))
  if(p.brow!=null)plain(p.brow,14,true)
  if(p.says!==undefined)plain(p.says,120)
  if(p.source!=null)plain(p.source,80,true)
@@ -118,7 +118,7 @@ function validate(p){
    const x=row[j]
    if(k[0]==='#')must(finite(x)&&Math.abs(x*1e6-Math.round(x*1e6))<.0001,k.slice(1)+' 需要有效数字，最多六位小数')
    else if(k[0]==='*'||k[0]==='%')media(x,k[0]==='*')
-   else plain(x,def.columns.length===1?20:16)
+   else plain(x,def.columns.length===1?20:16,id==='browser'||id==='pagepan')
   }
  }
  if(def.media)g.Reels.checkMediaScene(p)

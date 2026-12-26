@@ -21,7 +21,23 @@
 
 ## 给 Agent 常用的素材目录
 
-建一个独立目录，只放可用插片和图片。文件名用下划线或加号分隔触发词，例如 `工厂_产线_车间.mp4`、`物流_港口_集装箱.mp4`、`公告_季度报告.png`。主片另外放。运行
+把可复用的插片和图片放在同一个目录。只需指定目录，Agent 会扫描这一层的文件，跳过本次口播主片和子目录。只用文件名做初筛，选中后仍需检查实际内容。同一段视频有多个叫法时，用下划线或加号分隔匹配词。
+
+```sh
+node agent.mjs render "inbox/口播.mp4" --library "inbox/资料" --out "out/本期.mp4"
+```
+
+文件名中可选以下前缀。全角方头括号和英文方括号都可用。前缀只影响布局，画面不会出现文件名或标签。未写前缀时使用全屏插片。
+
+| 素材目录中的文件 | 匹配到的口播词 | 镜头处理 |
+|---|---|---|
+| `【回切】装配_生产线.mp4` | 装配、生产线 | 先保留讲者，切进动作，再回到同一时间点的讲者。纯音频任务改为全屏 |
+| `【横片】航运_港口.mov` | 航运、港口 | 横向画面完整保留，上下用同一视频的柔焦画面填充 |
+| `【网页】计费标准_套餐.mp4` | 计费标准、套餐 | 录屏或截图放入浏览器窗口，不在画面上加网址 |
+| `【长图】经营现金流_附注.png` | 经营现金流、附注 | 长图从顶部滚到末尾。需要定位单行时，用下方的原文推近组件 |
+| `【全屏】出库_发货.mp4` | 出库、发货 | 让观众看清动作，保留口播原声 |
+
+同一个目录也可用于 MCP。将 `{"job":{"video":"口播.mp4","library":"资料"}}` 交给 `vertical_plan`。如果要调整切点、固定素材别名、让特定镜头重复出现或组织多窗口，先生成 JSON 再修改。
 
 ```sh
 node agent.mjs library "inbox/常用素材" --out "inbox/materials.json"
@@ -51,7 +67,7 @@ node agent.mjs render "inbox/本期.agent.json" --out "out/本期.mp4"
 }
 ```
 
-简单规则用 `clip` 或 `image`，配合 `rv-roll`、`rv-softwide`、`rv-hostcut`。复杂规则用一整个 `shot`，不要带 `says`、`start`、`until`、`seconds`。节目镜表已指定时，直接在素材位里引用素材库的文件别名。
+简单规则用 `clip` 或 `image`，配合 `rv-roll`、`rv-softwide`、`rv-hostcut`、`rv-browser`、`rv-pagepan`。复杂规则用一整个 `shot`，不要带 `says`、`start`、`until`、`seconds`。节目镜表已指定时，直接在素材位里引用素材库的文件别名。
 
 ## 一条含真人、网页和两段视频的任务
 
@@ -90,11 +106,18 @@ node agent.mjs render "inbox/本期.agent.json" --out "out/本期.mp4"
 node agent.mjs example shop-film --out "门店.json"
 node agent.mjs example briefing --out "公告.json"
 node agent.mjs example process-film --out "生产.json"
+node agent.mjs example cash-bridge --out "现金流核对.json"
+node agent.mjs example capacity-film --out "交付能力.json"
 node agent.mjs render "门店.json"
 npm run demo:press
 ```
 
 换数据和素材时只改 `values`。例如在文件顶层加入 `"clips":{"brew":{"file":"出品.mp4","seconds":6}}`，把 `values` 里的 `出品素材` 改为 `{"clip":"brew"}`，相同素材会出现在整段的对应位置。新闻样片使用本地构造的虚构门店数据和自制滚动网页。运行 `node scripts/press-demo.mjs --shop "店面.mp4" --beans "加工.mp4" --out "公告解读.mp4"` 还可以换掉两处配图。两段插片需有足够长度，样片没有旁白。
+
+### 把财报和生产视频用在同一组镜头里
+
+- [利润到经营现金流](../examples/cash-bridge.json) 用同一报告期的调节表填写。输入经营性应收、存货的增加额，减少填负数。其他净调整按对现金流的影响带符号填写。示例为 120 + 12 − 40 − 20 = 72 万元。调整额须取自同一张调节表，不能把未经核对的资产负债表余额差直接填入。程序会检查合计。将 `业务素材` 和 `库存素材` 换成自己的两段视频就能保留前后镜头的对应关系。
+- [产线瓶颈](../examples/capacity-film.json) 适用于三道串联工序、无中间缓冲的简化情景。三段素材与环节顺序对应，最低环节的素材会再次出现。改造单个环节后重新取最小值。样例中包装从每小时 75 件提高到 130 件，发货仍是每小时 100 件，整线的上限因此为每小时 100 件。
 
 ## B 站抽看笔记
 

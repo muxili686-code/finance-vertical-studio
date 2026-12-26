@@ -6,23 +6,29 @@ import {R,lookup} from './components.mjs'
 const {must,plain}=R
 const still=/\.(?:png|webp|jpe?g)$/i,video=/\.(?:mov|mp4|m4v|mkv|webm)$/i
 const object=o=>!!o&&typeof o==='object'&&!Array.isArray(o)
-export function buildLibrary(folder){
- const entries=fs.readdirSync(folder,{withFileTypes:true}).filter(f=>f.isFile()&&(still.test(f.name)||video.test(f.name)))
+const layouts={'回切':'rv-hostcut','横片':'rv-softwide','网页':'rv-browser','长图':'rv-pagepan','全屏':'rv-roll'}
+export function buildLibrary(folder,{exclude,allowEmpty=false}={}){
+ const entries=fs.readdirSync(folder,{withFileTypes:true}).filter(f=>f.isFile()&&(still.test(f.name)||video.test(f.name))
+  &&(!exclude||path.relative(exclude,path.join(folder,f.name))!==''))
   .map(f=>f.name).sort((a,b)=>a.localeCompare(b,'zh'))
- must(entries.length,'素材目录中没有照片、截图或视频')
+ must(entries.length||allowEmpty,'素材目录中没有照片、截图或视频')
  const clips={},images={},broll=[]
  for(const [i,file] of entries.entries()){
   const key='cut'+String(i+1).padStart(3,'0'),{name,ext}=path.parse(file)
-  const when=[...new Set(name.split(/[_+、，,；;]+/).map(x=>x.trim()).filter(x=>x&&!/^\d+$/.test(x)))]
-  const words=(when.length?when:[name]).map(x=>[...x].slice(0,32).join('')).slice(0,24)
-  if(still.test(file)){images[key+ext]=file;broll.push({when:words,image:'assets/img/'+key+ext})}
-  else {clips[key]={file,start:0,seconds:8};broll.push({when:words,clip:key})}
+  const tag=name.match(/^(?:【(回切|横片|网页|长图|全屏)】|\[(回切|横片|网页|长图|全屏)\])[_ ]*(?=\S)/)
+  const label=tag?name.slice(tag[0].length):name
+  const when=[...new Set(label.split(/[_+、，,；;]+/).map(x=>x.trim()).filter(x=>x&&!/^\d+$/.test(x)))]
+  const words=(when.length?when:[label]).map(x=>[...x].slice(0,32).join('')).slice(0,24)
+  const rule={when:words,...(tag?{layout:layouts[tag[1]||tag[2]]}:{})}
+  if(still.test(file)){images[key+ext]=file;broll.push({...rule,image:'assets/img/'+key+ext})}
+  else {clips[key]={file,start:0,seconds:8};broll.push({...rule,clip:key})}
  }
  return {clips,images,broll}
 }
-export function readLibrary(file){
- const dir=path.dirname(file)
- const data=JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''))
+export function readLibrary(file,options={}){
+ const folder=fs.statSync(file).isDirectory()
+ const dir=folder?file:path.dirname(file)
+ const data=folder?buildLibrary(file,{...options,allowEmpty:true}):JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''))
  must(object(data)&&Object.keys(data).every(k=>['images','clips','broll'].includes(k))&&Array.isArray(data.broll),'素材库只包含 clips、images 和 broll')
  const full=x=>{
   must(typeof x==='string'&&!/^(?:https?:|data:|file:|\\\\|\/\/)/i.test(x),'素材库只接受本地素材路径')
@@ -46,8 +52,9 @@ function rule(s){
   must(['start','until','seconds','says'].every(k=>!Object.hasOwn(shot,k)),'broll 中的镜头沿用本片口播和切点，请删去时间和 says')
  }else{
   const scene=s.layout||'rv-roll'
-  must(['rv-roll','rv-softwide','rv-hostcut'].includes(scene),'单条素材选 rv-roll、rv-softwide 或 rv-hostcut，多素材可填写 shot')
-  shot={scene,title:'',data:[[s.clip!=null?{clip:s.clip}:s.image]]}
+  must(Object.values(layouts).includes(scene),'请选择全屏、横片、回切、网页或长图组件，多素材可填写 shot')
+  const item=s.clip!=null?{clip:s.clip}:s.image
+  shot={scene,title:'',data:[scene==='rv-browser'?[item,'']:scene==='rv-pagepan'?[item,0,1,'']:[item]]}
   if(scene==='rv-hostcut')Object.assign(shot,{img:'街景',cues:[.19,.76]})
  }
  return {when,shot,max,used:0}
@@ -66,6 +73,7 @@ export function insertMedia(shots,rules,hasHost){
   const p={...structuredClone(match.shot),says:shot.says}
   for(const k of ['start','hero'])if(shot[k]!=null)p[k]=shot[k]
   if(!hasHost&&p.scene==='rv-hostcut'){p.scene='rv-roll';delete p.img;delete p.cues}
+  if(hasHost&&['rv-softwide','rv-browser'].includes(p.scene))p.avatar??=true
   match.used++;last=i
   hits.push({n:i+1,word,scene:p.scene,clips:R.mediaRefs(p).map(x=>x.clip)})
   return p

@@ -14,6 +14,7 @@ import fs from 'node:fs/promises'; import path from 'node:path'; import http fro
 import {spawn} from 'node:child_process'; import {once} from 'node:events';
 import {createRequire} from 'node:module'; import fsSync from 'node:fs'; import {fileURLToPath} from 'node:url';
 import {stub} from './timeline_stub.mjs';
+import {listenForRender} from './render-port.mjs';
 
 const arg = k => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : null; };
 const has = k => process.argv.includes(k);
@@ -62,7 +63,7 @@ if (!worker) {
     try { const p = path.join(here, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if(!p.startsWith(here+path.sep))throw Error('path');const b = await fs.readFile(p); r.writeHead(200, {'Content-Type': mime[path.extname(p)] ?? 'application/octet-stream'}).end(b); }
     catch { r.writeHead(404).end(); }
   });
-  await new Promise(r => server.listen(0, '127.0.0.1', r)); port = server.address().port;
+  port = await listenForRender(server);
 }
 async function page() {
   const opt = {args: ['--force-color-profile=srgb', '--disable-lcd-text']};

@@ -123,6 +123,46 @@ format('process-film','产业链 · 三段视频与关键环节','三种图片�
   shot('contact','把三个环节放在一起看',p.主题,structuredClone(rows))
  ]
 })
+format('cash-bridge','财报拆解 · 利润到经营现金流','把已核实的调节项和经营现金流净额对账。两处素材位可放发货、仓储、业务截图或视频。', {
+ 期间:'第三季度',单位:'万元',净利润:120,折旧摊销:12,经营性应收增加:40,存货增加:20,其他净调整:0,经营现金流净额:72,
+ 业务素材:'工厂',库存素材:'仓库'
+},p=>{
+ const profit=p.净利润,cash=p.经营现金流净额,u=p.单位
+ const delta=(n)=>n===0?'持平':(n>0?'增加':'减少')+fmt(Math.abs(n))+u
+ const gap=cash-profit
+ const rows=[['净利润',profit],['折摊',p.折旧摊销],['应收',-p.经营性应收增加],['存货',-p.存货增加]]
+ if(p.其他净调整!==0)rows.push(['其他',p.其他净调整])
+ if(p.折旧摊销<0)throw Error('折旧摊销按加回金额填写')
+ if(Math.abs(rows.reduce((sum,[,x])=>sum+x,0)-cash)>1e-7)throw Error('调节项合计与经营现金流净额不一致，请核对符号和其他调整')
+ return [
+  shot('headline','假设净利润是'+fmt(profit)+u,'利润都变成现金了吗',[[p.业务素材,p.期间,'先看经营现金流']],{seconds:3.3}),
+  shot('cash','经营现金流净额是'+fmt(cash)+u,'同一期间的两笔数',[[profit,cash]],{brow:p.期间,unit:u,seconds:4.3,cues:[.13,.5]}),
+  shot('dualscreen','应收和存货的变动会影响现金流','资金占用变了多少',[[p.业务素材,'经营性应收'+delta(p.经营性应收增加)],[p.库存素材,'存货'+delta(p.存货增加)]],{seconds:4.4}),
+  shot('bridge','加回折旧摊销，再逐项调整','净利润到经营现金流',rows,{brow:p.期间,unit:u,hero:true,seconds:5.6}),
+  shot('metricfilm',gap===0?'这一期两项金额刚好相同':'比净利润'+(gap>0?'多':'少')+fmt(Math.abs(gap))+u,'经营现金流与净利润',[[p.库存素材,fmt(Math.abs(gap)),gap===0?'两项金额相同':u+'的差额']],{seconds:3.3,cues:[.1,.45]}),
+  shot('check','再看应收和存货是怎么变的','下一步查什么',[['经营性应收','核对账龄和回款'],['存货','核对周转和减值']],{seconds:3.8,brow:'财报核查',cues:[.12,.5]})
+ ]
+})
+format('capacity-film','产业链 · 找出瓶颈','沿三段视频计算串联产能上限，选出最低环节的素材，比较改造前后。适合同规格、无库存缓冲的串联流程。',{
+ 题目:'交付卡在哪里',单位:'件/时',环节一:'加工',环节二:'包装',环节三:'发货',产能一:120,产能二:75,产能三:100,
+ 第一段素材:'工厂',第二段素材:'仓库',第三段素材:'码头',改造环节:'包装',改造后产能:130
+},p=>{
+ const names=[p.环节一,p.环节二,p.环节三],caps=[p.产能一,p.产能二,p.产能三],src=[p.第一段素材,p.第二段素材,p.第三段素材]
+ if(new Set(names).size!==3||!names.includes(p.改造环节))throw Error('三个环节名称需唯一，改造环节填其中之一')
+ if([...caps,p.改造后产能].some(x=>x<0))throw Error('产能不可为负数')
+ const after=caps.slice();after[names.indexOf(p.改造环节)]=p.改造后产能
+ const beforeLimit=Math.min(...caps),afterLimit=Math.min(...after),spot=caps.indexOf(beforeLimit)
+ const rows=v=>v.map((x,i)=>[names[i],x])
+ const label=caps.filter(x=>x===beforeLimit).length>1?'并列最低':'产能最低'
+ return [
+  shot('relay','假设三个环节串联，中间没有库存缓冲',p.题目,src.map((s,i)=>[s,names[i]]),{seconds:4.8}),
+  shot('bottle','整条线最多做到'+fmt(beforeLimit)+p.单位,'先找最慢的环节',rows(caps),{unit:p.单位,hero:true,seconds:4.6,brow:'改造前',cues:[.12,.53]}),
+  shot('metricfilm',names[spot]+'这一段'+label,names[spot],[[src[spot],fmt(beforeLimit),p.单位+' · '+label]],{seconds:3.4,cues:[.12,.42]}),
+  shot('softwide','把'+p.改造环节+'产能调到'+fmt(p.改造后产能)+p.单位,'只改造'+p.改造环节+'环节',[[src[names.indexOf(p.改造环节)]]],{seconds:3.4,avatar:true}),
+  shot('bottle','改造后的上限是'+fmt(afterLimit)+p.单位,'再看整条线的上限',rows(after),{unit:p.单位,seconds:4.6,brow:'改造后',cues:[.12,.53]}),
+  shot('change','整条线的上限取决于最慢的环节','整线产能上限',[['改造前',beforeLimit],['改造后',afterLimit]],{unit:p.单位,seconds:4,brow:'前后对比',cues:[.1,.46]})
+ ]
+})
 export function expand(key,values){
  if(!Object.hasOwn(formats,key))throw Error('请运行 catalog formats 查看财经组合')
  const f=formats[key]

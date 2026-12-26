@@ -183,7 +183,8 @@ function render(p,u,env={}){
  const top=show(rect(68,122,45,6,gold)+text(p.brow??def.group,132,100,530,35,gold,'left',600)+text(p.title,65,177,p.avatar&&env.avatar?662:912,79,white,'left',800),intro,12)
  let header=!host,body=''
  const footer=()=>p.showSource===true&&p.source?rect(68,1207,910,2,hair)+text(p.source,68,1223,910,33,muted,'left',500):''
- const summary=(pair,k=after)=>show(rect(68,990,8,162,gold)+text(pair[0],103,979,870,40,muted)+text(pair[1],98,1045,879,86,gold,'left',800),k)
+ // Leave the result on screen for reading after the last operand lands.
+ const summary=(pair,k=fx(two+Math.min(.07,(1-two)*.4)))=>show(rect(68,990,8,162,gold)+text(pair[0],103,979,870,40,muted)+text(pair[1],98,1045,879,86,gold,'left',800),k)
  switch(id){
  case 'ask':case 'close':{
   const close=id==='close'
@@ -326,7 +327,7 @@ function render(p,u,env={}){
    const y=ypos(cur),y0=ypos(start),col=i===n?gold:i===0?white:v[i]>=0?jade:brick
    if(i)body+=line(x-15,ypos(totals[i-1]),x+16,ypos(totals[i-1]),muted,3,k)
    body+=rect(x+15,Math.min(y,y0),step-30,Math.max(3,Math.abs(y-y0)),col,4)
-   body+=show(text(i===n?N(end):i?S(v[i]):N(end),x,Math.min(y,y0)-60,step,43,col,'center')+text(i===n?'本期':r[i][0],x,862,step,39,white,'center'),k)
+    body+=show(text(i===n?N(end):i?S(v[i]):N(end),x,Math.min(y,y0)-60,step,43,col,'center')+text(i===n?'合计':r[i][0],x,862,step,39,white,'center'),k)
   }
   break
  }

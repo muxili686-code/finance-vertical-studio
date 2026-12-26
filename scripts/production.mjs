@@ -27,14 +27,16 @@ function audit(x){
   audit(v)
  }
 }
-function resolve(file,dir,allow,ext){
- must(typeof file==='string'&&ext.test(file)&&!file.includes('\0')&&!/^(?:https?:|data:|file:|\\\\|\/\/)/i.test(file),'需要本地文件 '+file)
+function resolve(file,dir,allow,ext,orFolder=false){
+ must(typeof file==='string'&&file.trim()&&(orFolder||ext.test(file))&&!file.includes('\0')&&!/^(?:https?:|data:|file:|\\\\|\/\/)/i.test(file),'需要本地文件 '+file)
  const p=fs.realpathSync(path.resolve(dir,file))
  if(allow){
   const k=path.relative(fs.realpathSync(allow),p)
   must(k!=='..'&&!k.startsWith('..'+path.sep)&&!path.isAbsolute(k),'文件超出已配置的素材目录')
  }
- must(fs.statSync(p).isFile(),'请选择文件')
+ const stat=fs.statSync(p)
+ if(orFolder&&stat.isDirectory())return p
+ must(stat.isFile()&&ext.test(p),orFolder?'请选择素材目录或 JSON 素材库':'请选择文件')
  return p
 }
 const videoType=/\.(?:mov|mp4|m4v|mkv|webm)$/i,voiceType=/\.(?:mp3|wav|m4a|flac|ogg|aac|opus)$/i
@@ -176,7 +178,7 @@ export async function compile(input,options={}){
  const video=job.video&&file(job.video,videoType),voice=job.voice&&file(job.voice,voiceType)
  const media=video||voice
  const images=Object.create(null),clips=Object.create(null),insertions=[]
- const library=job.library?readLibrary(file(job.library,/\.json$/i)):null
+ const library=job.library?readLibrary(resolve(job.library,dir,options.allowRoot,/\.json$/i,true),{exclude:video}):null
  let parts=job.format?expand(job.format,job.values):job.recipe?recipe(job.recipe).shots:job.shots
  let duration=media?details(media,!!video):undefined,beats,origin='script'
  const warnings=[],uncertain=[]
@@ -209,6 +211,7 @@ export async function compile(input,options={}){
  if(!parts){
   parts=selectShots(time,!!video)
   const rules=[...(job.broll||[]),...(library?.broll||[])]
+  if(library&&!rules.length)warnings.push('素材库没有可用的匹配规则，已保留原编排。')
   if(rules.length){
    const selection=insertMedia(parts,rules,!!video)
    parts=selection.shots;insertions.push(...selection.hits)

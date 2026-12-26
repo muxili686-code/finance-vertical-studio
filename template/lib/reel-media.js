@@ -228,7 +228,8 @@ R.drawMedia=function(id,e){
   const [v,s]=r[i],edges=[0,cut1,cut2,1],start=edges[i]
   bg=full(v,{start,z:v?.clip?1:1.04+(u-start)*.14})+darken
   body=edges.slice(0,3).map((a,j)=>rect(60+j*306,145,290,7,hair)+rect(60+j*306,145,290*clamp((u-a)/(edges[j+1]-a)),7,j===2?jade:gold)).join('')+
-    show(text('0'+(i+1),62,989,180,48,gold)+text(s,54,1057,909,103),ease(.22+12*(u-start)),18)
+      (key?show(text(key,58,199,915,65,white,'left',815,'text-shadow:0 2px 20px #000,0 1px 7px #000c;'),intro,12):'')+
+      show(text('0'+(i+1),62,989,180,48,gold)+text(s,54,1057,909,103),ease(.22+12*(u-start)),18)
   break
  }
  case 'cutins':{

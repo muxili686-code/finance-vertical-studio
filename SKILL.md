@@ -7,11 +7,13 @@ description: Create and export Chinese 9:16 financial explainers from speaker vi
 
 从含 `agent.mjs` 的根目录运行。输入文件由用户指定。未知的素材不要擅自替换或上传。保持原声和时间线，不剪掉可能改变原意的停顿。用户只要成片时，自己完成检查和返修，直接交新的 1080 × 1920 MP4。
 
+Windows 下文中的 `node agent.mjs` 可全部替换为 `.\studio.cmd`。启动器优先选择项目内的 `.runtime\node.exe`。先运行 doctor，环境已就绪时直接工作。
+
 ## 1. 建立镜表
 
 - `node agent.mjs doctor` 检查本机。缺环境时读 [安装与接口](docs/agent.md)。有字幕可跳过模型下载。仅无字幕视频需要本机识别。找不到 SRT 时先尝试本地识别。
 - 极简入口为 `node agent.mjs render "口播.mp4" --out "成片.mp4"`。用户要精品剪辑或给了附加材料时，优先在渲染前执行下面的命令。草稿只生成 JSON，节省一次完整渲染。
-- `node agent.mjs inspect "口播.mp4" --out "本期.agent.json"`。可带 `--srt "同版.srt"`、`--library "materials.json"`。若已给相关素材目录，先运行 `node agent.mjs library "资料" --out "materials.json"`，根据真实内容调整匹配词和时间段。只索引用户指定的资料目录，排除主片。
+- `node agent.mjs inspect "口播.mp4" --out "本期.agent.json"`。可带 `--srt "同版.srt"`、`--library "资料"` 或 `--library "materials.json"`。用户给出相关素材目录时直接指定即可。若需自定匹配词和选段，先运行 `node agent.mjs library "资料" --out "materials.json"`。只索引用户指定的资料目录，排除主片。
 - 保存输出中的 `uncertain`，回听争议位置。核对专有名词、时间、金额、币种、单位、正负号、同比和百分点。草稿的 `srtText` 与镜头中的文字、数字要一起改，播讲原意优先。画面已烧字幕时设 `captions:false`。实在听不清的金额不做放大或推算，交付时说明时间点。
 
 ## 2. 按这句话的作用挑组件
