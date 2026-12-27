@@ -1,0 +1,98 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-question",
+        "title": "咖啡降价",
+        "data": [
+          [
+            "得多卖几杯？"
+          ]
+        ],
+        "says": "降价以后得多卖几杯"
+      },
+      "seconds": 3.6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-reveal",
+        "title": "",
+        "data": [
+          [
+            "萃取"
+          ]
+        ],
+        "says": "拿一杯咖啡来说",
+        "cues": [
+          0.12,
+          0.75
+        ]
+      },
+      "seconds": 4.8
+    },
+    {
+      "shot": {
+        "scene": "rv-h-change",
+        "title": "咖啡售价",
+        "data": [
+          [
+            "原价",
+            20,
+            "现价",
+            16
+          ]
+        ],
+        "says": "单价从二十元降到十六元",
+        "unit": "元"
+      },
+      "seconds": 4
+    },
+    {
+      "shot": {
+        "scene": "rv-h-figure",
+        "title": "一杯的变动成本",
+        "data": [
+          [
+            "12元",
+            "每杯"
+          ]
+        ],
+        "says": "假设每杯变动成本固定在十二元"
+      },
+      "seconds": 3.5
+    },
+    {
+      "shot": {
+        "scene": "rv-h-volume",
+        "title": "单杯贡献",
+        "data": [
+          [
+            "原价",
+            20,
+            "降价后",
+            16,
+            12
+          ]
+        ],
+        "says": "每杯贡献从八元降到四元",
+        "unit": "元",
+        "hero": true
+      },
+      "seconds": 5.4
+    },
+    {
+      "shot": {
+        "scene": "rv-h-verdict",
+        "title": "维持贡献总额",
+        "data": [
+          [
+            "销量要翻倍"
+          ]
+        ],
+        "says": "销量得翻倍才行"
+      },
+      "seconds": 3.6
+    }
+  ]
+}

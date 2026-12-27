@@ -21,6 +21,19 @@ const job={name:'AgentSmoke',size:720,video:from,srtText,brand:'测试演播室'
   {scene:'rv-window',title:'生产现场',img:'工厂',data:[['寻找证据']],source:'测试素材',start:'@b02',clip:'detail',avatar:true},
   {scene:'rv-cash',title:'差额来自哪',data:{净利润:10,经营现金流:6},start:'@b03',source:'虚构数据',unit:'万元',hero:true,avatar:true,cues:['@b03:利润','@b03:现金流']}
  ]}
+// A plain recording plus its real subtitle file needs no template IDs.
+const autoJob={name:'SpeakerSmoke',size:720,video:from,srtText:'1\n00:00:00,000 --> 00:00:03,000\n售价从20元降到16元。\n\n2\n00:00:03,000 --> 00:00:06,000\n毛利率从20%升到23%。'}
+const auto=await compile(autoJob,{dir})
+assert.deepEqual(auto.shots.map(s=>s.scene),['rv-h-change','rv-h-rate'])
+assert.ok(!(await compile({...autoJob,speakerFirst:false},{dir})).shots.some(s=>s.scene.startsWith('rv-h-')))
+const speakerResult=await render(autoJob,{dir,out:P('自动出片.mp4')})
+assert.deepEqual(speakerResult.shots.map(s=>s.scene),['rv-h-change','rv-h-rate'])
+assert.ok(speakerResult.sounds>0)
+assert.equal(speakerResult.qc.black.length+speakerResult.qc.edges.length,0)
+assert.equal(probe(speakerResult.mp4).streams.filter(s=>s.codec_type==='audio').length,1)
+const resumed=await compile(JSON.parse(fs.readFileSync(speakerResult.manifest)),{dir:speakerResult.dir})
+assert.deepEqual(resumed.shots.map(s=>s.scene),['rv-h-change','rv-h-rate'])
+assert.deepEqual(resumed.shots.map(s=>s.data),auto.shots.map(s=>s.data))
 const out=P('成片.mp4')
 const result=await render(job,{dir,out})
 assert.deepEqual([result.qc.width,result.qc.height,result.qc.fps],[720,1280,'30/1'])

@@ -1,0 +1,66 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-hook",
+        "says": "公司还能运转多久",
+        "title": "账上有一百二十万",
+        "data": [
+          [
+            "能撑一年吗？"
+          ]
+        ],
+        "img": "街景"
+      },
+      "seconds": 4
+    },
+    {
+      "shot": {
+        "scene": "rv-runway",
+        "says": "每月净流出二十万只够六个月",
+        "title": "账面现金能用多久",
+        "data": [
+          [
+            120,
+            45,
+            25
+          ]
+        ],
+        "unit": "万元",
+        "hero": true
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-dilution",
+        "says": "如果增发后未跟投比例就会下降",
+        "title": "持股比例变化",
+        "data": [
+          [
+            25,
+            100,
+            25
+          ]
+        ]
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-rule",
+        "says": "还要看新股发行价",
+        "title": "两件事分开算",
+        "data": [
+          [
+            "补了多少现金",
+            "还要看新股发行价"
+          ]
+        ],
+        "img": "烘焙"
+      },
+      "seconds": 4
+    }
+  ]
+}

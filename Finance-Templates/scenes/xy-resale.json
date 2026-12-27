@@ -1,0 +1,14 @@
+{
+  "scene": "xy-resale",
+  "labels": [
+    "二手转卖"
+  ],
+  "props": [
+    4
+  ],
+  "photos": [
+    2
+  ],
+  "avatar": true,
+  "says": "同一双鞋落灰，贴上二手吊签"
+}

@@ -1,0 +1,15 @@
+{
+  "scene": "xy-expiry",
+  "labels": [
+    "咖啡储值",
+    "使用期限"
+  ],
+  "props": [
+    "cup"
+  ],
+  "photos": [
+    0
+  ],
+  "avatar": true,
+  "says": "换成同一张咖啡卡，曝光到期边界"
+}

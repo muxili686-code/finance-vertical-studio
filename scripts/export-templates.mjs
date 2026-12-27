@@ -1,6 +1,7 @@
 // Portable, editable jobs for agents. Only registered examples are exported.
 import fs from 'node:fs'
 import path from 'node:path'
+import os from 'node:os'
 import {pathToFileURL} from 'node:url'
 import {catalog,detail} from './components.mjs'
 import {openJob,compile} from './production.mjs'
@@ -49,6 +50,10 @@ export async function exportTemplates(folder){
    csv.push([group,id,x.label,x.group||group,use,shots,seconds,file])
   }
  }
+ const presenter=items.filter(x=>/^rv-h-|^rv-f-(screen|orbit|reel)$|^h-/.test(x.id))
+ const ids=new Set(presenter.map(x=>x.id))
+ save('presenter-index.json',asJson({schema:'vertical-templates/1',items:presenter}))
+ save('presenter-index.csv','\uFEFF'+csv.filter((r,i)=>!i||ids.has(r[1])).map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n')
  save('index.json',asJson({schema:'vertical-templates/1',items}))
  save('index.csv','\uFEFF'+csv.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n')
  save('README.md',[
@@ -56,7 +61,9 @@ export async function exportTemplates(folder){
   '',
   '用 index.csv 按用途筛选，或让 Agent 搜索 index.json 的 label、use 和 media，再读取 file 指向的任务。索引本身无需渲染。',
   '',
-  '把压缩包解到项目旁的 Finance-Templates 目录。在工作室项目根目录执行以下任意一行。',
+  '真人口播先读 presenter-index.json 或 presenter-index.csv。真人单镜以 rv-h- 开头，组合以 h- 开头。rv-h-cut 按动词切实拍，rv-h-inset 临时举起图片或视频，rv-h-pause 退回原景。三种 F 插片版式为 rv-f-screen、rv-f-orbit 和 rv-f-reel。换片示例见工作室 docs/presenter.md。',
+  '',
+  '独立模板包可解到工作室项目旁的 Finance-Templates 目录。在工作室根目录执行以下任意一行。若模板随工作室放在根目录内，请删去路径开头的 ../ 。',
   '',
   '    node agent.mjs render "../Finance-Templates/scenes/rv-cash.json"',
   '    node agent.mjs render "../Finance-Templates/layers/ring.json"',
@@ -74,5 +81,21 @@ export async function exportTemplates(folder){
  ].join('\n')+'\n')
  return {root,count:items.length}
 }
+// Compare tracked jobs and freshly compiled templates including both CSV indexes.
+// Normalize line endings so a Windows checkout compares with a Linux checkout.
+export async function checkTemplates(folder='Finance-Templates'){
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'vertical-library-'))
+ const target=path.join(dir,'expected')
+ try{
+  const r=await exportTemplates(target)
+  const paths=d=>fs.readdirSync(d,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>path.relative(d,path.join(f.parentPath||f.path,f.name))).sort()
+  const a=paths(target),b=paths(folder)
+  const read=(f,k)=>fs.readFileSync(path.join(f,k),'utf8').replaceAll('\r\n','\n')
+  for(const file of new Set([...a,...b])){
+   if(!a.includes(file)||!b.includes(file)||read(target,file)!==read(folder,file))throw Error('请更新模板或索引 '+file)
+  }
+  return {templates:r.count,files:a.length,matched:true}
+ }finally{fs.rmSync(dir,{force:true,recursive:true})}
+}
 if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url)
- console.log(await exportTemplates(process.argv[2]||'out/Finance-Templates'))
+ console.log(process.argv[2]==='--check'?await checkTemplates(process.argv[3]):await exportTemplates(process.argv[2]||'out/Finance-Templates'))

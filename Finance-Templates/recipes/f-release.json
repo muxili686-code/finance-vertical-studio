@@ -1,0 +1,91 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-f-orbit",
+        "title": "从哪里核对进度",
+        "says": "先看这一段交付画面",
+        "data": [
+          [
+            "码头"
+          ]
+        ],
+        "avatar": true,
+        "layout": "corner",
+        "presentAt": 0
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-f-print",
+        "title": "哪一处变了",
+        "says": "先打开网页，再对照另一份文件",
+        "data": [
+          [
+            "assets/studio/webshot-sample.png",
+            "首版条款"
+          ],
+          [
+            "assets/studio/docpage-sample.png",
+            "后续修订"
+          ]
+        ],
+        "avatar": true
+      },
+      "seconds": 5.5
+    },
+    {
+      "shot": {
+        "scene": "rv-f-brief",
+        "title": "看原文怎么写",
+        "says": "这份公告最重要的是这一行",
+        "data": [
+          [
+            "assets/studio/docpage-sample.png",
+            0.32,
+            0.07,
+            0.8
+          ]
+        ],
+        "img": "书桌",
+        "avatar": true,
+        "hero": true
+      },
+      "seconds": 5.2
+    },
+    {
+      "shot": {
+        "scene": "rv-f-doc",
+        "title": "回到报告里的数字",
+        "says": "把原文推到要核对的那一行",
+        "data": [
+          [
+            "assets/studio/docpage-sample.png",
+            0.16,
+            0.638
+          ]
+        ],
+        "avatar": true
+      },
+      "seconds": 5.6
+    },
+    {
+      "shot": {
+        "scene": "rv-f-screen",
+        "title": "回到实际进展",
+        "says": "再看计划有没有按时落地",
+        "data": [
+          [
+            "工厂"
+          ]
+        ],
+        "avatar": true,
+        "layout": "lower",
+        "presentAt": 0
+      },
+      "seconds": 5
+    }
+  ]
+}

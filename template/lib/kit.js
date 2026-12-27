@@ -418,9 +418,9 @@ async function use(F){
    if(out.some(isH)){
     const ht=out.filter(isH).reduce((a,s)=>a+s.t1-s.t0,0),r=ht/dur;
     if(r<.3)warn(`真人主画面只占 ${Math.round(r*100)}%：少于三成，观众会忘了是谁在讲；证据之间多回到她`);
-    if(r>.62)warn(`真人主画面占了 ${Math.round(r*100)}%：可按需要穿插原文、实拍与数据镜头`);
+    if(r>.62&&!out.some(s=>s.scene.startsWith('rv-h-')))warn(`真人主画面占了 ${Math.round(r*100)}%：可按需要穿插原文、实拍与数据镜头`);
     let run=0,from=0;out.forEach((s,i)=>{if(isH(s)){if(run>3)warn(`第 ${from}–${i} 镜连着 ${run} 镜没回到她：每段证据最多 3 镜，中间插一镜她`);run=0;}else{if(!run)from=i+1;run++;}});
-    for(let i=1;i<out.length;i++){const a=out[i-1],b=out[i],z=s=>JSON.stringify(s.p.zoom??1);if(isH(a)&&isH(b)&&z(a)===z(b))warn(`第 ${i}、${i+1} 镜她的景别一样（zoom）：连着两镜都是她，景别要换一档，不然像没剪`);}
+    for(let i=1;i<out.length;i++){const a=out[i-1],b=out[i],z=s=>JSON.stringify(s.p.zoom??1);if(isH(a)&&isH(b)&&!a.scene.startsWith('rv-h-')&&!b.scene.startsWith('rv-h-')&&z(a)===z(b))warn(`第 ${i}、${i+1} 镜她的景别一样（zoom）：连着两镜都是她，景别要换一档，不然像没剪`);}
    }
    out.forEach((s,i)=>{const tag=`第 ${i+1} 镜（${s.scene}）`;
     if(s.scene==='v-chain'&&!A(s.p.items).some(x=>x.img))warn(`${tag}每一环都没有插画（img）：白板上只有色卡会显得平，照 VERTICAL.md"质感靠图"给每环配一幅白底小插画`);

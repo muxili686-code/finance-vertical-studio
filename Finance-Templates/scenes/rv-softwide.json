@@ -1,0 +1,11 @@
+{
+  "scene": "rv-softwide",
+  "title": "库存在哪里",
+  "says": "仓库的周转慢了",
+  "data": [
+    [
+      "仓库"
+    ]
+  ],
+  "avatar": true
+}

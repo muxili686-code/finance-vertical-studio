@@ -4,6 +4,14 @@
 
 ![门店拆账中使用的相关视频、双片对照、保本线与结论](docs/vertical.jpg)
 
+[交付清单](docs/delivery.md) · [真人模板索引](Finance-Templates/presenter-index.csv) · [全部可调用模板](Finance-Templates/index.json) · [65 个音效](docs/vertical-index.md#sounds)
+
+## 真人口播
+
+[H 系列用法](docs/presenter.md) · [从真人推入实拍](docs/push.json) · [直接切入](docs/parcel.json) · [真人同框](docs/field.json) · [真人工作台](vertical.html#presenter)
+
+有主讲视频时，自动编排优先让人讲完整句话。提到具体动作可切到整屏实拍，说到金额和账期时再叠加图解。22 个 H 组件和 3 个 F 插片版式可以在工作台里换片试放。正式出片仍由 Agent 一步渲染。
+
 ## 一条口播直接出片
 
 在 Codex、WorkBuddy 或 Antigravity 中打开这个项目，附上成片所需的原始文件。可以直接对 Agent 说
@@ -19,7 +27,7 @@ node agent.mjs doctor
 node agent.mjs render "口播.mp4" --out "成片.mp4"
 ```
 
-已有字幕可加 `--srt "口播.srt"`。有照片、录屏或相关视频时，加 `--library "素材目录"` 就能按文件名中的关键词插片。比如 `【回切】生产线_工厂.mp4` 会在提到生产线或工厂时切到视频，再回到讲者。支持的五种文件名前缀见 [图视频手册](docs/media.md)。
+已有字幕可加 `--srt "口播.srt"`。有照片、录屏或相关视频时，加 `--library "素材目录"` 就能按文件名中的关键词插片。比如 `【回切】生产线_工厂.mp4` 会在提到生产线或工厂时切到视频，再回到讲者。文件名前缀与多段素材组接见 [图视频手册](docs/media.md)。
 
 试用财报拆解可运行 `node agent.mjs render examples/cash-bridge.json --out "财报.mp4"`。真人视频使用原声，没有口播的样例仅演示画面与音效。脚本不会合成配音、自动抓取网上的视频或发布到平台。
 
@@ -29,15 +37,15 @@ node agent.mjs render "口播.mp4" --out "成片.mp4"
 |---|---|
 | 让 Agent 直接操作 | [项目指令](AGENTS.md) · [技能](SKILL.md) · [CLI、Node 和 MCP](docs/agent.md) |
 | 换一组数据复用整段 | `node agent.mjs catalog formats` 查看 19 套参数化选题，`node agent.mjs example cashflow --out 新一期.json` 导出可改数据 |
-| 找一个具体场景 | [完整索引](docs/vertical-index.md) 覆盖 209 个场景、40 个叠加图层、41 个多镜组合和 65 个音效 |
-| 放图片、官网、新闻、录屏或相关视频 | [图视频手册](docs/media.md) 介绍 32 个专用组件和素材目录自动匹配。运行 `npm run demo:press` 可重建滚动网页与新闻讲解样片 |
+| 找一个具体场景 | [完整索引](docs/vertical-index.md) 覆盖 231 个场景、40 个叠加图层、47 个多镜组合和 65 个音效 |
+| 放图片、官网、新闻、录屏或相关视频 | [图视频手册](docs/media.md) 介绍 40 个专用组件和素材目录自动匹配。运行 `npm run demo:press` 可重建滚动网页与新闻讲解样片 |
 | 可视化挑选与编辑 | 打开 [vertical.html](vertical.html)，或运行 `npm run vertical` 生成可双击的 `out/vertical-studio.html`。支持本地视频、逐镜编辑、字幕切点、挂件拖放、音效试听和导出 Agent 任务 |
 | 单独整理声音 | `npm run sounds` 生成 WAV、MP3、本地试听页、CSV 和机器可读清单 |
-| 一次导出所有模板 | `npm run templates` 生成 309 份可调用 JSON 和 CSV、JSON 两种索引。单镜、图层和镜头组合也可以直接导入离线组件库 |
+| 一次导出所有模板 | 仓库包含 [337 份 JSON](Finance-Templates/)。`npm run templates` 另外导出 337 份可调用 JSON 和 CSV、JSON 两种索引。单镜、图层和镜头组合也可以直接导入离线组件库 |
 
 [F 系列竖屏实战](docs/focus.md) 收录 24 个可单独调用的镜头，涵盖连续底表、资金传导、讲者小窗、资料划线和按句连剪。
 
-本版增加 144 个 `rv-` 场景，其中包括上述 32 个图视频场景。Agent 同时可以调用 35 个 `fx-` 图解和 30 个 `xy-` 动效。基础库另有 49 个历史场景，仍由旧命令行调用，未重复统计。画面按时间求值，能逐帧重现。每次导出自动新建工程并保留字幕、镜表、按镜头分页的抽帧图和质检信息。
+本版含 166 个 `rv-` 场景，其中包括上述 40 个图视频场景。Agent 同时可以调用 35 个 `fx-` 图解和 30 个 `xy-` 动效。基础库另有 49 个历史场景，仍由旧命令行调用，未重复统计。画面按时间求值，能逐帧重现。每次导出自动新建工程并保留字幕、镜表、按镜头分页的抽帧图和质检信息。
 
 自动编排依靠本地转写和文本规则。涉及人名、金额、百分比和前提条件，请让 Agent 对照声音和原文复核。默认不额外绘制来源和“示意画面”字样，原素材里的文字、商标和水印保持原样。
 

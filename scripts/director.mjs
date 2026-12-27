@@ -73,27 +73,38 @@ function fromText(group,t0,d,i,previous,hasHost){
  }
  return rest
 }
-export function selectShots(time,hasHost=true){
+export function selectShots(time,hasHost=true,sections=[]){
  const {beats,duration}=time
  R.must(beats.length,'字幕为空')
  const parts=[]
- let start=0
- for(let i=1;i<beats.length;i++){
-  const t=beats[i].start,t0=start?beats[start].start:0,secs=t-t0
-  if(duration-t<1.9)break
-  if(secs<2.45)continue
-  // Keep operands together when the next caption completes an expression.
-  const current=beatsOf(beats.slice(start,i))
-  if(secs<7.8&&beats[i].end-t0<10.8&&!grounded(current)&&!grounded(beats[i].text)&&grounded(current+beats[i].text))continue
-  if(secs>=5.4||/[。！？?！]$/.test(beats[i-1].text)||secs>=3.5&&/^(但是|那么|最后|第一|第二|第三|所以|然而|其实|问题|举个)/.test(beats[i].text)||beats[i].start-beats[i-1].end>=.4){
-   parts.push([start,i]);start=i
+ function arrange(lo,hi){
+  if(hi<=lo)return
+  const stop=beats[hi]?.start??duration
+  let start=lo
+  for(let i=lo+1;i<hi;i++){
+   const t=beats[i].start,t0=start?beats[start].start:0,secs=t-t0
+   if(stop-t<1.9)break
+   if(secs<2.45)continue
+   // Keep operands together when the next caption completes an expression.
+   const current=beatsOf(beats.slice(start,i))
+   if(secs<7.8&&beats[i].end-t0<10.8&&!grounded(current)&&!grounded(beats[i].text)&&grounded(current+beats[i].text))continue
+   if(secs>=5.4||/[。！？?！]$/.test(beats[i-1].text)||secs>=3.5&&/^(但是|那么|最后|第一|第二|第三|所以|然而|其实|问题|举个)/.test(beats[i].text)||beats[i].start-beats[i-1].end>=.4){
+    parts.push([start,i]);start=i
+   }
   }
+  parts.push([start,hi])
  }
- parts.push([start,beats.length])
+ let next=0
+ for(const {lo,hi,shot} of sections){
+  R.must(Number.isInteger(lo)&&Number.isInteger(hi)&&lo>=next&&hi>lo&&hi<=beats.length,'请检查真人口播分段')
+  arrange(next,lo)
+  parts.push([lo,hi,shot]);next=hi
+ }
+ arrange(next,beats.length)
  const shots=[]
- for(const [i,[lo,hi]] of parts.entries()){
+ for(const [i,[lo,hi,selected]] of parts.entries()){
   const t0=lo?beats[lo].start:0,t1=beats[hi]?.start??duration
-  const p=fromText(beats.slice(lo,hi),t0,t1-t0,i,shots.at(-1)?.scene,hasHost)
+  const p=selected?structuredClone(selected):fromText(beats.slice(lo,hi),t0,t1-t0,i,shots.at(-1)?.scene,hasHost)
   if(i)p.start='@'+beats[lo].id
   if(hasHost&&R.hostIds.has(p.scene.slice(3)))p.zoom=i%3===1?1.29:1.25
   shots.push(p)

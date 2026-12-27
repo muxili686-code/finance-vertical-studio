@@ -1,0 +1,13 @@
+{
+  "scene": "rv-f-screen",
+  "title": "先看这道工序",
+  "says": "从原料到出品，中间多了哪些环节",
+  "data": [
+    [
+      "萃取"
+    ]
+  ],
+  "avatar": true,
+  "layout": "lower",
+  "presentAt": 0
+}

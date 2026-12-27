@@ -1,0 +1,83 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-answer",
+        "says": "两种优惠能同时用吗",
+        "title": "评论区提问",
+        "data": [
+          [
+            "先领券还是先打折？",
+            "先看活动规则"
+          ]
+        ],
+        "img": "街景"
+      },
+      "seconds": 4
+    },
+    {
+      "shot": {
+        "scene": "rv-quote",
+        "says": "这张券是打折后再减",
+        "title": "看清使用顺序",
+        "data": [
+          [
+            "按标价八折后",
+            "再减十五元",
+            "不与其他券同享"
+          ]
+        ],
+        "img": "书桌"
+      },
+      "seconds": 4
+    },
+    {
+      "shot": {
+        "scene": "rv-discount",
+        "says": "一百六十元最后付一百一十三元",
+        "title": "最后付多少钱",
+        "data": [
+          [
+            160,
+            80,
+            15
+          ]
+        ],
+        "unit": "元",
+        "hero": true
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-gross",
+        "says": "成本七十元毛利还剩四十三元",
+        "title": "假设店方承担优惠",
+        "data": [
+          [
+            113,
+            70
+          ]
+        ],
+        "unit": "元"
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-rule",
+        "says": "还得看实际结算条款",
+        "title": "再看谁承担",
+        "data": [
+          [
+            "平台也可能分担折扣",
+            "还得看实际结算条款"
+          ]
+        ],
+        "img": "烘焙"
+      },
+      "seconds": 4
+    }
+  ]
+}

@@ -194,7 +194,7 @@ window.KIT_VERT={S,V,HOST,PAT,CC,ccard,topOf,ARCS,W,H,ZH,A,plain,pop,times,fitH,
   if(!['dark','paper'].includes(V.skin))throw Error(`KIT_VERT.use 的 skin 只能是 'dark' 或 'paper'，现在是 ${V.skin}`);
   if((window.STAGE?.w??1920)!==W)throw Error('竖屏片的 index.html 里要先写 <script>window.STAGE={w:1080,h:1920}</script>（用 new_film.mjs --vertical 建的片子自带）');
   if(o.host){const h=o.host===true?{}:o.host;
-   HOST.name=h.name??'host';HOST.fps=h.fps??30;if(h.faceY!=null)HOST.faceY=h.faceY;HOST.faceH=h.faceH||0;HOST.bright=h.bright??1;
+   HOST.name=h.name??'host';HOST.fps=h.fps??30;if(h.faceY!=null)HOST.faceY=h.faceY;HOST.faceH=h.faceH||0;HOST.bright=h.bright??1;HOST.foreground=!!h.foreground;HOST.captions=o.captions!==false;
    HOST.frames=K.F.CL[HOST.name]??0;if(!HOST.frames)throw Error(`口播帧没有登记：assets/clips/counts.json 里要有 "${HOST.name}": 帧数（ffmpeg 按原片帧率抽到 assets/clips/${HOST.name}/0001.jpg…）`);
    let box=null;try{const r=await fetch(`assets/cut/${HOST.name}/box.json`);if(r.ok)box=await r.json();}catch{}
    HOST.cut=!!box;HOST.sw=box?.src_w??h.w??1920;HOST.sh=box?.src_h??h.h??1080;

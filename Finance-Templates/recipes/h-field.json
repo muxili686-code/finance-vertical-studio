@@ -1,0 +1,55 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-inset",
+        "title": "",
+        "data": [
+          [
+            "仓库"
+          ]
+        ],
+        "says": "货已经入库了",
+        "cues": [
+          0.08,
+          0.82
+        ],
+        "expand": false
+      },
+      "seconds": 4.8
+    },
+    {
+      "shot": {
+        "scene": "rv-h-interval",
+        "title": "",
+        "data": [
+          [
+            "仓库",
+            "还款",
+            30,
+            "回款",
+            90
+          ]
+        ],
+        "says": "从还款到回款，中间相隔六十天",
+        "cues": [
+          0.06,
+          0.4
+        ],
+        "resultAt": 0.69,
+        "hero": true
+      },
+      "seconds": 4.3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "中间的时间差需要资金周转"
+      },
+      "seconds": 3
+    }
+  ]
+}

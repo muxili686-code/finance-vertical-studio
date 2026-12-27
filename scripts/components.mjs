@@ -11,6 +11,8 @@ import '../template/lib/reel-topics.js'
 import '../template/lib/reel-media.js'
 import '../template/lib/reel-focus.js'
 import '../template/lib/reel-focus-view.js'
+import '../template/lib/reel-presenter.js'
+import '../template/lib/reel-presenter-view.js'
 import '../template/lib/reel-recipes.js'
 import '../template/lib/reel.js'
 import './reel-mix.js'
@@ -20,9 +22,9 @@ const scenes={}
 for(const [id,d] of Object.entries(R.catalog)){
  const {label,group,use,columns,example,seconds,sounds}=d
  const host=R.hostIds.has(id.slice(3))
- scenes[id]={id,label,group,use,host,seconds,...d.feature?{portrait:true}:{},...d.media?{media:d.media}:{},columns:columns.map(k=>({
+ scenes[id]={id,label,group,use,host,seconds,...(d.feature||d.presenter)?{portrait:true}:{},...d.media?{media:d.media}:{},columns:columns.map(k=>({
   name:k.replace(/^[#%*]/,''),type:({'#':'number','%':'media','*':'prop'})[k[0]]||'text'
- })),rows:R.variable[id.slice(3)]||[example.data.length,example.data.length],sounds:sounds.map(x=>'rv_'+x),example}
+ })),rows:R.variable[id.slice(3)]||[example.data.length,example.data.length],sounds:sounds.map(R.soundId),example}
 }
 for(const example of FinanceFX.examples()){
  const id=example.scene,{label,group,shape}=FinanceFX.list[id]

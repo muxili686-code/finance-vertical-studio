@@ -1,0 +1,69 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-bookmark",
+        "says": "先看一个周期的四个价格",
+        "title": "认识行情图",
+        "data": [
+          [
+            "01",
+            "从四个价开始"
+          ]
+        ],
+        "img": "街景"
+      },
+      "seconds": 4
+    },
+    {
+      "shot": {
+        "scene": "rv-candle",
+        "says": "开盘三十二收盘四十",
+        "title": "读懂四个价格",
+        "data": [
+          [
+            32,
+            45,
+            28,
+            40
+          ]
+        ],
+        "unit": "元",
+        "hero": true
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-range",
+        "says": "这次收盘更靠近最高价",
+        "title": "收盘在区间哪里",
+        "data": [
+          [
+            28,
+            40,
+            45
+          ]
+        ],
+        "unit": "元"
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-rule",
+        "says": "不能据此推出下一次涨跌",
+        "title": "只是历史区间",
+        "data": [
+          [
+            "位置不表示概率",
+            "不能据此推出下一次涨跌"
+          ]
+        ],
+        "img": "烘焙"
+      },
+      "seconds": 4
+    }
+  ]
+}

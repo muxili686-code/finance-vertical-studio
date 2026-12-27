@@ -1,0 +1,96 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-f-cover",
+        "title": "货款还没到账",
+        "says": "供货商最怕遇到什么情况",
+        "data": [
+          [
+            "仓库",
+            "谁先到期"
+          ]
+        ],
+        "avatar": true
+      },
+      "seconds": 4
+    },
+    {
+      "shot": {
+        "scene": "rv-f-flow",
+        "title": "钱是怎么走的",
+        "says": "先看资金如何经过中间一层到达企业",
+        "data": [
+          [
+            "企业",
+            "融资平台",
+            "资金方",
+            "放款",
+            "出资"
+          ]
+        ],
+        "direction": "up",
+        "avatar": true,
+        "hold": false
+      },
+      "seconds": 5.8
+    },
+    {
+      "shot": {
+        "scene": "rv-f-flow",
+        "title": "钱是怎么走的",
+        "says": "还款的时候，方向刚好反过来",
+        "data": [
+          [
+            "企业",
+            "融资平台",
+            "资金方",
+            "还款",
+            "兑付"
+          ]
+        ],
+        "direction": "down",
+        "avatar": true,
+        "hold": true
+      },
+      "seconds": 5.8
+    },
+    {
+      "shot": {
+        "scene": "rv-f-lock",
+        "title": "哪一环出了问题",
+        "says": "假如企业没有如期付款，下一段也会承压",
+        "data": [
+          [
+            "企业",
+            "融资平台",
+            "资金方",
+            "回款延期"
+          ]
+        ],
+        "avatar": true,
+        "hold": true,
+        "hero": true
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-f-term",
+        "title": "两端差多久",
+        "says": "资金三十天到期，货款九十天才到账",
+        "data": [
+          [
+            "应收货款",
+            90,
+            "借款",
+            30
+          ]
+        ],
+        "avatar": true
+      },
+      "seconds": 5
+    }
+  ]
+}

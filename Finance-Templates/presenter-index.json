@@ -1,0 +1,349 @@
+{
+  "schema": "vertical-templates/1",
+  "items": [
+    {
+      "file": "scenes/rv-f-screen.json",
+      "type": "scenes",
+      "id": "rv-f-screen",
+      "label": "上片下讲者",
+      "group": "F · 讲者与资料",
+      "use": "上方实拍，中间放一句话，下方保留讲者肩像。实拍内不重复打标题。无主讲则全屏。",
+      "seconds": 5,
+      "shots": 1,
+      "media": [
+        "画面"
+      ]
+    },
+    {
+      "file": "scenes/rv-f-orbit.json",
+      "type": "scenes",
+      "id": "rv-f-orbit",
+      "label": "圆窗伴随插片",
+      "group": "F · 讲者与资料",
+      "use": "真人圆窗压在左上边缘，实拍重点留在中间。字幕贴近实拍下沿。",
+      "seconds": 5,
+      "shots": 1,
+      "media": [
+        "画面"
+      ]
+    },
+    {
+      "file": "scenes/rv-f-reel.json",
+      "type": "scenes",
+      "id": "rv-f-reel",
+      "label": "按句连剪回讲者",
+      "group": "F · 连续插片",
+      "use": "连切两到五段实拍，小窗和字幕位置保持稳定。cuts 按词切换，每段独立起播。returnAt 设为 1 取消回切。",
+      "seconds": 7,
+      "shots": 1,
+      "media": [
+        "画面"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-pause.json",
+      "type": "scenes",
+      "id": "rv-h-pause",
+      "label": "原景留白",
+      "group": "H · 真人表达",
+      "use": "保留表情、手势和完整原声，不挂任何图解。用于铺垫和观点转折。",
+      "seconds": 3,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-question.json",
+      "type": "scenes",
+      "id": "rv-h-question",
+      "label": "提问与重音",
+      "group": "H · 真人表达",
+      "use": "短句压在胸前，停顿后手写线标出问题。不要提前给答案。",
+      "seconds": 3.6,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-figure.json",
+      "type": "scenes",
+      "id": "rv-h-figure",
+      "label": "单个关键数",
+      "group": "H · 真人表达",
+      "use": "只突出一个数字。把约、预计、至多或计量单位留在原文里。",
+      "seconds": 3.5,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-contrast.json",
+      "type": "scenes",
+      "id": "rv-h-contrast",
+      "label": "两个概念辨析",
+      "group": "H · 真人表达",
+      "use": "两边概念分别出现，中间手绘不等号。用于原话明确区分两项概念时。",
+      "seconds": 4,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-verdict.json",
+      "type": "scenes",
+      "id": "rv-h-verdict",
+      "label": "真人收束",
+      "group": "H · 真人表达",
+      "use": "一笔画出结论，末尾退场，把视线还给讲者。",
+      "seconds": 3.6,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-change.json",
+      "type": "scenes",
+      "id": "rv-h-change",
+      "label": "同口径增减",
+      "group": "H · 真人算账",
+      "use": "同一指标及单位，按先后揭开两次读数，算出实际差额。百分比指标请用百分点镜头。",
+      "seconds": 4,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-rate.json",
+      "type": "scenes",
+      "id": "rv-h-rate",
+      "label": "百分点变化",
+      "group": "H · 真人算账",
+      "use": "填百分数 20 与 23，不填 0.2 与 0.23。只报百分点差。",
+      "seconds": 4.8,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-cash.json",
+      "type": "scenes",
+      "id": "rv-h-cash",
+      "label": "收付款小票",
+      "group": "H · 真人算账",
+      "use": "仅展示这两笔现金的差。同一主体和期间，两个输入都填非负数。",
+      "seconds": 4.8,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-term.json",
+      "type": "scenes",
+      "id": "rv-h-term",
+      "label": "账期时间尺",
+      "group": "H · 真人算账",
+      "use": "同日起算的两笔期限。时间尺按天数比例绘制并指出哪一笔先到。",
+      "seconds": 5.4,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-unit.json",
+      "type": "scenes",
+      "id": "rv-h-unit",
+      "label": "单件贡献拆分",
+      "group": "H · 真人算账",
+      "use": "单价减单位变动成本，固定成本还没扣。勿把贡献额叫作净利润。",
+      "seconds": 4.2,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-volume.json",
+      "type": "scenes",
+      "id": "rv-h-volume",
+      "label": "等贡献销量",
+      "group": "H · 真人算账",
+      "use": "同一单位变动成本，比较两种售价下达到相同贡献总额的销量倍数。无正贡献时不报倍数。",
+      "seconds": 5.4,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-route.json",
+      "type": "scenes",
+      "id": "rv-h-route",
+      "label": "三方付款方向",
+      "group": "H · 真人算账",
+      "use": "三个主体依次建立联系。箭头朝收款方，交易事实需有依据。",
+      "seconds": 5.3,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-share.json",
+      "type": "scenes",
+      "id": "rv-h-share",
+      "label": "占比拆条",
+      "group": "H · 真人算账",
+      "use": "同一分母的部分与总量，保留原始读数和单位。",
+      "seconds": 4.5,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-window.json",
+      "type": "scenes",
+      "id": "rv-h-window",
+      "label": "胸前宽幅实拍",
+      "group": "H · 真人与证据",
+      "use": "实拍从下方进入。保留讲者上身和原声，图片与视频都可用。",
+      "seconds": 4.4,
+      "shots": 1,
+      "media": [
+        "实拍"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-pair.json",
+      "type": "scenes",
+      "id": "rv-h-pair",
+      "label": "双素材同位接力",
+      "group": "H · 真人与证据",
+      "use": "两个动作按第二落点衔接。第二段从入画起播，讲者镜头全程连续。",
+      "seconds": 5.6,
+      "shots": 1,
+      "media": [
+        "第一段",
+        "第二段"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-record.json",
+      "type": "scenes",
+      "id": "rv-h-record",
+      "label": "原件划线",
+      "group": "H · 真人与证据",
+      "use": "从整行推近关键原文，纵坐标定位行，起终点按宽度比例标注。录屏请先固定关键帧。",
+      "seconds": 4.8,
+      "shots": 1,
+      "media": [
+        "原件"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-reveal.json",
+      "type": "scenes",
+      "id": "rv-h-reveal",
+      "label": "实拍展开再回人",
+      "group": "H · 真人与证据",
+      "use": "图视频从画面下边缘展开后收回。不替换讲者时间轴。用两个落点指定展开和回切。",
+      "seconds": 4.8,
+      "shots": 1,
+      "media": [
+        "实拍"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-cut.json",
+      "type": "scenes",
+      "id": "rv-h-cut",
+      "label": "动作组接",
+      "group": "H · 实拍叙事",
+      "use": "一到五段相关视频或照片，按口播动词连切。可在最后一个重音切回真人。画面只留一句字幕。",
+      "seconds": 5.4,
+      "shots": 1,
+      "media": [
+        "实拍"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-inset.json",
+      "type": "scenes",
+      "id": "rv-h-inset",
+      "label": "随手看一张",
+      "group": "H · 实拍叙事",
+      "use": "主讲保持原取景，一张带纸边的实拍从胸前抬起，第二拍可收回或推满全屏，保留同一段实拍的连续动作。适合横向实拍、现场照和网页细节。",
+      "seconds": 4.8,
+      "shots": 1,
+      "media": [
+        "照片或视频"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-label.json",
+      "type": "scenes",
+      "id": "rv-h-label",
+      "label": "实物上的批注",
+      "group": "H · 实拍叙事",
+      "use": "在留有空面的纸箱、货架或桌面加两步文字批注。前三个定位值按完整画幅的比例计算，角度按度。固定机位优先。开启从真人推入，第一拍推满实拍，第二拍盖章。",
+      "seconds": 3.4,
+      "shots": 1,
+      "media": [
+        "实拍"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-receipt.json",
+      "type": "scenes",
+      "id": "rv-h-receipt",
+      "label": "账期单据",
+      "group": "H · 实拍叙事",
+      "use": "同日起算的两笔期限。沿口播次序揭开账期，最后圈出两者相隔的天数。纸面不代造企业或票号。",
+      "seconds": 5.7,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-interval.json",
+      "type": "scenes",
+      "id": "rv-h-interval",
+      "label": "实景中的天数",
+      "group": "H · 实拍叙事",
+      "use": "把同日起算的两笔天数放在现场视频上。按时间顺序画出跨度，显示真实差额。相同时显示同一天。",
+      "seconds": 4.3,
+      "shots": 1,
+      "media": [
+        "背景"
+      ]
+    },
+    {
+      "file": "recipes/h-parcel.json",
+      "type": "recipes",
+      "id": "h-parcel",
+      "label": "H · 从发货讲到回款",
+      "group": "镜头组合",
+      "use": "rv-h-cut → rv-h-receipt → rv-h-pause",
+      "seconds": 14.1,
+      "shots": 3
+    },
+    {
+      "file": "recipes/h-field.json",
+      "type": "recipes",
+      "id": "h-field",
+      "label": "H · 从现场讲到账期",
+      "group": "镜头组合",
+      "use": "rv-h-inset → rv-h-interval → rv-h-pause",
+      "seconds": 12.1,
+      "shots": 3
+    },
+    {
+      "file": "recipes/h-discount.json",
+      "type": "recipes",
+      "id": "h-discount",
+      "label": "H · 真人算单杯降价",
+      "group": "镜头组合",
+      "use": "rv-h-question → rv-h-reveal → rv-h-change → rv-h-figure → rv-h-volume → rv-h-verdict",
+      "seconds": 24.9,
+      "shots": 6
+    },
+    {
+      "file": "recipes/h-collection.json",
+      "type": "recipes",
+      "id": "h-collection",
+      "label": "H · 发货与回款时间差",
+      "group": "镜头组合",
+      "use": "rv-h-question → rv-h-pair → rv-h-contrast → rv-h-term → rv-h-verdict",
+      "seconds": 22.2,
+      "shots": 5
+    },
+    {
+      "file": "recipes/h-earnings.json",
+      "type": "recipes",
+      "id": "h-earnings",
+      "label": "H · 真人拆报表",
+      "group": "镜头组合",
+      "use": "rv-h-question → rv-h-record → rv-h-figure → rv-h-verdict",
+      "seconds": 15.5,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-ledger.json",
+      "type": "recipes",
+      "id": "h-ledger",
+      "label": "H · 两笔收付款",
+      "group": "镜头组合",
+      "use": "rv-h-window → rv-h-contrast → rv-h-cash → rv-h-verdict",
+      "seconds": 16.8,
+      "shots": 4
+    }
+  ]
+}

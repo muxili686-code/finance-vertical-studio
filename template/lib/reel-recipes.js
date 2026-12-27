@@ -232,6 +232,32 @@ put('f-channels','F · 渠道拆解与换位',[
  ['f-rank',{hero:true}],['f-share',{says:'接下来换个角度看支出构成'}],
  ['f-screen',{title:'回到门店',data:[['街景']],says:'销量和成本得分开看'}]
 ])
+// The same host stays in frame throughout. These sample jobs never become real transcript data.
+put('h-parcel','H · 从发货讲到回款',[
+ ['h-cut',{data:[['工厂'],['仓库']],cuts:[.4],returnAt:.77,says:'货已经发出去了，钱呢'}],
+ ['h-receipt',{hero:true}],['h-pause',{says:'这六十天，谁来垫钱？'}]
+])
+put('h-field','H · 从现场讲到账期',[
+ ['h-inset',{data:[['仓库']],says:'货已经入库了'}],['h-interval',{hero:true}],['h-pause',{says:'中间的时间差需要资金周转'}]
+])
+put('h-discount','H · 真人算单杯降价',[
+ 'h-question',['h-reveal',{data:[['萃取']],says:'拿一杯咖啡来说'}],'h-change',
+ ['h-figure',{says:'假设每杯变动成本固定在十二元'}],['h-volume',{hero:true}],
+ ['h-verdict',{title:'维持贡献总额',data:[['销量要翻倍']],says:'销量得翻倍才行'}]
+])
+put('h-collection','H · 发货与回款时间差',[
+ ['h-question',{title:'货发出去了',data:[['钱哪天能回来？']],says:'货发了钱就到账了吗'}],
+ 'h-pair','h-contrast',['h-term',{hero:true}],'h-verdict'
+])
+put('h-earnings','H · 真人拆报表',[
+ ['h-question',{title:'毛利率变动',data:[['口径变了吗？']],says:'先看计算口径有没有变'}],
+ 'h-record',['h-figure',{title:'重分类影响',data:[['1.9个百分点','主营业务']],says:'其中重分类影响一点九个百分点',hero:true}],
+ ['h-verdict',{title:'对比之前',data:[['先对齐口径']],says:'先把口径对齐再比较'}]
+])
+put('h-ledger','H · 两笔收付款',[
+ 'h-window',['h-contrast',{title:'先区分两个概念',data:[['现金流','净利润']],says:'现金流与净利润口径不同'}],
+ ['h-cash',{hero:true}],['h-verdict',{title:'这两笔合起来',data:[['净流入十四万']],says:'这两笔的净流入是十四万元'}]
+])
 function prepare(key){
  R.must(R.has(recipes,key),'请使用以下组合名称 '+Object.keys(recipes).join(' / '))
  return structuredClone(recipes[key].shots).map(shot=>({shot,seconds:R.catalog[shot.scene].seconds}))

@@ -1,0 +1,16 @@
+{
+  "scene": "rv-f-print",
+  "title": "哪一处变了",
+  "says": "先打开网页，再对照另一份文件",
+  "data": [
+    [
+      "assets/studio/webshot-sample.png",
+      "首版条款"
+    ],
+    [
+      "assets/studio/docpage-sample.png",
+      "后续修订"
+    ]
+  ],
+  "avatar": true
+}

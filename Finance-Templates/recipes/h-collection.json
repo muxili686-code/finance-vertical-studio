@@ -1,0 +1,78 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-question",
+        "title": "货发出去了",
+        "data": [
+          [
+            "钱哪天能回来？"
+          ]
+        ],
+        "says": "货发了钱就到账了吗"
+      },
+      "seconds": 3.6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pair",
+        "title": "交付环节",
+        "data": [
+          [
+            "工厂",
+            "生产",
+            "仓库",
+            "入库"
+          ]
+        ],
+        "says": "生产完成再放进仓库"
+      },
+      "seconds": 5.6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-contrast",
+        "title": "先分清这两件事",
+        "data": [
+          [
+            "营业收入",
+            "现金到账"
+          ]
+        ],
+        "says": "有收入不等于收到现金"
+      },
+      "seconds": 4
+    },
+    {
+      "shot": {
+        "scene": "rv-h-term",
+        "title": "从同一天算起",
+        "data": [
+          [
+            "还款",
+            30,
+            "回款",
+            90
+          ]
+        ],
+        "says": "三十天还款九十天回款",
+        "hero": true
+      },
+      "seconds": 5.4
+    },
+    {
+      "shot": {
+        "scene": "rv-h-verdict",
+        "title": "看利润之前",
+        "data": [
+          [
+            "先看钱何时到账"
+          ]
+        ],
+        "says": "先看钱究竟什么时候到账"
+      },
+      "seconds": 3.6
+    }
+  ]
+}

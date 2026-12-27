@@ -1,0 +1,13 @@
+{
+  "scene": "rv-h-record",
+  "title": "毛利率变动",
+  "data": [
+    [
+      "assets/studio/docpage-sample.png",
+      0.543,
+      0.098,
+      0.49
+    ]
+  ],
+  "says": "留意调整后的毛利率"
+}

@@ -1,0 +1,13 @@
+{
+  "scene": "rv-webfocus",
+  "title": "找到关键条款",
+  "says": "只看决定结果的这一句",
+  "data": [
+    [
+      "assets/studio/webshot-sample.png",
+      0.47,
+      0.43,
+      "看适用条件"
+    ]
+  ]
+}

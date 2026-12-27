@@ -1,0 +1,61 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-headline",
+        "title": "扩产计划有进展吗",
+        "says": "怎么判断项目到了哪一步",
+        "data": [
+          [
+            "工厂",
+            "进度追踪",
+            "先看原文"
+          ]
+        ]
+      },
+      "seconds": 4
+    },
+    {
+      "shot": {
+        "scene": "rv-browser",
+        "title": "打开公告",
+        "says": "找到原文里的关键表述",
+        "data": [
+          [
+            "assets/studio/webshot-sample.png",
+            "先看措辞"
+          ]
+        ],
+        "avatar": true
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-evidence",
+        "title": "计划和进度",
+        "says": "从公告里的计划到正在建设的产线",
+        "data": [
+          [
+            "assets/studio/webshot-sample.png",
+            "工厂",
+            "计划不等于投产"
+          ]
+        ],
+        "hero": true
+      },
+      "seconds": 6
+    },
+    {
+      "shot": {
+        "scene": "rv-rest",
+        "says": "再看后续披露的实际产量",
+        "title": "回到现场",
+        "data": [],
+        "img": "街景"
+      },
+      "seconds": 4
+    }
+  ]
+}

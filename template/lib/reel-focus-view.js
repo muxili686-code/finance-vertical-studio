@@ -62,7 +62,6 @@ R.drawFocus=(id,e)=>{
  const backdrop=(v=p.img)=>(sp?speaker(0,0,W,H):v?fullPhoto(v):surface)+shade
  const foot=(s,t='',v=1)=>show((s?C(s,80,1321,880,68,gold,810,glow):'')+
   (t?C(t,81,1444,877,44,white,590,glow):''),v,33)
- const stage=(v,o={})=>mat(v,0,o.y??386,W,o.h??705,{...o,zoom:o.zoom??stillZoom(v),inside:o.inside||''})
  const chartHead=()=>head(p.title,'单位  /  '+unit)
  let bg=surface,view=''
  const drawRow=(lineData,y,k,i=0,hot=true,h=109)=>{
@@ -258,21 +257,7 @@ R.drawFocus=(id,e)=>{
    flowKey(r.map(([s],i)=>[s,tones[i]]),first,last)
   break
  }
- case 'screen':{
-  const panel=inset()
-  bg=soft(a)+full('linear-gradient(180deg,#0309137d,transparent 45%,#080b12c0 74%,#06080e)')
-  view=head(p.title,'',false)+stage(a,{y:312,h:788})+
-   rect(0,1100,W,3,gold)+panel
-  if(!panel&&p.title)view=stage(a,{y:227,h:858})+foot(p.title,'',first)
-  break
- }
- case 'orbit':{
-  const pip=bubble(852,381,236)
-  bg=soft(a)+full('#030b1455')
-  view=stage(a,{y:359,h:751})+pip+
-   (p.title?show(L(p.title,57,157,pip?654:900,61,white,820,glow),intro,16):'')
-  break
- }
+ case 'screen':case 'orbit':case 'reel':return R.drawDuo(id,e)
  case 'brief':{
   const top=sp&&p.avatar!==false?speaker(0,0,W,781,'top'):mat(p.img,0,0,W,781)
   const x=55,w=945,h=388,y=731
@@ -361,16 +346,6 @@ R.drawFocus=(id,e)=>{
       mat(v,x+9,1298,w-18,134,{start,radius:11})+C(s,x+9,1437,w-18,36,white)+
       C(val,x+6,1481,w-12,39,gold,745),part(i),49)
     }).join('')
-  break
- }
- case 'reel':{
-  const edges=R.focusCuts(p,env.ctx)
-  const cutBack=edges[n]<1&&u>=edges[n]&&sp&&p.avatar!==false
-  if(cutBack){bg=speaker(0,0,W,H)+shade;break}
-  const i=Math.max(0,Math.min(n-1,edges.findLastIndex(k=>k<=u)))
-  const v=r[i][0],start=edges[i],z=stillZoom(v,(u-start)/(edges[i+1]-start))
-  bg=full('#05090f')
-  view=stage(v,{start,y:373,h:751,zoom:z})+(p.title?L(p.title,58,179,909,66,white,820):'')
   break
  }
  case 'cross':{

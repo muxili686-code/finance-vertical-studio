@@ -1,6 +1,6 @@
 {
  "name": "finance-vertical-studio",
- "version": "1.4.0",
+ "version": "1.5.0",
  "private": true,
  "type": "module",
  "license": "MIT",
@@ -24,6 +24,7 @@
   "test:media": "node scripts/media-check.mjs",
   "sounds": "node scripts/export-sounds.mjs",
   "templates": "node scripts/export-templates.mjs",
+  "templates:check": "node scripts/export-templates.mjs --check",
   "catalog": "node scripts/index-vertical.mjs"
  },
  "dependencies": {

@@ -2,6 +2,8 @@
 
 默认 9∶16，1080 × 1920，30 fps，H.264 MP4。主讲人用原始音轨，插片只取画面。用户无需操作剪辑软件。若要看不同组件的视觉效果，双击单文件版或从根目录打开 `vertical.html`。
 
+[真人工作流](presenter.md) 包含 22 个真人组件、8 个可换图视频的 H 镜头、6 个组合和两套四镜任务。自动编排在主讲视频上默认启用。显式给出 shots 或组合时，镜头以传入的配置为准。
+
 ## 本机准备
 
 需要 Node.js 20 或更高版本、npm、带 libx264 和 AAC 的 FFmpeg、FFprobe。可把后两者置于 PATH 或项目的 `.runtime/`。Windows 使用 `ffmpeg.exe` 和 `ffprobe.exe`。在仓库根目录执行
@@ -47,7 +49,7 @@ node agent.mjs render "inbox/本期.agent.json" --out "out/本期成片.mp4"
 
 要让另一个 Agent 直接浏览文件和挑选组件，运行 `npm run templates`。默认输出到 `out/Finance-Templates`。已有同名目录时，用 `node scripts/export-templates.mjs "out/下一版模板"` 另存。所有文件均使用工作室本身的渲染代码。无需导出副本也可以直接查询内置注册表。
 
-读模板包的 `index.json`，按 `type`、`use`、`media` 查到文件，再将 `file` 与模板目录拼接。209 个单镜可以直接放入任务的 `shots`。40 个图层文件各自带一个留白画面，只需抽取其中的 `_layers`。41 个组合使用 `reel/1` 格式，19 个参数化选题修改 `values` 即可。先核对任务里的示例话术和数值再渲染。
+读模板包的 `index.json`，按 `type`、`use`、`media` 查到文件，再将 `file` 与模板目录拼接。231 个单镜可以直接放入任务的 `shots`。40 个图层文件各自带一个留白画面，只需抽取其中的 `_layers`。47 个组合使用 `reel/1` 格式，19 个参数化选题修改 `values` 即可。先核对任务里的示例话术和数值再渲染。
 
 ```sh
 node agent.mjs catalog formats

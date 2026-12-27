@@ -1,0 +1,15 @@
+{
+  "scene": "fx-reprise",
+  "title": "库存复盘",
+  "summary": "下一步要核对订单和发货记录。",
+  "data": [
+    "库存多就是滞销？",
+    "先看周转天数"
+  ],
+  "unit": "",
+  "labels": [],
+  "img": "warehouse",
+  "avatar": false,
+  "brow": "经营观察",
+  "says": "下一步要核对订单和发货记录。"
+}

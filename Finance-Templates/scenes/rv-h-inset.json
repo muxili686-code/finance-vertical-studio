@@ -1,0 +1,15 @@
+{
+  "scene": "rv-h-inset",
+  "title": "",
+  "data": [
+    [
+      "萃取"
+    ]
+  ],
+  "says": "先看咖啡是怎么做出来的",
+  "cues": [
+    0.08,
+    0.82
+  ],
+  "expand": false
+}

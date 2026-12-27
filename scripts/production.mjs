@@ -6,9 +6,11 @@ import {R,lookup,recipe,counts} from './components.mjs'
 import {cue,id,parseSrt} from './timing.mjs'
 import {selectShots,sequence,fromScript,suggest} from './director.mjs'
 import {timer} from './xy-track.mjs'
+import {keepPresenter,presenterSections} from './presenter.mjs'
 import {transcribe,asrReady,toSrt} from './transcribe.mjs'
 import {createBase,probe} from './project.mjs'
 import {positionHost} from './framing.mjs'
+import {makeMasks,hasSegmenter,maskFrames} from './matte.mjs'
 import {readLibrary,insertMedia,usedMedia} from './materials.mjs'
 import {expand} from './formats.mjs'
 
@@ -55,7 +57,7 @@ export async function doctor(){
  const fonts=['montserrat','noto-sans-sc'].every(k=>fs.existsSync(path.join(root,'node_modules/@fontsource-variable',k,'index.css')))
  const ready=!!(browser&&ffmpeg&&ffprobe&&fonts&&parseInt(process.versions.node)>=20)
  const asr=asrReady()
- return {ready,canTranscribe:asr.native&&asr.model,node:process.versions.node,ffmpeg,ffprobe,browser,fonts,asr,counts}
+ return {ready,canTranscribe:asr.native&&asr.model,portraitMatte:hasSegmenter(),node:process.versions.node,ffmpeg,ffprobe,browser,fonts,asr,counts}
 }
 function details(file,video){
  const meta=probe(file),a=meta.streams.find(x=>x.codec_type==='audio'),v=meta.streams.find(x=>x.codec_type==='video')
@@ -81,7 +83,7 @@ export function openJob(file){
  const name=path.parse(f).name.replace(/[^\p{L}0-9_-]/gu,'_').slice(0,44)||'episode'
  return {job:simple?{name,[simple]:f}:hydrateJob(read(f)),dir:path.dirname(f)}
 }
-const allowedJob=new Set(['schema','name','video','voice','srt','srtText','language','recipe','shots','brand','theme','host','sound','sfxDb','images','clips','size','corrections','captions','autoFrame','format','values','library','broll'])
+const allowedJob=new Set(['schema','name','video','voice','srt','srtText','language','recipe','shots','brand','theme','host','sound','sfxDb','images','clips','size','corrections','captions','autoFrame','format','values','library','broll','speakerFirst'])
 function validateBase(job){
  must(isObject(job),'需要任务 JSON')
  for(const k of Object.keys(job))must(allowedJob.has(k),'未知任务字段 '+k)
@@ -97,6 +99,7 @@ function validateBase(job){
  must(['smart','auto','off'].includes(job.sound??'smart'),'音效选 smart、auto 或 off')
  must(job.sfxDb==null||Number.isFinite(job.sfxDb)&&job.sfxDb>=-40&&job.sfxDb<=6,'全片音效增益为 −40 到 +6 dB')
  must(job.captions==null||typeof job.captions==='boolean','captions 只接受布尔值')
+ if(job.speakerFirst!=null)must(typeof job.speakerFirst==='boolean','speakerFirst 需要布尔值')
  if(job.autoFrame!=null)must(typeof job.autoFrame==='boolean','autoFrame 只接受布尔值')
  if(job.brand!=null)plain(job.brand,25,true)
  if(job.host!=null){
@@ -209,14 +212,16 @@ export async function compile(input,options={}){
  const time={beats,duration,fps:30,inserts:[],pre:0}
  const automatic=!parts
  if(!parts){
-  parts=selectShots(time,!!video)
+  const sections=video&&job.speakerFirst!==false?presenterSections(time,uncertain,warnings):[]
+  parts=selectShots(time,!!video,sections)
   const rules=[...(job.broll||[]),...(library?.broll||[])]
   if(library&&!rules.length)warnings.push('素材库没有可用的匹配规则，已保留原编排。')
   if(rules.length){
-   const selection=insertMedia(parts,rules,!!video)
+   const selection=insertMedia(parts,rules,!!video,!!video&&job.speakerFirst!==false)
    parts=selection.shots;insertions.push(...selection.hits)
    if(!insertions.length)warnings.push('素材库未匹配到合适的口播片段，已保留原编排。')
   }
+  if(video&&job.speakerFirst!==false)parts=keepPresenter(parts,time,uncertain)
  }
  audit(parts)
  let shots=sequence(parts.map(normalize),time,origin==='script')
@@ -253,7 +258,7 @@ export async function compile(input,options={}){
   for(const ref of R.mediaRefs(p)){
    const end=clips[ref.clip].seconds
    if((ref.offset||0)+(t1-t0)*(ref.speed||1)>end+.05&&ref.end!=='loop'&&ref.freeze==null&&
-    !['rv-freeze','rv-hostcut','rv-dissolve','rv-relay','rv-contact','rv-evidence','rv-f-reel','rv-f-cross'].includes(p.scene)){
+    !['rv-freeze','rv-hostcut','rv-dissolve','rv-relay','rv-contact','rv-evidence','rv-f-reel','rv-h-cut','rv-f-cross'].includes(p.scene)){
     warnings.push('第 '+(i+1)+' 镜的 '+ref.clip+' 较短，尾部将停帧。可调整 offset、speed 或 end。')
    }
    must((ref.offset||0)<end,'第 '+(i+1)+' 镜的视频偏移超出选段 '+ref.clip)
@@ -334,6 +339,17 @@ export async function render(input,options={}){
    Object.assign(p.config.host,{cx,faceY,faceH},input.host)
    if(framing.variable)p.warnings.push('讲者位置变化较大，请重点检查小窗取景。')
   }else p.warnings.push('未找到稳定的单人位置，使用默认构图。可在 host 中设置 cx、faceY 和 faceH。')
+ }
+ if(p.video&&p.shots.some(s=>s.layout==='front'&&s.avatar!==false)){
+  // One stable render mode for the entire edit, even if a single mask fails.
+  try{
+   must(hasSegmenter(),'未安装本机人像分割运行时')
+   const count=fs.readdirSync(P('assets/clips/host')).filter(file=>file.endsWith('.jpg')).length
+   const frames=maskFrames(p.schedule.plan,count)
+   if(frames.length){await makeMasks(dir,frames);p.config.host.foreground=true}
+  }catch(e){
+   p.warnings.push('真人前景改用下方肩像。'+String(e.message).split('\n')[0].slice(0,110))
+  }
  }
  for(const [key,file] of Object.entries(p.images))fs.copyFileSync(file,P('assets/img/'+key),fs.constants.COPYFILE_EXCL)
  write(P('shots.json'),p.shots);write(P('timeline.json'),p.time);write(P('config.json'),p.config);write(P('sfx_plan.json'),[])

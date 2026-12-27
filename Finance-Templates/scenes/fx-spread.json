@@ -1,0 +1,27 @@
+{
+  "scene": "fx-spread",
+  "title": "同一杯咖啡",
+  "summary": "两种买法，差多少钱？",
+  "data": [
+    [
+      "直接购买",
+      32
+    ],
+    [
+      "领券购买",
+      9
+    ]
+  ],
+  "unit": "元",
+  "labels": [],
+  "img": "brew",
+  "prop": "assets/studio/cup.png",
+  "avatar": false,
+  "brow": "价格拆解",
+  "cues": [
+    0.05,
+    0.4,
+    0.74
+  ],
+  "says": "两种买法，差多少钱？"
+}

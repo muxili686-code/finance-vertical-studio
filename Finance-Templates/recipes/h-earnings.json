@@ -1,0 +1,62 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-question",
+        "title": "毛利率变动",
+        "data": [
+          [
+            "口径变了吗？"
+          ]
+        ],
+        "says": "先看计算口径有没有变"
+      },
+      "seconds": 3.6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-record",
+        "title": "毛利率变动",
+        "data": [
+          [
+            "assets/studio/docpage-sample.png",
+            0.543,
+            0.098,
+            0.49
+          ]
+        ],
+        "says": "留意调整后的毛利率"
+      },
+      "seconds": 4.8
+    },
+    {
+      "shot": {
+        "scene": "rv-h-figure",
+        "title": "重分类影响",
+        "data": [
+          [
+            "1.9个百分点",
+            "主营业务"
+          ]
+        ],
+        "says": "其中重分类影响一点九个百分点",
+        "hero": true
+      },
+      "seconds": 3.5
+    },
+    {
+      "shot": {
+        "scene": "rv-h-verdict",
+        "title": "对比之前",
+        "data": [
+          [
+            "先对齐口径"
+          ]
+        ],
+        "says": "先把口径对齐再比较"
+      },
+      "seconds": 3.6
+    }
+  ]
+}

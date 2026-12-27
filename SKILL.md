@@ -20,7 +20,8 @@ Windows 下文中的 `node agent.mjs` 可全部替换为 `.\studio.cmd`。启动
 
 用 `node agent.mjs catalog scenes 现金流 6`、`node agent.mjs show rv-cash` 获取结构。查看 [完整索引](docs/vertical-index.md) 或 [图视频手册](docs/media.md)。拿到的示例值只用于理解数据形状。
 
-- 竖屏财经优先参考 [F 系列](docs/focus.md)。找跨镜底表用 `rv-f-ledger`、`rv-f-trend`、`rv-f-matrix`，资金用 `rv-f-flow`、`rv-f-lock`、`rv-f-term`。相关素材用 `rv-f-reel` 按句连剪，官网原件用 `rv-f-doc` 和 `rv-f-brief`。先确认原文位置和真实数据，缺资料时回讲者。F 字幕带在 y=1163 附近，图层不要盖在字幕和小窗上。
+- 真人口播优先参考 [H 系列](docs/presenter.md)。项目附带模板时可先检索 `Finance-Templates/presenter-index.json` 的 31 条真人镜头和组合，再按其中的 `file` 读取配置。没有预设镜表时带视频的任务默认启用。开头让观众看懂物件或表情，动作按原话连切，结论切回真人。整屏实拍用 `rv-h-cut`，真人与一张图或一段视频同框用 `rv-h-inset`。有固定平面才用 `rv-h-label`，逐帧核对贴合。想从讲者胸前的一小段实拍连续推入全屏时，给 `rv-h-label` 或 `rv-h-inset` 设 `expand:true`，见 [四镜推近版](docs/push.json)。`rv-h-receipt` 和 `rv-h-interval` 只适用于同日起算的两个期限，第三个落点 `resultAt` 留给差额。资料不足时用 `rv-h-pause`。
+- 需要跨镜表格和资料布局时参考 [F 系列](docs/focus.md)。找跨镜底表用 `rv-f-ledger`、`rv-f-trend`、`rv-f-matrix`，资金用 `rv-f-flow`、`rv-f-lock`、`rv-f-term`。相关素材用 `rv-f-reel` 按句连剪，官网原件用 `rv-f-doc` 和 `rv-f-brief`。先确认原文位置和真实数据，缺资料时回讲者。普通 F 资料镜头的字幕在 y=1163 附近。插片字幕随构图变化，图层避开字幕与讲者。
 - 开头让讲者说清冲突。用 `rv-hook`、`rv-ask` 或一个短插片。没有需要强调的内容时使用 `rv-rest`。
 - 讲实体和动作时用同类视频、照片或屏幕录制。对齐动词，讲完切回讲者。用 `rv-hostcut` 做一镜内的真人往返，用 `rv-dissolve` 连接两个动作，用 `rv-dualscreen` 对照两个对象。确认资料与原话一致，普通关联画面只能说明概念。不要把无关公司的镜头说成当事公司的现场。
 - 讲公告时先看全文位置，再用 `rv-webfocus` 或 `rv-pagepan` 定位关键条款。图片和录屏在本地使用，避免出现私人标签页、账号或通知。成片不另加来源条、水印、网址和“示意画面”字样。保留底片原有内容。

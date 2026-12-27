@@ -1,0 +1,23 @@
+{
+  "scene": "fx-duet",
+  "title": "两种选择",
+  "summary": "同样的商品，选择可以不同。",
+  "data": [
+    [
+      "street",
+      "直接下单",
+      "省时间"
+    ],
+    [
+      "brew",
+      "花时间找券",
+      "省预算"
+    ]
+  ],
+  "unit": "",
+  "labels": [],
+  "img": "street",
+  "reveal": 0.45,
+  "avatar": false,
+  "says": "同样的商品，选择可以不同。"
+}

@@ -6,7 +6,7 @@ import {R,lookup} from './components.mjs'
 const {must,plain}=R
 const still=/\.(?:png|webp|jpe?g)$/i,video=/\.(?:mov|mp4|m4v|mkv|webm)$/i
 const object=o=>!!o&&typeof o==='object'&&!Array.isArray(o)
-const layouts={'回切':'rv-hostcut','横片':'rv-softwide','网页':'rv-browser','长图':'rv-pagepan','全屏':'rv-roll','上片':'rv-f-screen','圆窗':'rv-f-orbit'}
+const layouts={'随讲':'rv-h-inset','实拍':'rv-h-cut','展开':'rv-h-reveal','回切':'rv-hostcut','横片':'rv-softwide','网页':'rv-browser','长图':'rv-pagepan','全屏':'rv-roll','上片':'rv-f-screen','圆窗':'rv-f-orbit'}
 export function buildLibrary(folder,{exclude,allowEmpty=false}={}){
  const entries=fs.readdirSync(folder,{withFileTypes:true}).filter(f=>f.isFile()&&(still.test(f.name)||video.test(f.name))
   &&(!exclude||path.relative(exclude,path.join(folder,f.name))!==''))
@@ -20,7 +20,7 @@ export function buildLibrary(folder,{exclude,allowEmpty=false}={}){
   const line=mark.match(/^划线(\d{1,3})-(\d{1,3})-(\d{1,3})$/)
   const scroll=mark.match(/^读报(\d{1,3})-(\d{1,3})$/)
   const layout=Object.hasOwn(layouts,mark)?layouts[mark]:null
-  const tagged=layout||line||scroll||mark==='连剪'
+  const tagged=layout||line||scroll||mark==='连剪'||mark==='组接'||mark==='前景'
   const label=tagged?name.slice(match[0].length):name
   const when=[...new Set(label.split(/[_+、，,；;]+/).map(x=>x.trim()).filter(x=>x&&!/^\d+$/.test(x)))]
   const words=(when.length?when:[label]).map(x=>[...x].slice(0,32).join('')).slice(0,24)
@@ -28,11 +28,14 @@ export function buildLibrary(folder,{exclude,allowEmpty=false}={}){
   const item=still.test(file)?'assets/img/'+key+ext:{clip:key}
   if(typeof item==='string')images[key+ext]=file
   else clips[key]={file,start:0,seconds:8}
-  if(mark==='连剪'){
+  if(mark==='前景'){
+   broll.push({when:words,shot:{scene:'rv-f-screen',title:'',data:[[item]],avatar:true,layout:'front',presentAt:.18}})
+  }else if(mark==='连剪'||mark==='组接'){
    const seq=label.match(/^(.+?)_(\d{1,3})$/)
    must(seq&&seq[1].trim(),'连剪素材请命名为【连剪】主题_01、【连剪】主题_02')
-   if(!groups.has(seq[1]))groups.set(seq[1],{rule,items:new Map()})
-   const group=groups.get(seq[1])
+   const groupKey=mark+'-'+seq[1]
+   if(!groups.has(groupKey))groups.set(groupKey,{rule,mark,items:new Map()})
+   const group=groups.get(groupKey)
    must(!group.items.has(+seq[2]),'连剪素材序号重复 '+label)
    group.items.set(+seq[2],item)
   }else if(line||scroll){
@@ -42,10 +45,10 @@ export function buildLibrary(folder,{exclude,allowEmpty=false}={}){
    broll.push({...rule,shot})
   }else broll.push({...rule,...typeof item==='string'?{image:item}:item})
  }
- for(const [key,{rule,items}] of groups){
+ for(const [key,{rule,items,mark}] of groups){
   must(items.size>=2&&items.size<=5,'连剪需要同一主题的 2–5 个素材 '+key)
   const data=Array.from(items).sort(([a],[b])=>a-b).map(([,item])=>[item])
-  broll.push({...rule,shot:{scene:'rv-f-reel',title:'',data,returnAt:.84,cuts:[],avatar:true}})
+  broll.push({...rule,shot:{scene:mark==='组接'?'rv-h-cut':'rv-f-reel',title:'',data,returnAt:.84,cuts:[],avatar:true}})
  }
  return {clips,images,broll}
 }
@@ -62,11 +65,12 @@ export function readLibrary(file,options={}){
  const clips=Object.fromEntries(Object.entries(data.clips||{}).map(([k,v])=>[k,typeof v==='string'?full(v):{...v,file:full(v.file)}]))
  return {...data,images,clips}
 }
-function rule(s){
- must(object(s)&&Object.keys(s).every(k=>['when','image','clip','shot','layout','maxUses'].includes(k)),'请检查 broll 规则字段')
+function rule(s,anchor=false){
+ must(object(s)&&Object.keys(s).every(k=>['when','image','clip','shot','layout','maxUses','allowAdjacent'].includes(k)),'请检查 broll 规则字段')
  const when=Array.isArray(s.when)?s.when:[s.when]
  must(when.length>0&&when.length<=24,'每条规则需要 1 到 24 个口播词')
  for(const word of when)plain(word,32)
+ must(s.allowAdjacent==null||typeof s.allowAdjacent==='boolean','allowAdjacent 需要布尔值')
  const max=s.maxUses??1
  must(Number.isInteger(max)&&max>0&&max<=50,'maxUses 需要 1–50 的整数')
  must([s.shot,s.image,s.clip].filter(v=>v!=null).length===1,'每条规则只填 shot、image 或 clip 之一')
@@ -75,30 +79,33 @@ function rule(s){
   must(!s.layout&&object(shot)&&lookup(shot.scene)?.media,'shot 需要带素材位的媒体组件')
   must(['start','until','seconds','says'].every(k=>!Object.hasOwn(shot,k)),'broll 中的镜头沿用本片口播和切点，请删去时间和 says')
  }else{
-  const scene=s.layout||'rv-roll'
-  must(Object.values(layouts).includes(scene),'请选择全屏、横片、回切、网页、长图、上片或圆窗，多素材可填写 shot')
+  const scene=s.layout||(anchor?'rv-h-cut':'rv-roll')
+  must(Object.values(layouts).includes(scene),'请选择实拍、全屏、横片、回切、随讲、展开、网页、长图、上片或圆窗，多素材可填写 shot')
   const item=s.clip!=null?{clip:s.clip}:s.image
   shot={scene,title:'',data:[scene==='rv-browser'?[item,'']:scene==='rv-pagepan'?[item,0,1,'']:[item]]}
+  if(scene==='rv-h-reveal')shot.cues=[.12,.76]
+  if(scene==='rv-h-inset')shot.cues=[.085,.81]
+  if(scene==='rv-h-cut')Object.assign(shot,{cuts:[],returnAt:.81})
   if(scene==='rv-hostcut')Object.assign(shot,{img:'街景',cues:[.19,.76]})
  }
- return {when,shot,max,used:0}
+ return {when,shot,max,used:0,allowAdjacent:s.allowAdjacent===true}
 }
-export function insertMedia(shots,rules,hasHost){
+export function insertMedia(shots,rules,hasHost,anchor=false){
  must(Array.isArray(rules)&&rules.length<=1000,'broll 需要最多 1000 条素材规则')
- const pool=rules.map(rule),hits=[]
+ const pool=rules.map(s=>rule(s,anchor)),hits=[]
  let last=-2
  const result=shots.map((shot,i)=>{
-  if(i-last===1||!['rv-rest','rv-cueword','rv-aside','rv-bookmark','rv-hook','rv-answer'].includes(shot.scene))return shot
+  if(!['rv-rest','rv-cueword','rv-aside','rv-bookmark','rv-hook','rv-answer'].includes(shot.scene))return shot
   const line=shot.says.toLowerCase().replace(/\s+/g,'')
-  const choices=pool.flatMap(q=>q.used<q.max?q.when.filter(w=>line.includes(w.toLowerCase().replace(/\s+/g,''))).map(w=>[w,q]):[])
+  const choices=pool.flatMap(q=>q.used<q.max&&(i-last!==1||q.allowAdjacent)?q.when.filter(w=>line.includes(w.toLowerCase().replace(/\s+/g,''))).map(w=>[w,q]):[])
   choices.sort(([a,x],[b,y])=>b.length-a.length||x.used-y.used)
   if(!choices.length)return shot
   const [word,match]=choices[0]
   const p={...structuredClone(match.shot),says:shot.says}
   for(const k of ['start','hero'])if(shot[k]!=null)p[k]=shot[k]
-  if(!hasHost&&p.scene==='rv-hostcut'){p.scene='rv-roll';delete p.img;delete p.cues}
+  if(!hasHost&&['rv-hostcut','rv-h-reveal','rv-h-inset'].includes(p.scene)){p.scene='rv-roll';delete p.img;delete p.cues}
   if(hasHost&&['rv-softwide','rv-browser','rv-f-screen','rv-f-orbit'].includes(p.scene))p.avatar??=true
-  if(!hasHost&&p.scene==='rv-f-reel')p.returnAt=1
+  if(!hasHost&&['rv-f-reel','rv-h-cut'].includes(p.scene))p.returnAt=1
   if(!hasHost&&p.scene==='rv-f-brief'&&JSON.stringify(p.img)===JSON.stringify(p.data[0][0])){
    const [v,row]=p.data[0];p.scene='rv-f-doc';p.data=[[v,row,row]];delete p.img
   }

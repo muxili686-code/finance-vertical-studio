@@ -1,0 +1,102 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-dissolve",
+        "title": "一颗豆子的旅程",
+        "says": "从产地一直到烘焙",
+        "data": [
+          [
+            "采摘",
+            "烘焙"
+          ]
+        ]
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-objectcut",
+        "title": "原料变成商品",
+        "says": "出厂的原料变成了一杯咖啡",
+        "data": [
+          [
+            "烘焙",
+            "一杯咖啡"
+          ]
+        ],
+        "prop": "咖啡"
+      },
+      "seconds": 4
+    },
+    {
+      "shot": {
+        "scene": "rv-price",
+        "says": "假如每杯二十元，卖五百杯",
+        "title": "一天能卖多少钱",
+        "data": [
+          [
+            20,
+            500
+          ]
+        ],
+        "prop": "咖啡",
+        "unit": "元"
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-contact",
+        "title": "成本拆成三份",
+        "says": "这三笔成本要分开算",
+        "data": [
+          [
+            "烘焙",
+            "原料"
+          ],
+          [
+            "萃取",
+            "人工"
+          ],
+          [
+            "街景",
+            "店租"
+          ]
+        ]
+      },
+      "seconds": 6
+    },
+    {
+      "shot": {
+        "scene": "rv-even",
+        "says": "固定成本四千八，每杯贡献十二元",
+        "title": "销量跨过哪条线",
+        "data": [
+          [
+            20,
+            8,
+            4800
+          ]
+        ],
+        "unit": "杯",
+        "hero": true
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-roll",
+        "title": "保本线在哪里",
+        "says": "先看销量能不能超过四百杯",
+        "data": [
+          [
+            "街景"
+          ]
+        ]
+      },
+      "seconds": 4
+    }
+  ]
+}
