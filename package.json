@@ -1,6 +1,6 @@
 {
  "name": "finance-vertical-studio",
- "version": "1.3.0",
+ "version": "1.4.0",
  "private": true,
  "type": "module",
  "license": "MIT",
@@ -10,14 +10,30 @@
  },
  "scripts": {
   "demo": "node studio.mjs demo",
+  "demo:press": "node scripts/press-demo.mjs",
   "test": "node --test",
   "setup": "playwright install chromium",
   "gallery": "node scripts/gallery.mjs && node scripts/xy-build.mjs",
-  "test:ui": "node scripts/ui-test.mjs && node scripts/xy-ui-check.cjs"
+  "test:ui": "node scripts/ui-test.mjs && node scripts/xy-ui-check.cjs && node scripts/vertical-test.mjs",
+  "vertical": "node scripts/vertical-build.mjs",
+  "test:vertical": "node scripts/vertical-test.mjs",
+  "agent": "node agent.mjs",
+  "doctor": "node agent.mjs doctor",
+  "setup:asr": "node agent.mjs setup-asr",
+  "test:render": "node scripts/smoke-agent.mjs",
+  "test:media": "node scripts/media-check.mjs",
+  "sounds": "node scripts/export-sounds.mjs",
+  "templates": "node scripts/export-templates.mjs",
+  "catalog": "node scripts/index-vertical.mjs"
  },
  "dependencies": {
-  "playwright": "^1.58.2",
+  "@fontsource-variable/montserrat": "^5.2.0",
   "@fontsource-variable/noto-sans-sc": "^5.2.0",
-  "@fontsource-variable/montserrat": "^5.2.0"
- }
+  "playwright": "^1.58.2"
+ },
+ "optionalDependencies": {
+  "@vladmandic/face-api": "1.7.15",
+  "sherpa-onnx-node": "2.0.4"
+ },
+ "exports": "./agent.mjs"
 }

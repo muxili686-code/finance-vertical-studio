@@ -80,7 +80,9 @@ function zoomer(p,c){
 const hostBox=(t,z,x,mid='')=>`<div class="v-hbox" style="left:0;top:0;width:${W}px;height:${ZH}px"><img src="${roomSrc(t)}" style="${hgeo(z,x)}">${mid}${mid&&HOST.cut?`<img src="${cutSrc(t)}" style="${hgeo(z,x)}">`:''}</div>`;
 // 角上的圆头像：全屏素材时她留在画面里
 function avatar(t,cx=840,cy=390,d=270,cls='ring'){
- const s=d/600,si=s*0.68,l=d/2-HOST.cx0*si-6,tp=d/2-(HOST.faceY+40)*si-55+18;
+ const s=d/600,si=HOST.faceH?Math.max(d/HOST.sw,d/Math.max(550,HOST.faceH*1.67)):s*0.68;
+ const l=HOST.faceH?Math.min(0,Math.max(d-HOST.sw*si,d/2-HOST.cx0*si)):d/2-HOST.cx0*si-6;
+ const tp=HOST.faceH?Math.min(0,Math.max(d-HOST.sh*si,d*.47-HOST.faceY*si)):d/2-(HOST.faceY+40)*si-55+18;
  return `<div class="v-hbox ${cls}" style="left:${f1(cx-d/2)}px;top:${f1(cy-d/2)}px;width:${d}px;height:${d}px;border-radius:${cls==='ring'?'50%':'22px'}"><img src="${roomSrc(t)}" style="position:absolute;left:${f1(l)}px;top:${f1(tp)}px;width:${f1(HOST.sw*si)}px${hfil()}"></div>`;
 }
 
@@ -192,7 +194,7 @@ window.KIT_VERT={S,V,HOST,PAT,CC,ccard,topOf,ARCS,W,H,ZH,A,plain,pop,times,fitH,
   if(!['dark','paper'].includes(V.skin))throw Error(`KIT_VERT.use 的 skin 只能是 'dark' 或 'paper'，现在是 ${V.skin}`);
   if((window.STAGE?.w??1920)!==W)throw Error('竖屏片的 index.html 里要先写 <script>window.STAGE={w:1080,h:1920}</script>（用 new_film.mjs --vertical 建的片子自带）');
   if(o.host){const h=o.host===true?{}:o.host;
-   HOST.name=h.name??'host';HOST.fps=h.fps??30;if(h.faceY)HOST.faceY=h.faceY;HOST.bright=h.bright??1;
+   HOST.name=h.name??'host';HOST.fps=h.fps??30;if(h.faceY!=null)HOST.faceY=h.faceY;HOST.faceH=h.faceH||0;HOST.bright=h.bright??1;
    HOST.frames=K.F.CL[HOST.name]??0;if(!HOST.frames)throw Error(`口播帧没有登记：assets/clips/counts.json 里要有 "${HOST.name}": 帧数（ffmpeg 按原片帧率抽到 assets/clips/${HOST.name}/0001.jpg…）`);
    let box=null;try{const r=await fetch(`assets/cut/${HOST.name}/box.json`);if(r.ok)box=await r.json();}catch{}
    HOST.cut=!!box;HOST.sw=box?.src_w??h.w??1920;HOST.sh=box?.src_h??h.h??1080;

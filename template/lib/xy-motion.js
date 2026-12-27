@@ -42,7 +42,7 @@ function events(spec){
  const list=spec._audio??(rec?.variants?rec.variants[((spec.number??1)-1)%rec.variants.length]:rec?.events||[])
  need(Array.isArray(list),'_audio 必须是数组')
  return list.map(r=>{
-  need(Array.isArray(r)&&r.length>=2&&r.length<=3&&dict.has(r[0]),'请核对音效 ID')
+  need(Array.isArray(r)&&r.length>=2&&r.length<=3&&(dict.has(r[0])||g.Reels?.sounds.has(r[0])),'请核对音效 ID')
   const [id,k,vol=0]=r
   need(Number.isFinite(k)&&k>=0&&k<1&&Number.isFinite(vol)&&vol>=-48&&vol<=9,'音效落点范围 0 至 1，增益 −48 到 +9 dB')
   return [id,k,vol]

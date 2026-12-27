@@ -1,0 +1,78 @@
+// Portable, editable jobs for agents. Only registered examples are exported.
+import fs from 'node:fs'
+import path from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {catalog,detail} from './components.mjs'
+import {openJob,compile} from './production.mjs'
+
+const sections={scenes:'单镜',layers:'图层',formats:'参数化选题',recipes:'镜头组合'}
+const clean=shot=>{
+ const {source,showSource,...rest}=shot
+ if(rest.scene==='fx-webshot')delete rest.url
+ if(rest.scene==='fx-docpage')delete rest.page
+ return rest
+}
+function job(type,x){
+ if(type==='scenes')return clean(x.example)
+ if(type==='layers'){
+  const layer=x.example
+  if(x.id==='source')layer.value='同一报告期'
+  return {scene:'rv-rest',img:'书桌',title:'',data:[],says:'这笔钱最后去了哪里？',_layers:[layer]}
+ }
+ if(type==='formats'){
+  for(const k of Object.keys(x.example.values))if(k.endsWith('来源'))delete x.example.values[k]
+  return x.example
+ }
+ return {format:'reel/1',queue:x.example.shots.map(({seconds,...s})=>({shot:clean(s),seconds}))}
+}
+const asJson=x=>JSON.stringify(x,null,2)+'\n'
+const csvCell=x=>'"'+String(x).replaceAll('"','""')+'"'
+export async function exportTemplates(folder){
+ const root=path.resolve(folder)
+ fs.mkdirSync(path.dirname(root),{recursive:true})
+ fs.mkdirSync(root)
+ const save=(key,data)=>fs.writeFileSync(path.join(root,key),data,{flag:'wx'})
+ const items=[],csv=[['类别','ID','名称','分组','使用场景','镜数','秒数','文件']]
+ for(const [type,group] of Object.entries(sections)){
+  fs.mkdirSync(path.join(root,type))
+  for(const {id} of catalog(type)){
+   const x=detail(id,type),file=type+'/'+id+'.json',data=job(type,x)
+   save(file,asJson(data))
+   const r=openJob(path.join(root,file))
+   const plan=await compile(r.job,{dir:r.dir,allowDownload:false})
+   const shots=plan.shots.length,seconds=+plan.time.duration.toFixed(2)
+   const use=x.use||x.scenes?.join(' → ')||x.label
+   const info={file,type,id,label:x.label,group:x.group||group,use,seconds,shots}
+   if(x.media)info.media=x.media.slots
+   if(x.fields)info.fields=x.fields.filter(y=>!y.optional).map(y=>y.key)
+   items.push(info)
+   csv.push([group,id,x.label,x.group||group,use,shots,seconds,file])
+  }
+ }
+ save('index.json',asJson({schema:'vertical-templates/1',items}))
+ save('index.csv','\uFEFF'+csv.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n')
+ save('README.md',[
+  '# 竖屏财经口播模板',
+  '',
+  '用 index.csv 按用途筛选，或让 Agent 搜索 index.json 的 label、use 和 media，再读取 file 指向的任务。索引本身无需渲染。',
+  '',
+  '把压缩包解到项目旁的 Finance-Templates 目录。在工作室项目根目录执行以下任意一行。',
+  '',
+  '    node agent.mjs render "../Finance-Templates/scenes/rv-cash.json"',
+  '    node agent.mjs render "../Finance-Templates/layers/ring.json"',
+  '    node agent.mjs render "../Finance-Templates/recipes/coffee.json"',
+  '    node agent.mjs render "../Finance-Templates/formats/cash-bridge.json"',
+  '',
+  'Windows 本机版可以用 .\\studio.cmd 代替 node agent.mjs。四个目录的文件均能由工作室直接渲染，依赖工作室里的字体、音效和渲染代码。',
+  '',
+  '1. scenes 是单镜。用单镜替换已有分镜时保留原来的切点，填写自己的标题、数据、单位和素材，删除示例 says 或替换成原话。',
+  '2. layers 在留白画面上演示一个图层。只需把 _layers 复制到目标镜头，调整位置、内容和出现时间。不要给成片附加来源条。',
+  '3. recipes 是按秒数编排的镜表，可和单镜、图层一样导入离线组件库。用于真人口播时应重新对齐字幕和时间。',
+  '4. formats 交给 Agent 或命令行使用。修改 values 即可联动更新整段。素材可用内置图片名，也可引用任务中的 clips。',
+  '',
+  '所有数值和话术均为样例。真实节目请依据口播原文和已核对的材料重新填写。文件不含真人口播、外部录像或识别模型。'
+ ].join('\n')+'\n')
+ return {root,count:items.length}
+}
+if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url)
+ console.log(await exportTemplates(process.argv[2]||'out/Finance-Templates'))

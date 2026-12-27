@@ -4,3 +4,4 @@
 
 
 *.wav binary
+*.cmd text eol=crlf

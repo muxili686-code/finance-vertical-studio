@@ -14,3 +14,22 @@ projects-asr-*/
 
 # Only the versioned sound pack may be tracked.
 !template/assets/sfx/xy[0-9][0-9]_*.wav
+!template/assets/sfx/rv_*.wav
+
+# Agent inputs, optional local binaries, speech model and private drafts.
+.runtime/
+.models/
+inbox/
+*.agent.json
+*.voice.json
+*.m4a
+*.mkv
+*.webm
+*.aac
+mcp.local.json
+*.private.json
+materials.json
+*.flac
+*.ogg
+*.opus
+*.m4v
