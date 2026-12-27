@@ -28,14 +28,16 @@ node agent.mjs render "口播.mp4" --out "成片.mp4"
 | 任务 | 入口 |
 |---|---|
 | 让 Agent 直接操作 | [项目指令](AGENTS.md) · [技能](SKILL.md) · [CLI、Node 和 MCP](docs/agent.md) |
-| 换一组数据复用整段 | `node agent.mjs catalog formats` 查看 15 套参数化选题，`node agent.mjs example cashflow --out 新一期.json` 导出可改数据 |
-| 找一个具体场景 | [完整索引](docs/vertical-index.md) 覆盖 185 个场景、40 个叠加图层、35 个多镜组合和 65 个音效 |
-| 放图片、官网、新闻、录屏或相关视频 | [图视频手册](docs/media.md) 介绍 20 个专用组件和素材目录自动匹配。运行 `npm run demo:press` 可重建滚动网页与新闻讲解样片 |
+| 换一组数据复用整段 | `node agent.mjs catalog formats` 查看 19 套参数化选题，`node agent.mjs example cashflow --out 新一期.json` 导出可改数据 |
+| 找一个具体场景 | [完整索引](docs/vertical-index.md) 覆盖 209 个场景、40 个叠加图层、41 个多镜组合和 65 个音效 |
+| 放图片、官网、新闻、录屏或相关视频 | [图视频手册](docs/media.md) 介绍 32 个专用组件和素材目录自动匹配。运行 `npm run demo:press` 可重建滚动网页与新闻讲解样片 |
 | 可视化挑选与编辑 | 打开 [vertical.html](vertical.html)，或运行 `npm run vertical` 生成可双击的 `out/vertical-studio.html`。支持本地视频、逐镜编辑、字幕切点、挂件拖放、音效试听和导出 Agent 任务 |
 | 单独整理声音 | `npm run sounds` 生成 WAV、MP3、本地试听页、CSV 和机器可读清单 |
-| 一次导出所有模板 | `npm run templates` 生成 275 份可调用 JSON 和 CSV、JSON 两种索引。单镜、图层和镜头组合也可以直接导入离线组件库 |
+| 一次导出所有模板 | `npm run templates` 生成 309 份可调用 JSON 和 CSV、JSON 两种索引。单镜、图层和镜头组合也可以直接导入离线组件库 |
 
-本版增加 120 个 `rv-` 场景，其中包括上述 20 个图视频场景。Agent 同时可以调用 35 个 `fx-` 图解和 30 个 `xy-` 动效。基础库另有 49 个历史场景，仍由旧命令行调用，未重复统计。画面按时间求值，能逐帧重现。每次导出自动新建工程并保留字幕、镜表、按镜头分页的抽帧图和质检信息。
+[F 系列竖屏实战](docs/focus.md) 收录 24 个可单独调用的镜头，涵盖连续底表、资金传导、讲者小窗、资料划线和按句连剪。
+
+本版增加 144 个 `rv-` 场景，其中包括上述 32 个图视频场景。Agent 同时可以调用 35 个 `fx-` 图解和 30 个 `xy-` 动效。基础库另有 49 个历史场景，仍由旧命令行调用，未重复统计。画面按时间求值，能逐帧重现。每次导出自动新建工程并保留字幕、镜表、按镜头分页的抽帧图和质检信息。
 
 自动编排依靠本地转写和文本规则。涉及人名、金额、百分比和前提条件，请让 Agent 对照声音和原文复核。默认不额外绘制来源和“示意画面”字样，原素材里的文字、商标和水印保持原样。
 

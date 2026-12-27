@@ -10,4 +10,8 @@ html,body{margin:0;background:#000;overflow:hidden}
 #stage.studio-blend .v-root .v-bar{top:1380px;height:540px;background:linear-gradient(transparent,#091217 36%,#071117)}
 #stage.studio-blend .v-brandpill{top:1518px;left:68px;transform:none;color:#c0d0d1;font-size:30px;border:none;letter-spacing:4px;box-shadow:none;background:none;border-left:5px solid var(--topic);padding:0 22px}
 #stage.studio-blend .sub{left:48px;right:78px;top:1327px;letter-spacing:1px;font-weight:770;-webkit-text-stroke:4.5px #061115;paint-order:stroke fill;line-height:1.21}
+/* Full portrait compositions keep their data shelf below the subtitle. */
+#stage .v-root:has(.rv-feature) :is(.v-seam,.v-bar){display:none}
+#stage .v-root:has(.rv-feature) .v-brandpill{top:1650px}
+#stage:has(.rv-feature) .sub,#stage.studio-blend:has(.rv-feature) .sub{top:1163px;left:40px;right:70px;font-size:55px;white-space:nowrap;line-height:1.24;letter-spacing:.5px}
 #stage.studio-blend .sub .lat{color:var(--topic);font-style:normal;font-weight:800}

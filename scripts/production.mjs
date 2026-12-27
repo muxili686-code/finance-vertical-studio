@@ -253,7 +253,7 @@ export async function compile(input,options={}){
   for(const ref of R.mediaRefs(p)){
    const end=clips[ref.clip].seconds
    if((ref.offset||0)+(t1-t0)*(ref.speed||1)>end+.05&&ref.end!=='loop'&&ref.freeze==null&&
-    !['rv-freeze','rv-hostcut','rv-dissolve','rv-relay','rv-contact','rv-evidence'].includes(p.scene)){
+    !['rv-freeze','rv-hostcut','rv-dissolve','rv-relay','rv-contact','rv-evidence','rv-f-reel','rv-f-cross'].includes(p.scene)){
     warnings.push('第 '+(i+1)+' 镜的 '+ref.clip+' 较短，尾部将停帧。可调整 offset、speed 或 end。')
    }
    must((ref.offset||0)<end,'第 '+(i+1)+' 镜的视频偏移超出选段 '+ref.clip)

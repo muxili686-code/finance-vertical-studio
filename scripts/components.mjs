@@ -9,6 +9,8 @@ import '../template/lib/reel-sounds.js'
 import '../template/lib/reel-core.js'
 import '../template/lib/reel-topics.js'
 import '../template/lib/reel-media.js'
+import '../template/lib/reel-focus.js'
+import '../template/lib/reel-focus-view.js'
 import '../template/lib/reel-recipes.js'
 import '../template/lib/reel.js'
 import './reel-mix.js'
@@ -18,7 +20,7 @@ const scenes={}
 for(const [id,d] of Object.entries(R.catalog)){
  const {label,group,use,columns,example,seconds,sounds}=d
  const host=R.hostIds.has(id.slice(3))
- scenes[id]={id,label,group,use,host,seconds,...d.media?{media:d.media}:{},columns:columns.map(k=>({
+ scenes[id]={id,label,group,use,host,seconds,...d.feature?{portrait:true}:{},...d.media?{media:d.media}:{},columns:columns.map(k=>({
   name:k.replace(/^[#%*]/,''),type:({'#':'number','%':'media','*':'prop'})[k[0]]||'text'
  })),rows:R.variable[id.slice(3)]||[example.data.length,example.data.length],sounds:sounds.map(x=>'rv_'+x),example}
 }
@@ -44,6 +46,7 @@ const synonyms={
  股权:'增发 持股 穿透',成本:'成本 开支 贡献 拆账',销量:'数量 量价 销量',增速:'同比 增长 复合',政策:'公告 生效 适用 条款',
  采访:'对话 评论 回复',证据:'来源 资料 摘录 原文 取证',科普:'概念 术语 例子',供应链:'物流 产地 仓库 串联',开场:'问题 设问 反差 开头 悬念',
  结尾:'回扣 收尾 条件 结论',口播:'真人 讲者 人物',历史:'年表 年鉴 时期',地图:'航线 地图',回本:'回收 保本',
+ 资金流:'资金 方向 出资 传导 资金卡',连剪:'按句连剪 相关视频',小窗:'讲者 圆窗 下讲者',底表:'底表 净额',原图:'原文 定位 资料',利息:'利息 本金',
  数字:'数值 读数 数字',电商:'销售 单价 订单 优惠券',用户:'转化 复购 客户',对照:'比较 对照 对比',比较:'对照 对比 差额'
 }
 function score(item,q){

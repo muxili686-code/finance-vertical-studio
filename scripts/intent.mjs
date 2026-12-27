@@ -52,6 +52,20 @@ export function grounded(text){
  }
  let m
  if(/[0-9一二三四五六七八九十%]/.test(s)&&/不[到足满]|至少|最多|超过|超出|低于|高于|少于|约|将近|预计|近似|左右|上下|可能|或许|并非|不等于|不是|多于|以上|以下|大概|差不多|未达|大于|小于|不超过|负(?=[0-9零一二两三四五六七八九十])|[−﹣]|[-–—]\d/.test(s))return null
+// Strict, anchored patterns. An amount cannot slip from an adjacent story into a calculation.
+ const opening='^(?:假设|假如|举个例子|比如)?[，,]?',ending='[，。！？!?；,]*$'
+ if((m=re(opening+'(本期|本月|当月|当季|本季|本季度|今天|当天|[一二三四五六七八九十]{1,2}月|[1-9]月|1[012]月)?[，,]?(?:收款|现金流入)'+opt+num+money+join+'(?:付款|现金流出)'+opt+num+money+ending))&&m[3]===m[5]){
+  return scene('f-ledger','收付款净额',[[m[1]||'本次',amount(m[2]),-amount(m[4])]],{img:'街景',unit:m[3],axes:['收款','付款','净额'],hold:false})
+ }
+ if((m=re(opening+'(?:从同一天起算|同日起算|同一天开始)(?:[，,])?(?:应收账期|货款账期)'+opt+num+'天'+join+'(?:借款期限|贷款期限)'+opt+num+'天'+ending))){
+  return scene('f-term','期限差几天',[['应收货款',amount(m[1]),'借款',amount(m[2])]])
+ }
+ if((m=re(opening+'本金'+opt+num+money+join+'每期利率'+opt+pc+join+'(?:按复利计算|按复利计|复利计息|复利)'+num+'期'+ending))){
+  return scene('f-rollup','利息滚入本金',[[amount(m[1]),amount(m[3]||m[4]),amount(m[5])]],{unit:m[2]})
+ }
+ if((m=re(opening+'(?:本期|今天|本月)?(?:付出|支付)'+num+money+join+'(?:收到|收回)'+num+money+ending))&&m[2]===m[4]){
+  return scene('f-duet','付出和收回',[['付出',amount(m[1])],['收回',amount(m[3])]],{unit:m[2],img:'街景',hold:false})
+ }
  const currency=(key,words,unit=money)=>key+opt+num+unit+words
  const match=(lhs,rhs,e=money)=>{
   const a=re(currency('(?:'+lhs+')','',e)),b=re(currency('(?:'+rhs+')','',e))

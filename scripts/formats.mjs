@@ -163,6 +163,74 @@ format('capacity-film','产业链 · 找出瓶颈','沿三段视频计算串联�
   shot('change','整条线的上限取决于最慢的环节','整线产能上限',[['改造前',beforeLimit],['改造后',afterLimit]],{unit:p.单位,seconds:4,brow:'前后对比',cues:[.1,.46]})
  ]
 })
+// F formats derive figures only from the supplied statements. The same objects
+// feed all shots, including the lower shelf when a video replaces the speaker.
+const requireAmounts=values=>{
+ if(values.some(v=>!Number.isFinite(v)||v<0))throw Error('金额填非负数，支出会自动转成负项')
+}
+const focusShot=(key,says,title,data,t,more={})=>shot('f-'+key,says,title,data,{seconds:t,...more})
+format('f-months','F · 三期收支追踪','三期收付记录共享底表。切换真人、柱图、汇总表和两处实景时续用同一笔金额。',{
+ 单位:'万元',第一期:'4月',一期收款:35,一期付款:36,第二期:'5月',二期收款:39,二期付款:31,第三期:'6月',三期收款:48,三期付款:34,
+ 收款素材:'萃取',付款素材:'烘焙'
+},p=>{
+ const labels=[p.第一期,p.第二期,p.第三期],inside=[p.一期收款,p.二期收款,p.三期收款],outside=[p.一期付款,p.二期付款,p.三期付款]
+ requireAmounts([...inside,...outside])
+ const data=labels.map((s,i)=>[s,inside[i],-outside[i]])
+ const opts={axes:['收款','付款','净额'],unit:p.单位,hold:true,avatar:true}
+ const diff=+(inside[2]-outside[2]).toFixed(6),net=diff===0?'收付款持平':(diff>0?'净流入':'净流出')+fmt(Math.abs(diff))+p.单位
+ const details=[['付款',outside[2]],['收款',inside[2]]]
+ const count=data.filter(([,v1,v2])=>v1+v2<0).length
+ return [
+  focusShot('cover','假设一家门店收款'+fmt(inside[2])+p.单位,'这笔钱能留下多少',[[p.收款素材,labels[2]+'收款']],3.4,{avatar:true}),
+  focusShot('ledger','再扣掉付出去的'+fmt(outside[2])+p.单位,labels[2]+'的收付款',[data[2]],4.1,{...opts,hold:false,img:p.付款素材,cues:[.13,.69]}),
+  focusShot('trend',labels[2]+net,'连续三期的现金净额',data,4.8,{...opts,hero:true,cues:[.12,.72]}),
+  focusShot('matrix',count?'其中有'+count+'期，付得比收得多':'三期收款都不低于付款','哪一期流出更多',data,4.7,opts),
+  focusShot('duet','单看一边，算不出净额','两笔都要看',details,3.6,{unit:p.单位,img:p.收款素材,hold:false}),
+  focusShot('cross','付出去多少，和收回来多少','回到'+labels[2],[[p.付款素材,'付款',outside[2],p.收款素材,'收款',inside[2]]],4.5,{unit:p.单位,hold:true,cues:[.08,.48]})
+ ]
+})
+format('f-maturity','F · 资金路径与期限差','三方关系正向放款、反向偿付，最后核算从同一天起的期限差。适合应收账期、供应链融资。',{
+ 借款人:'供货商',中间方:'融资平台',出资方:'资金方',应收天数:90,借款天数:30,经营素材:'仓库',交货素材:'码头',发货素材:'工厂'
+},p=>{
+ const names=[p.借款人,p.中间方,p.出资方],days=p.应收天数,term=p.借款天数,gap=Math.abs(days-term)
+ if(new Set(names).size!==3)throw Error('三个角色应当能区分')
+ if(![days,term].every(k=>Number.isInteger(k)&&k>=0))throw Error('期限请填写非负整数天数')
+ const answer=days===term?'从同一天起算，两笔同日到期':(days>term?'借款比货款早到期':'货款比借款早到期')+gap+'天'
+ const data=[[...names,'放款','出资']]
+ return [
+  focusShot('cover','假设今天发货，'+days+'天后才收钱','发货以后',[[p.发货素材,'货款要等'+days+'天']],3.6,{avatar:true}),
+  focusShot('reel','货已经发走，周转资金从哪里来','',[[p.发货素材],[p.经营素材],[p.交货素材]],4.8,{cuts:[.31,.6],returnAt:1,avatar:false}),
+  focusShot('flow',names[2]+'出资，通过'+names[1]+'放款','钱从哪里来',data,4.9,{direction:'up',avatar:true,hold:false,cues:[.14,.61]}),
+  focusShot('flow',names[0]+'要在'+term+'天后还款','钱往哪里去',[[...names,'还款','兑付']],4.4,{direction:'down',avatar:true,hold:true,cues:[.12,.53]}),
+  focusShot('term',answer,'同一天开始计时',[['应收货款',days,'借款',term]],5.6,{avatar:true,hero:true,cues:[.13,.57]}),
+  focusShot('orbit',days>term?'中间这段时间，周转资金得提前安排':'实际到账日期还要核实',days>term?'怎么补上这'+gap+'天':'最后看到账时间',[[p.经营素材]],3.5,{avatar:true})
+ ]
+})
+format('f-quote-tape','F · 四个报价与现场','四个等间隔读数与实景交替，展示首尾变化和三项分解，不把同一时期的两件事写成因果。',{
+ 对象:'原料',单位:'元',首期:120,二期:112,三期:124,末期:132,报价素材:'黄金',场地素材:'工厂',细部素材:'商品',
+ 线索一:'采购量',线索二:'库存量',线索三:'交货期'
+},p=>{
+ const numbers=[p.首期,p.二期,p.三期,p.末期]
+ requireAmounts(numbers)
+ if(!p.首期)throw Error('首期报价应当大于零')
+ const rate=(p.末期-p.首期)/p.首期*100
+ return [
+  focusShot('screen','假设有四期，同口径的'+p.对象+'报价',p.对象+'怎么变了',[[p.报价素材]],3.8,{avatar:true}),
+  focusShot('quote','从'+fmt(p.首期)+p.单位+'到'+fmt(p.末期)+p.单位,p.对象+'的四期报价',[[p.报价素材,...numbers]],5.4,{avatar:true,hero:true,unit:p.单位}),
+  focusShot('spot',!rate?'首尾相同，期间也要看':('首尾'+(rate>0?'上涨':'下跌')+fmt(Math.abs(rate))+'%'),'从价格回到经营',[[p.场地素材,p.细部素材,p.对象]],4.6,{avatar:true}),
+  focusShot('chapters','要看影响，还得补三条信息','还要查什么',[[p.线索一,'前后有变化吗'],[p.线索二,'与哪一期对比'],[p.线索三,'何时体现影响']],5.3)
+ ]
+})
+format('f-files','F · 从官网回到原件','一份官网或新闻、一份原件、一处关联视频。直接定位用户指定的真实原文比例，先核对再解释。',{
+ 主题:'交付进度',网页素材:'assets/studio/webshot-sample.png',原件素材:'assets/studio/docpage-sample.png',关联素材:'仓库',
+ 原文纵向位置:.32,划线起点:.07,划线终点:.8,关注点:'时间口径',追问:'交货日期确定了吗'
+},p=>[
+ focusShot('orbit',p.追问,p.主题,[[p.关联素材]],3.6,{avatar:true}),
+ focusShot('print','先对照网页和文件里的表述',p.主题,[[p.网页素材,'网页'],[p.原件素材,'文件原件']],4.6,{avatar:true}),
+ focusShot('doc','找到和'+p.关注点+'有关的段落',p.关注点,[[p.原件素材,Math.max(0,p.原文纵向位置-.34),p.原文纵向位置]],4.6,{avatar:true}),
+ focusShot('brief','再看原文里这一行',p.关注点,[[p.原件素材,p.原文纵向位置,p.划线起点,p.划线终点]],4.7,{img:p.关联素材,avatar:true,hero:true}),
+ focusShot('screen','最后再核对实际进度',p.追问,[[p.关联素材]],3.4,{avatar:true})
+])
 export function expand(key,values){
  if(!Object.hasOwn(formats,key))throw Error('请运行 catalog formats 查看财经组合')
  const f=formats[key]

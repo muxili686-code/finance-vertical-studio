@@ -45,6 +45,7 @@ const fmt=n=>nf.format(Math.abs(n)<.00005?0:n).replace(/^-/, '−')
 const signed=n=>(n>=.00005?'+':'')+fmt(n)
 const pct=n=>fmt(Math.round(n*1e4)/100)+'%'
 function compute(p){
+ if(catalog[p.scene]?.feature)return g.Reels.focusCompute(p)
  const id=p.scene.slice(3),rows=p.data,[a,b,c]=rows[0]||[], u=p.unit||''
  const nums=rows.flat().filter(x=>typeof x==='number'),v=rows.map(r=>r[1])
  const positive=msg=>must(nums.every(n=>n>=0),msg||'数量或金额不能为负')
@@ -99,7 +100,7 @@ function validate(p){
  const def=catalog[p.scene]
  must(def&&has(catalog,p.scene),'未知竖屏组件 '+p.scene)
  const id=p.scene.slice(3),ex=def.example
- plain(p.title,16,['rest','big','cueword','roll','dissolve','hostcut','softwide','objectcut','relay','cutins','browser','pagepan'].includes(id))
+ plain(p.title,16,def.feature&&!!def.media||['rest','big','cueword','roll','dissolve','hostcut','softwide','objectcut','relay','cutins','browser','pagepan'].includes(id))
  if(p.brow!=null)plain(p.brow,14,true)
  if(p.says!==undefined)plain(p.says,120)
  if(p.source!=null)plain(p.source,80,true)
@@ -118,7 +119,7 @@ function validate(p){
    const x=row[j]
    if(k[0]==='#')must(finite(x)&&Math.abs(x*1e6-Math.round(x*1e6))<.0001,k.slice(1)+' 需要有效数字，最多六位小数')
    else if(k[0]==='*'||k[0]==='%')media(x,k[0]==='*')
-   else plain(x,def.columns.length===1?20:16,id==='browser'||id==='pagepan')
+   else plain(x,def.columns.length===1?20:16,id==='browser'||id==='pagepan'||id==='f-print'&&j===1||id==='f-strip'&&j===2)
   }
  }
  if(def.media)g.Reels.checkMediaScene(p)
@@ -144,6 +145,7 @@ function events(p,ctx){
  if(has(catalog,p.scene)){
   validate(p)
   const times=cues(p,ctx)
+  if(p.scene==='rv-f-reel')g.Reels.focusCuts(p,ctx)
   list??=catalog[p.scene].sounds.map((s,i)=>['rv_'+s,times[i],i?-1:-3])
  }
  list??=[]

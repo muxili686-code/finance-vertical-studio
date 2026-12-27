@@ -14,7 +14,7 @@ try{
  await page.goto(pathToFileURL(path.resolve(process.argv[2]||'vertical.html')).href)
  const at=sel=>page.locator(sel),click=sel=>at(sel).click()
  await at('#stage img').first().waitFor()
- assert.equal(await at('.tile').count(),185)
+ assert.equal(await at('.tile').count(),209)
  assert.ok((await at('.tile').first().boundingBox()).height>145)
  const checks=await page.evaluate(async()=>{
   let failures=[],frames=0

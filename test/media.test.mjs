@@ -8,8 +8,8 @@ import {R} from '../scripts/components.mjs'
 import {parseSrt,cue} from '../scripts/timing.mjs'
 import {insertMedia} from '../scripts/materials.mjs'
 const defs=Object.values(R.catalog).filter(x=>x.media)
-test('20 compositions accept moving frames and images interchangeably, including multi-window layouts',()=>{
- assert.equal(defs.length,20)
+test('32 compositions accept moving frames and images interchangeably, including multi-window layouts',()=>{
+ assert.equal(defs.length,32)
  for(const d of defs){
   const p=structuredClone(d.example)
   const columns=d.columns.map((k,j)=>k[0]==='%'?j:-1).filter(j=>j>=0)

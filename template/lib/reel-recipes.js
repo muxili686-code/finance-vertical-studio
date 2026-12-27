@@ -206,6 +206,32 @@ put('port','物流链路 · 场地和节拍',[
  ['wipe',{title:'从工厂到码头',data:[['工厂','码头','生产端','出货端']],says:'交付还要看航线的节奏'}],
  ['bottle',{hero:true}]
 ])
+// Six linked editorial sequences. Their data is local, editable and independent of timing.
+put('f-cashbook','F · 从最后一行扩成半年账本',[
+ 'f-ledger',['f-trend',{hero:true}],'f-matrix','f-duet',['f-cross',{says:'进货时付出去，卖货后收回来'}]
+])
+put('f-lending','F · 从三方借款到期限错配',[
+ ['f-cover',{title:'货款还没到账',data:[['仓库','谁先到期']],says:'供货商最怕遇到什么情况'}],
+ 'f-flow',['f-flow',{direction:'down',hold:true,data:[['企业','融资平台','资金方','还款','兑付']],says:'还款的时候，方向刚好反过来'}],
+ ['f-lock',{hero:true}],'f-term'
+])
+put('f-release','F · 网页、原件和会场',[
+ ['f-orbit',{title:'从哪里核对进度',says:'先看这一段交付画面'}],'f-print',
+ ['f-brief',{hero:true}],'f-doc',['f-screen',{title:'回到实际进展',data:[['工厂']],says:'再看计划有没有按时落地'}]
+])
+put('f-brands','F · 品牌、产品列与价格变化',[
+ ['f-cover',{title:'卖的到底是什么',data:[['黄金','定价权']],says:'原料变贵，售价就一定更高吗'}],
+ 'f-chapters',['f-spot',{title:'细看工艺',data:[['街景','黄金','原料与成品']],says:'先分清原料和成品'}],
+ ['f-quote',{hero:true}],['f-screen',{title:'销量也要看',data:[['街景']],says:'还要看实际卖了多少'}]
+])
+put('f-logistics','F · 实景连剪和交付链',[
+ 'f-reel','f-pins',['f-link',{hero:true}],['f-term',{says:'把两端期限放在一起来看'}]
+])
+put('f-channels','F · 渠道拆解与换位',[
+ ['f-strip',{title:'哪些品类卖得好',says:'先看门店里在卖什么'}],
+ ['f-rank',{hero:true}],['f-share',{says:'接下来换个角度看支出构成'}],
+ ['f-screen',{title:'回到门店',data:[['街景']],says:'销量和成本得分开看'}]
+])
 function prepare(key){
  R.must(R.has(recipes,key),'请使用以下组合名称 '+Object.keys(recipes).join(' / '))
  return structuredClone(recipes[key].shots).map(shot=>({shot,seconds:R.catalog[shot.scene].seconds}))

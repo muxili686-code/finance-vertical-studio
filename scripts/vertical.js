@@ -90,7 +90,7 @@ function render(el,p,u,mini=false){
   content+=R.overlays(p._layers,u,p.theme)
   const subtitle=[...p.says].slice(0,16).join('')
   content+='<div class="caption">'+html(subtitle)+'</div>'
-  if($('guide').checked)content+='<div style="position:absolute;inset:96px 86px 610px 58px;outline:3px dashed #74e6c9;z-index:89"></div><div style="position:absolute;left:0;right:0;top:1318px;height:180px;background:#96eac826"></div><div style="position:absolute;top:1574px;width:100%;text-align:center;border-top:3px dashed #ffd77a;color:#ffd77a;padding-top:104px;font-size:41px">平台信息预留区</div>'
+  if($('guide').checked)content+='<div style="position:absolute;inset:96px 86px 610px 58px;outline:3px dashed #74e6c9;z-index:89"></div><div style="position:absolute;left:0;right:0;top:'+(catalog[p.scene].feature?1154:1318)+'px;height:'+(catalog[p.scene].feature?107:180)+'px;background:#96eac826"></div><div style="position:absolute;top:1574px;width:100%;text-align:center;border-top:3px dashed #ffd77a;color:#ffd77a;padding-top:104px;font-size:41px">平台信息预留区</div>'
  }
  el.innerHTML=content
  if(!mini)previewMedia(el)
@@ -317,8 +317,16 @@ function editor(){
  if(!p.scene.startsWith('xy-'))timing.append(field('配色',p.theme||'gold',set(p,'theme'),{items:[['gold','暖金'],['jade','松石'],['blue','冰蓝']]}))
  panel.append(timing)
  if(isNew(p)){
-  if(p.axes)panel.append(row(...p.axes.map((s,i)=>field(i?'纵轴':'横轴',s,set(p.axes,i)))))
-  if(!d.media&&!R.hostIds.has(p.scene.slice(3))&&!['rv-window','rv-field','rv-news','rv-reveal','rv-chapter'].includes(p.scene))panel.append(field('眉题',p.brow??d.group,set(p,'brow')))
+  if(d.feature){
+   if(p.axes)panel.append(row(...p.axes.map((s,i)=>field('列名 '+(i+1),s,set(p.axes,i)))))
+   if('hold' in p)panel.append(field('延续上一镜',p.hold?'on':'off',v=>{p.hold=v==='on';changed()},{items:[['off','逐项入场'],['on','保留已出现的内容']]}))
+   if('focus' in p)panel.append(field('高亮行号',p.focus,set(p,'focus'),{type:'number',step:1}))
+   if('direction' in p)panel.append(field('流动方向',p.direction,set(p,'direction'),{items:[['up','从下到上'],['down','从上到下']]}))
+   if(p.cuts)panel.append(field('切点比例 · 逗号分隔，可留空均分',p.cuts.join(','),v=>{p.cuts=v.trim()?v.split(/[,，]/).map(Number):[];changed()}),
+    field('回到讲者 · 0 到 1，填 1 关闭',p.returnAt,set(p,'returnAt'),{type:'number',step:.01}))
+  }
+  if(p.axes&&!d.feature)panel.append(row(...p.axes.map((s,i)=>field(i?'纵轴':'横轴',s,set(p.axes,i)))))
+  if(!d.feature&&!d.media&&!R.hostIds.has(p.scene.slice(3))&&!['rv-window','rv-field','rv-news','rv-reveal','rv-chapter'].includes(p.scene))panel.append(field('眉题',p.brow??d.group,set(p,'brow')))
   const assets=row()
   if(p.img)assets.append(propsField('背景',p.img,x=>{delete p.clip;p.img=x;changed()}))
   if(p.prop)assets.append(propsField('实物',p.prop,set(p,'prop'),true))
@@ -335,13 +343,13 @@ function editor(){
     const name=col.replace(/^[*%#]/,'')
     fields.append(/^[*%]/.test(col)?propsField(name,r[j],set(r,j),col[0]==='*'):field(name,r[j],set(r,j),{type:col.startsWith('#')?'number':'text'}))
    })
-   if(bounds&&p.data.length>bounds[0])fields.append(button('−',()=>{p.data.splice(i,1);changed();drawPanel()}))
+   if(bounds&&p.data.length>bounds[0])fields.append(button('−',()=>{p.data.splice(i,1);if(p.cuts)p.cuts=[];if(p.focus)p.focus=Math.min(p.focus,p.data.length);changed();drawPanel()}))
    data.append(fields)
   })
-  if(bounds&&p.data.length<bounds[1])data.append(button('＋ 添加一行',()=>{p.data.push(copy(p.data.at(-1)));changed();drawPanel()}))
+  if(bounds&&p.data.length<bounds[1])data.append(button('＋ 添加一行',()=>{const item=copy(p.data.at(-1));if(p.cuts)p.cuts=[];if(d.feature&&p.axes?.length===3)item[0]='新'+(p.data.length+1);p.data.push(item);changed();drawPanel()}))
   panel.append(data)
 
-  if(d.media&&'avatar' in p)panel.append(field('真人小窗',p.avatar?'on':'off',x=>{p.avatar=x==='on';changed()},{items:[['on','开启'],['off','关闭']]}))
+  if((d.media||d.feature)&&'avatar' in p)panel.append(field('真人小窗',p.avatar?'on':'off',x=>{p.avatar=x==='on';changed()},{items:[['on','开启'],['off','关闭']]}))
   mediaPanel(p,d)
   if(p.img||p.prop||d.columns.some(k=>/^[*%]/.test(k))){
    panel.append(upload('选择本地图片 · 可在上方切换位置','image/png,image/jpeg,image/webp',async file=>{

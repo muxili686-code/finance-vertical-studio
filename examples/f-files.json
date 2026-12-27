@@ -1,0 +1,16 @@
+{
+  "schema": "vertical/1",
+  "name": "f-files",
+  "format": "f-files",
+  "values": {
+    "主题": "交付进度",
+    "网页素材": "assets/studio/webshot-sample.png",
+    "原件素材": "assets/studio/docpage-sample.png",
+    "关联素材": "仓库",
+    "原文纵向位置": 0.32,
+    "划线起点": 0.07,
+    "划线终点": 0.8,
+    "关注点": "时间口径",
+    "追问": "交货日期确定了吗"
+  }
+}
