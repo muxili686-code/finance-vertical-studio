@@ -15,7 +15,7 @@ const type={type:'string',enum:Object.keys(counts)}
 const job={type:'object',description:'竖屏任务。只提供 video 时自动转写和编排。路径相对素材根目录，可选 srt、shots、voice、name、brand、size、images、clips、library、broll、corrections。',properties:{
  video:{type:'string'},voice:{type:'string'},srt:{type:'string'},srtText:{type:'string'},name:{type:'string'},recipe:{type:'string'},format:{type:'string'},values:{type:'object'},
  size:{type:'integer',enum:[720,1080]},theme:{type:'string',enum:['gold','jade','blue']},brand:{type:'string'},
- autoFrame:{type:'boolean'},captions:{type:'boolean'},sound:{type:'string',enum:['smart','auto','off']},sfxDb:{type:'number'},
+ autoFrame:{type:'boolean'},speakerFirst:{type:'boolean'},captions:{type:'boolean'},sound:{type:'string',enum:['smart','auto','off']},sfxDb:{type:'number'},
  library:{type:'string',description:'指定素材子目录或 JSON 素材库。文件名支持【回切】【横片】【网页】【长图】【全屏】前缀。'},broll:{type:'array',items:{type:'object'}},images:{type:'object'},clips:{type:'object'},corrections:{type:'object'},host:{type:'object'},shots:{type:'array',items:{type:'object'}}
 }}
 const tools=[
@@ -80,7 +80,7 @@ export function serve(base){
   try{
    if(method==='initialize'){
     initialized=true
-    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'1.4.0'},capabilities:{tools:{listChanged:false}}})
+    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'1.5.0'},capabilities:{tools:{listChanged:false}}})
    }
    if(method==='ping')return reply({})
    if(!initialized)return error(id,-32002,'Initialize first')

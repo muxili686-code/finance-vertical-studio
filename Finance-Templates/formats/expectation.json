@@ -1,0 +1,13 @@
+{
+  "schema": "vertical/1",
+  "name": "expectation",
+  "format": "expectation",
+  "values": {
+    "主体": "样本企业",
+    "指标": "季度收入",
+    "预期": 120,
+    "实际": 108,
+    "单位": "亿元",
+    "口径": "相同财季和币种"
+  }
+}

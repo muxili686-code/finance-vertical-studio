@@ -1,0 +1,16 @@
+{
+  "scene": "fx-object",
+  "title": "一杯咖啡",
+  "summary": "钱都去哪了？",
+  "data": [
+    "30元",
+    "钱都去哪了？"
+  ],
+  "unit": "",
+  "labels": [],
+  "img": "street",
+  "prop": "assets/studio/cup.png",
+  "brow": "一杯咖啡",
+  "avatar": false,
+  "says": "钱都去哪了？"
+}

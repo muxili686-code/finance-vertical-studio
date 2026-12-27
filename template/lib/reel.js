@@ -176,10 +176,10 @@ function render(p,u,env={}){
  const grid=Array.from({length:7},(_,i)=>line(0,370+i*128,1080,370+i*128,'#ffffff07',2)).join('')
  const shade=rect(0,0,1080,1574,'linear-gradient(180deg,#05101555,transparent 35%,#071117ad 51%,#061015f7 83%,#061015)')
  const backdrop=(key=p.img)=>photo(key,0,0,1080,1574,1.06+u*.055)
- if(def.feature){
-  const view=R.drawFocus(id.slice(2),{env,p,u,r,a,b,c,n,unit,result,colors,gold,jade,dark,mid,brick,ink,pale,muted,white,hair,
+ if(def.feature||def.presenter){
+  const view=(def.presenter?R.drawPresenter:R.drawFocus)(id.slice(2),{env,p,u,r,a,b,c,n,unit,result,colors,gold,jade,dark,mid,brick,ink,pale,muted,white,hair,
    part,first,last,after,intro,one,two,fx,clamp,ease,layer,E,text,svg,path,rect,line,arrow,dot,photo,txt,show,esc})
-  return '<div class="rv-feature" style="position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden;font-family:Mi,Microsoft YaHei,sans-serif">'+view+'</div>'
+  return '<div class="rv-feature'+(def.presenter?' rv-presenter':'')+'" style="position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden;font-family:Mi,Microsoft YaHei,sans-serif">'+view+'</div>'
  }
  const host=R.hostIds.has(id)
  const base=rect(0,0,1080,1574,'radial-gradient(ellipse at 8% 22%,'+mid+','+dark+' 68%,#080f13)')
@@ -608,17 +608,18 @@ if(g.KIT&&g.KIT_VERT){
  const V=g.KIT_VERT
  for(const [scene,def] of Object.entries(R.catalog)){
   const host=R.hostIds.has(scene.slice(3))
-  const help=Object.fromEntries(['title','img','prop','clip','zoom','source','cues','avatar','theme','unit','data','base','axes','brow','hold','focus','direction','cuts','returnAt'].map(k=>[k,k]))
+  const help=Object.fromEntries(['title','img','prop','clip','zoom','source','cues','avatar','theme','unit','data','base','axes','brow','hold','focus', 'direction','cuts','returnAt',...(['rv-h-label','rv-h-inset'].includes(scene)?['expand']:[]),...(['rv-h-receipt','rv-h-interval'].includes(scene)?['resultAt']:[]),...(['rv-f-reel','rv-f-screen','rv-f-orbit'].includes(scene)?['presentAt','layout']:[])].map(k=>[k,k]))
   g.KIT.scene(scene,{vert:true,minDur:2,beats:()=>2,real:p=>!!(p.presenter||p.img||p.clip||def.media||R.mediaRefs(p).length),help,
    make(p,c){
     const ctx={t0:c.t0,d:c.d,at:c.at}
     R.events(p,ctx)
     for(const ref of R.mediaRefs(p))R.must(V.V.K.F.CL[ref.clip],'请先导入视频 '+ref.clip)
     p.presenter=!!(host&&V.HOST.on)
+    if(def.presenter&&V.HOST.on)p._av=true
     if(def.feature&&V.HOST.on){
      const key=scene.slice(5)
      p._av=['ledger','duet','strip'].includes(key)||p.avatar!==false&&(
-      key==='reel'?R.focusCuts(p,ctx).at(-1)<1:!['cross','chapters'].includes(key))
+      !['cross','chapters'].includes(key))
     }
     if(p.presenter)p.zoom??=1.25
     return t=>{
@@ -626,7 +627,7 @@ if(g.KIT&&g.KIT_VERT){
      const zoom=(p.zoom||1.25)+.025*u,face=V.HOST
      const s=1574/face.sh*zoom,top=Math.min(0,Math.max(1574-face.sh*s,1574*.31-face.faceY*s))
      const env={ctx,host:p.presenter?V.hostBox(t,zoom,0):'',faceBottom:face.faceH?top+(face.faceY+.54*face.faceH)*s:0,
-      speaker:def.feature&&face.on?{src:V.roomSrc(t),w:face.sw,h:face.sh,cx:face.cx0,cy:face.faceY,fh:face.faceH,bright:face.bright}:null,
+      captions:face.captions,speaker:(def.feature||def.presenter)&&face.on?{src:V.roomSrc(t),mask:face.foreground&&p.layout==='front'?V.roomSrc(t).replace('/host/','/foreground/').replace('.jpg','.png'):null,w:face.sw,h:face.sh,cx:face.cx0,cy:face.faceY,fh:face.faceH,bright:face.bright}:null,
       clip:p.clip?V.V.K.F.clipSrc(p.clip,t,c.t0):null,
       lengthOf:id=>V.V.K.F.CL[id],frameAt:(id,f)=>V.V.K.F.fr(id,f+1),
       pip:(x,y,d,shape='ring')=>V.HOST.on&&p.avatar!==false?V.avatar(t,x,y,d,shape):'',

@@ -1,0 +1,12 @@
+{
+  "scene": "rv-browser",
+  "title": "产品怎么定价",
+  "says": "在首页找到业务板块",
+  "data": [
+    [
+      "assets/studio/webshot-sample.png",
+      "看清计费单位"
+    ]
+  ],
+  "avatar": true
+}

@@ -1,0 +1,15 @@
+{
+  "scene": "rv-f-brief",
+  "title": "看原文怎么写",
+  "says": "这份公告最重要的是这一行",
+  "data": [
+    [
+      "assets/studio/docpage-sample.png",
+      0.32,
+      0.07,
+      0.8
+    ]
+  ],
+  "img": "书桌",
+  "avatar": true
+}

@@ -1,0 +1,15 @@
+{
+  "scene": "rv-bulletin",
+  "title": "对照两份文件",
+  "says": "两份文件谈的是同一件事吗",
+  "data": [
+    [
+      "assets/studio/webshot-sample.png",
+      "计划日期"
+    ],
+    [
+      "assets/studio/docpage-sample.png",
+      "实际进度"
+    ]
+  ]
+}

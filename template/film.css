@@ -10,6 +10,15 @@ html,body{margin:0;background:#000;overflow:hidden}
 #stage.studio-blend .v-root .v-bar{top:1380px;height:540px;background:linear-gradient(transparent,#091217 36%,#071117)}
 #stage.studio-blend .v-brandpill{top:1518px;left:68px;transform:none;color:#c0d0d1;font-size:30px;border:none;letter-spacing:4px;box-shadow:none;background:none;border-left:5px solid var(--topic);padding:0 22px}
 #stage.studio-blend .sub{left:48px;right:78px;top:1327px;letter-spacing:1px;font-weight:770;-webkit-text-stroke:4.5px #061115;paint-order:stroke fill;line-height:1.21}
+/* Leave the speaker's chest for the explanation and keep the platform footer free. */
+#stage .v-root:has(.rv-presenter) .v-brandpill{display:none}
+#stage:has(.rv-presenter) .sub,#stage.studio-blend:has(.rv-presenter) .sub{top:1483px!important;left:46px!important;right:110px!important;font-size:54px!important;letter-spacing:.2px!important;text-shadow:0 3px 15px #000a}
+.rv-duo{position:absolute;inset:0;overflow:hidden}
+#stage .v-root:has(.rv-duo) .v-brandpill{display:none}
+#stage:has(.rv-duo) .sub,#stage.studio-blend:has(.rv-duo) .sub{top:1480px!important;left:47px!important;right:110px!important;font-size:53px!important;letter-spacing:.3px!important}
+#stage:has(.rv-duo.lower) .sub,#stage.studio-blend:has(.rv-duo.lower) .sub{top:1112px!important;left:44px!important;right:44px!important;font-size:60px!important;text-shadow:0 3px 10px #000a!important}
+#stage:has(.rv-duo.corner) .sub,#stage.studio-blend:has(.rv-duo.corner) .sub{top:1357px!important;left:45px!important;right:68px!important;font-size:59px!important}
+#stage:has(.rv-duo.front) .sub,#stage.studio-blend:has(.rv-duo.front) .sub{top:1440px!important;left:44px!important;right:64px!important;font-size:61px!important}
 /* Full portrait compositions keep their data shelf below the subtitle. */
 #stage .v-root:has(.rv-feature) :is(.v-seam,.v-bar){display:none}
 #stage .v-root:has(.rv-feature) .v-brandpill{top:1650px}

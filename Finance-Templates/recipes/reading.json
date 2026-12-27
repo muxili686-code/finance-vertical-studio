@@ -1,0 +1,66 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-glossary",
+        "says": "先区分收入和利润",
+        "title": "收入",
+        "data": [
+          [
+            "Revenue",
+            "营业收入",
+            "不能直接等同利润"
+          ]
+        ]
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-gross",
+        "says": "扣掉营业成本后得到毛利",
+        "title": "每单能赚多少",
+        "data": [
+          [
+            80,
+            52
+          ]
+        ],
+        "unit": "元",
+        "hero": true
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-debt",
+        "says": "换一张表再看资产和负债",
+        "title": "负债与权益",
+        "data": [
+          [
+            500,
+            320
+          ]
+        ],
+        "unit": "万元"
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-rule",
+        "says": "资产数据注明时点",
+        "title": "回到原始报表",
+        "data": [
+          [
+            "金额单位和期间要一致",
+            "资产数据注明时点"
+          ]
+        ],
+        "img": "烘焙"
+      },
+      "seconds": 4
+    }
+  ]
+}

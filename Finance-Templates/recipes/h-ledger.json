@@ -1,0 +1,63 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-window",
+        "title": "装箱出库",
+        "data": [
+          [
+            "仓库"
+          ]
+        ],
+        "says": "这批货已经装箱出库"
+      },
+      "seconds": 4.4
+    },
+    {
+      "shot": {
+        "scene": "rv-h-contrast",
+        "title": "先区分两个概念",
+        "data": [
+          [
+            "现金流",
+            "净利润"
+          ]
+        ],
+        "says": "现金流与净利润口径不同"
+      },
+      "seconds": 4
+    },
+    {
+      "shot": {
+        "scene": "rv-h-cash",
+        "title": "本月收付款",
+        "data": [
+          [
+            "收款",
+            48,
+            "付款",
+            34
+          ]
+        ],
+        "says": "收到四十八万付出三十四万",
+        "unit": "万元",
+        "hero": true
+      },
+      "seconds": 4.8
+    },
+    {
+      "shot": {
+        "scene": "rv-h-verdict",
+        "title": "这两笔合起来",
+        "data": [
+          [
+            "净流入十四万"
+          ]
+        ],
+        "says": "这两笔的净流入是十四万元"
+      },
+      "seconds": 3.6
+    }
+  ]
+}

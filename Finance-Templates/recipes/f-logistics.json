@@ -1,0 +1,84 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-f-reel",
+        "title": "",
+        "says": "从加工到仓储，再到发运",
+        "data": [
+          [
+            "工厂"
+          ],
+          [
+            "仓库"
+          ],
+          [
+            "码头"
+          ]
+        ],
+        "cuts": [],
+        "returnAt": 0.84,
+        "avatar": true,
+        "layout": "lower",
+        "presentAt": 0
+      },
+      "seconds": 7
+    },
+    {
+      "shot": {
+        "scene": "rv-f-pins",
+        "title": "这几处要一起看",
+        "says": "从左侧的货架看向右侧的出货区",
+        "data": [
+          [
+            "仓库",
+            "备货",
+            0.25,
+            0.56,
+            "出库",
+            0.78,
+            0.39
+          ]
+        ],
+        "avatar": true
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-f-link",
+        "title": "谁把钱给了谁",
+        "says": "一边交货，另一边付款",
+        "data": [
+          [
+            "供应商",
+            "门店",
+            "付款",
+            "交货"
+          ]
+        ],
+        "avatar": true,
+        "hero": true
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-f-term",
+        "title": "两端差多久",
+        "says": "把两端期限放在一起来看",
+        "data": [
+          [
+            "应收货款",
+            90,
+            "借款",
+            30
+          ]
+        ],
+        "avatar": true
+      },
+      "seconds": 5
+    }
+  ]
+}

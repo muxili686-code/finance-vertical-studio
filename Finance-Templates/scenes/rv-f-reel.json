@@ -1,0 +1,21 @@
+{
+  "scene": "rv-f-reel",
+  "title": "",
+  "says": "从加工到仓储，再到发运",
+  "data": [
+    [
+      "工厂"
+    ],
+    [
+      "仓库"
+    ],
+    [
+      "码头"
+    ]
+  ],
+  "cuts": [],
+  "returnAt": 0.84,
+  "avatar": true,
+  "layout": "lower",
+  "presentAt": 0
+}

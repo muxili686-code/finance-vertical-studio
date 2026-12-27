@@ -13,8 +13,11 @@ try{
  page.on('dialog',d=>d.accept('我的咖啡'))
  await page.goto(pathToFileURL(path.resolve(process.argv[2]||'vertical.html')).href)
  const at=sel=>page.locator(sel),click=sel=>at(sel).click()
- await at('#stage img').first().waitFor()
- assert.equal(await at('.tile').count(),209)
+ if(await page.evaluate(()=>!!window.HStudio)){
+  await at('#stage canvas').first().waitFor()
+  await at('#group').selectOption('')
+ }else await at('#stage img').first().waitFor()
+ assert.equal(await at('.tile').count(),231)
  assert.ok((await at('.tile').first().boundingBox()).height>145)
  const checks=await page.evaluate(async()=>{
   let failures=[],frames=0
@@ -79,6 +82,10 @@ try{
  assert.equal(first[0].data[0][0],25)
  assert.equal(first[0]._audio[0][0],'rv_glass')
  assert.ok(first[0]._layers[0].x>68)
+ // The speaker desk defaults to a three-shot delivery story. Select the six-shot
+ // coffee recipe explicitly to exercise the existing 14-beat alignment fixture.
+ if(await page.evaluate(()=>!!window.HStudio))assert.equal(await at('#recipes').inputValue(),'h-parcel')
+ await at('#recipes').selectOption('coffee')
  await click('#load')
  assert.equal(await at('#count').innerText(),'7')
  const beats=Array.from({length:14},(_,i)=>({id:'b'+(i+1),text:'内容'+i,start:i*2,end:i*2+2}))

@@ -1,0 +1,18 @@
+{
+  "scene": "fx-ticket",
+  "title": "同一杯咖啡",
+  "summary": "领取优惠会改变实付价格。",
+  "data": [
+    "直接购买",
+    "30元",
+    "使用优惠券",
+    "9元"
+  ],
+  "unit": "",
+  "labels": [],
+  "img": "brew",
+  "prop": "assets/studio/cup.png",
+  "reveal": 0.5,
+  "avatar": false,
+  "says": "领取优惠会改变实付价格。"
+}

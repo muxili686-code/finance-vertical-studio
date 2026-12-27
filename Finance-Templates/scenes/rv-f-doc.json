@@ -1,0 +1,13 @@
+{
+  "scene": "rv-f-doc",
+  "title": "回到报告里的数字",
+  "says": "把原文推到要核对的那一行",
+  "data": [
+    [
+      "assets/studio/docpage-sample.png",
+      0.16,
+      0.638
+    ]
+  ],
+  "avatar": true
+}

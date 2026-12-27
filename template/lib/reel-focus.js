@@ -45,9 +45,9 @@ define('chapters','三张论点卡','品牌靠什么定价','先拆成本，再�
 
 group='F · 讲者与资料'
 define('screen','上片下讲者','先看这道工序','从原料到出品，中间多了哪些环节','%画面',[['萃取']],
- '上半屏看商品、录屏或门店视频，下方保留带细框的讲者。无主讲时用原画延展，标题可空。',{avatar:true},'')
+ '上方实拍，中间放一句话，下方保留讲者肩像。实拍内不重复打标题。无主讲则全屏。',{avatar:true,layout:'lower',presentAt:0},'')
 define('orbit','圆窗伴随插片','看交付现场','镜头从产线转到交付现场','%画面',[['码头']],
- '素材在中间，背景与它同帧，讲者靠右上边缘。标题可留空，适合展会、现场、同类相关视频。',{avatar:true},'')
+ '真人圆窗压在左上边缘，实拍重点留在中间。字幕贴近实拍下沿。',{avatar:true,layout:'corner',presentAt:0},'')
 define('brief','上人下文划线','看原文怎么写','这份公告最重要的是这一行','%原文 #位置 #起笔 #收笔',[[doc,.32,.07,.8]],
  '上方保留真人，下方放截图或录屏。位置是原文高度比例，左右是宽度比例。用真实原图划线。',{img:'书桌',avatar:true},'paper ink',5.2)
 define('doc','长报全屏跟读','回到报告里的数字','把原文推到要核对的那一行','%原文 #起点 #终点',[[doc,.16,.638]],
@@ -65,7 +65,7 @@ define('spot','实景圆形特写','看里面这一层','把镜头拉近看，�
 define('strip','真人下方产品列','放在一起算','对比三件商品的价格和规格','%画面 短名 标值',[['水杯','随行杯','59 元'],['手袋','手袋','129 元'],['球鞋','跑鞋','269 元']],
  '真人在上方，同高的商品图、人物照片或视频在下方逐个弹出。每项单独写单位，标值可空。',{img:'街景'},'paper key',5.5,[1,4])
 define('reel','按句连剪回讲者','','从加工到仓储，再到发运','%画面',[['工厂'],['仓库'],['码头']],
- '两到五段相关视频保持同一画框，cuts 可按词切换，每段独立起播。returnAt 设为 1 取消末尾回讲者。',{cuts:[],returnAt:.84,avatar:true},'',7,[2,5])
+ '连切两到五段实拍，小窗和字幕位置保持稳定。cuts 按词切换，每段独立起播。returnAt 设为 1 取消回切。',{cuts:[],returnAt:.84,avatar:true,layout:'lower',presentAt:0},'',7,[2,5])
 define('cross','双景切换留数','两笔钱去哪了','付款看进货，收款看销售','%支出画面 支出项 #支出额 %收入画面 收入项 #收入额',[['烘焙','付款',34,'萃取','收款',48]],
  '保留双向资金卡，两个关联镜头与说明对象同步切换。先支出后收入，均写非负值。',{unit:'万元',hold:true},'turn')
 define('pins','原图多点定位','这几处要一起看','从左侧的货架看向右侧的出货区','%原图 点一 #横一 #纵一 点二 #横二 #纵二',[['仓库','备货',.25,.56,'出库',.78,.39]],
@@ -76,6 +76,7 @@ R.focusCuts=(p,ctx)=>{
  const time=x=>typeof x==='string'&&x.startsWith('@')&&ctx?.at?(ctx.at(x)-ctx.t0)/ctx.d:x
  const end=time(p.returnAt??1)
  must(Number.isFinite(end)&&end>0&&end<=1,'returnAt 要在镜内，或填 1 关闭回切')
+ must((p.presentAt??0)<end,'讲者入画需要早于回切')
  const spec=p.cuts??[]
  must(Array.isArray(spec)&&(!spec.length||spec.length===n-1),'cuts 需比素材数量少一个，或留空均分')
  const edges=[0,...(spec.length?spec.map(time):p.data.slice(1).map((_,i)=>(i+1)*end/n)),end]
@@ -87,6 +88,8 @@ R.focusCompute=p=>{
  const pos=(xs,zero=true)=>must(xs.every(x=>zero?x>=0:x>0),zero?'请输入非负数':'请输入大于零的数值')
  const ratio=(...a)=>must(a.every(n=>n>=0&&n<=1),'定位点的范围为 0–1')
  const labels=(n)=>{must(Array.isArray(p.axes)&&p.axes.length===n,'请填 '+n+' 个表头');p.axes.forEach(s=>plain(s,6))}
+ if(p.presentAt!=null)must(Number.isFinite(p.presentAt)&&p.presentAt>=0&&p.presentAt<=.9,'讲者入画请填 0–0.9 的镜内比例')
+ if(p.layout!=null)must(['screen','reel','orbit'].includes(id)&&['lower','corner','front','clean'].includes(p.layout),'实拍布局需选 lower、corner、front 或 clean')
  if(p.hold!=null)must(typeof p.hold==='boolean','hold 需要布尔值')
  // Values that round to zero should be rescaled before putting them on a phone.
  for(const row of r)for(const val of row)if(typeof val==='number')must(!val||Math.abs(val)>=.0001,'数值过小，请换算单位')

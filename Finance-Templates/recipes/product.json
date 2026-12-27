@@ -1,0 +1,72 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-ask",
+        "says": "多付的钱多久能收回",
+        "title": "贵一点值得吗？",
+        "data": [
+          [
+            "先算差价"
+          ]
+        ],
+        "img": "街景",
+        "prop": "电视"
+      },
+      "seconds": 4
+    },
+    {
+      "shot": {
+        "scene": "rv-before",
+        "says": "节能款贵三千六百元",
+        "title": "两款设备对照",
+        "data": [
+          [
+            "基础款",
+            1200
+          ],
+          [
+            "节能款",
+            4800
+          ]
+        ],
+        "prop": "电视",
+        "unit": "元"
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-saving",
+        "says": "多花的钱多久省回来",
+        "title": "差价何时收回",
+        "data": [
+          [
+            3600,
+            240
+          ]
+        ],
+        "unit": "元",
+        "hero": true
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-close",
+        "says": "前提是每月真能省下来",
+        "title": "贵一点值得吗？",
+        "data": [
+          [
+            "每月节省二百四十元",
+            "十五个月收回差价"
+          ]
+        ],
+        "img": "街景",
+        "prop": "电视"
+      },
+      "seconds": 4
+    }
+  ]
+}

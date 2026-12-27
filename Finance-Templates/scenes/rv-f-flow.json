@@ -1,0 +1,17 @@
+{
+  "scene": "rv-f-flow",
+  "title": "钱是怎么走的",
+  "says": "先看资金如何经过中间一层到达企业",
+  "data": [
+    [
+      "企业",
+      "融资平台",
+      "资金方",
+      "放款",
+      "出资"
+    ]
+  ],
+  "direction": "up",
+  "avatar": true,
+  "hold": false
+}

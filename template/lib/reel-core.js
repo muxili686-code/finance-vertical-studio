@@ -45,6 +45,7 @@ const fmt=n=>nf.format(Math.abs(n)<.00005?0:n).replace(/^-/, '−')
 const signed=n=>(n>=.00005?'+':'')+fmt(n)
 const pct=n=>fmt(Math.round(n*1e4)/100)+'%'
 function compute(p){
+ if(catalog[p.scene]?.presenter)return g.Reels.presenterCompute(p)
  if(catalog[p.scene]?.feature)return g.Reels.focusCompute(p)
  const id=p.scene.slice(3),rows=p.data,[a,b,c]=rows[0]||[], u=p.unit||''
  const nums=rows.flat().filter(x=>typeof x==='number'),v=rows.map(r=>r[1])
@@ -100,7 +101,7 @@ function validate(p){
  const def=catalog[p.scene]
  must(def&&has(catalog,p.scene),'未知竖屏组件 '+p.scene)
  const id=p.scene.slice(3),ex=def.example
- plain(p.title,16,def.feature&&!!def.media||['rest','big','cueword','roll','dissolve','hostcut','softwide','objectcut','relay','cutins','browser','pagepan'].includes(id))
+ plain(p.title,16,def.presenter&&!def.example.title||def.feature&&!!def.media||['rest','big','cueword','roll','dissolve','hostcut','softwide','objectcut','relay','cutins','browser','pagepan'].includes(id))
  if(p.brow!=null)plain(p.brow,14,true)
  if(p.says!==undefined)plain(p.says,120)
  if(p.source!=null)plain(p.source,80,true)
@@ -140,13 +141,20 @@ function cues(p,ctx){
  must(first<last&&last<1,'两次落点须递增且早于镜尾')
  return [first,last]
 }
+const soundId=s=>sounds.has(s)?s:'rv_'+s
 function events(p,ctx){
  let list=p._audio
  if(has(catalog,p.scene)){
   validate(p)
   const times=cues(p,ctx)
-  if(p.scene==='rv-f-reel')g.Reels.focusCuts(p,ctx)
-  list??=catalog[p.scene].sounds.map((s,i)=>['rv_'+s,times[i],i?-1:-3])
+  if(p.scene==='rv-h-receipt'||p.scene==='rv-h-interval'){
+   const result=g.Reels.resultTime(p,ctx)
+   // Mark the written result. The second date alone is not the conclusion.
+   if(p.scene==='rv-h-receipt')times[1]=result
+   else times[0]=result
+  }
+  if(p.scene==='rv-f-reel'||p.scene==='rv-h-cut')g.Reels.focusCuts(p,ctx)
+  list??=catalog[p.scene].sounds.map((s,i)=>[soundId(s),times[i],i?-1:-3])
  }
  list??=[]
  must(Array.isArray(list),'_audio 需要数组')
@@ -182,5 +190,5 @@ function layerSettings(list=[],ctx){
   return {kind,value,x:left,y,w,h,from:start,to:end}
  })
 }
-g.Reels={catalog,photos,props,hostIds,layers,variable,bank,sounds,themes,plain,local,has,must,fmt,pct,signed,sum,validate,compute,cues,events,layerSettings}
+g.Reels={catalog,photos,props,hostIds,layers,variable,bank,sounds,themes,plain,local,has,must,fmt,pct,signed,sum,validate,compute,cues,events,soundId,layerSettings}
 })(globalThis)

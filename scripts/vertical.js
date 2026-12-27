@@ -68,9 +68,9 @@ function markers(p){
  if(isNew(p)||p._audio!=null)return R.events(p)
  return XYStudio.events(p)
 }
-function view(p,u){
+function view(p,u,mini=false){
  if(!R.has(catalog,p.scene))throw Error('不支持的组件 '+p.scene)
- if(isNew(p))return R.render(p,u,movieEnv())
+ if(isNew(p))return R.render(p,u,movieEnv(mini?catalog[p.scene].seconds:seconds,mini))
  if(p.scene.startsWith('xy-'))return XYStudio.render(p,u,'',lookup)
  return FinanceFX.draw(R.displayShot(p),u).replace(/href="(assets\/[^"]+)"/g,(_,url)=>'href="'+html(lookup(url))+'"')
 }
@@ -84,13 +84,17 @@ function check(p){
  markers(p)
  view(p,.94)
 }
+const isDuo=p=>['rv-f-screen','rv-f-orbit','rv-f-reel'].includes(p.scene)
 function render(el,p,u,mini=false){
- let content=view(p,u)
+ let content=view(p,u,mini)
  if(!mini){
   content+=R.overlays(p._layers,u,p.theme)
-  const subtitle=[...p.says].slice(0,16).join('')
+  const chars=[...p.says],speaker=catalog[p.scene].presenter||isDuo(p)
+  const len=speaker?Math.ceil(chars.length/Math.max(1,Math.ceil(chars.length/14))):16
+  const offset=speaker&&len?Math.min(Math.ceil(chars.length/len)-1,Math.floor(u*chars.length/len))*len:0
+  const subtitle=chars.slice(offset,offset+len).join('')
   content+='<div class="caption">'+html(subtitle)+'</div>'
-  if($('guide').checked)content+='<div style="position:absolute;inset:96px 86px 610px 58px;outline:3px dashed #74e6c9;z-index:89"></div><div style="position:absolute;left:0;right:0;top:'+(catalog[p.scene].feature?1154:1318)+'px;height:'+(catalog[p.scene].feature?107:180)+'px;background:#96eac826"></div><div style="position:absolute;top:1574px;width:100%;text-align:center;border-top:3px dashed #ffd77a;color:#ffd77a;padding-top:104px;font-size:41px">平台信息预留区</div>'
+  if($('guide').checked)content+='<div style="position:absolute;inset:96px 86px 610px 58px;outline:3px dashed #74e6c9;z-index:89"></div><div style="position:absolute;left:0;right:0;top:'+(content.includes('rv-duo lower')?1103:content.includes('rv-duo corner')?1348:content.includes('rv-duo front')?1430:speaker?1474:catalog[p.scene].feature?1154:1318)+'px;height:'+(catalog[p.scene].presenter||catalog[p.scene].feature?107:180)+'px;background:#96eac826"></div><div style="position:absolute;top:1574px;width:100%;text-align:center;border-top:3px dashed #ffd77a;color:#ffd77a;padding-top:104px;font-size:41px">平台信息预留区</div>'
  }
  el.innerHTML=content
  if(!mini)previewMedia(el)
@@ -159,19 +163,27 @@ function persist(){
 }
 function use(shot,duration,at=-1,where='edit'){
  stop();current=copy(shot);seconds=+duration;index=at
- $('seek').value=945
+ $('seek').value=({'rv-h-label':717,'rv-h-receipt':862,'rv-h-interval':869,'rv-h-inset':391,'rv-h-cut':370})[shot.scene]??(isDuo(shot)?460:catalog[shot.scene].presenter?685:945)
  $('sceneName').textContent=info().label+'   /   '+current.scene
  document.querySelectorAll('.tile').forEach(b=>b.classList.toggle('selected',b.dataset.id===current.scene))
  changeTab(where);refresh()
 }
 function choose(id){
- const d=drafts.get(id)
+ const d=drafts.get(id)||sampleShots.get(id)
  use(d?.shot??catalog[id].example,d?.seconds??catalog[id].seconds)
 }
 const observer=new IntersectionObserver(entries=>{
  for(const e of entries)if(e.isIntersecting){
   const node=e.target
-  try{render(node,catalog[node.dataset.id].example,.97,true)}catch{node.textContent='查看'}
+  const d=catalog[node.dataset.id]
+  const sample=sampleShots.get(node.dataset.id)
+  const p=copy(sample?.shot||d.example)
+  for(const ref of R.mediaRefs(p)){
+   const poster='assets/img/demo-'+ref.clip+'.jpg'
+   if(urls[poster])ref.poster=poster
+  }
+  const when=({'rv-h-label':.75,'rv-h-receipt':.91,'rv-h-interval':.86,'rv-h-cut':.34,'rv-h-inset':.42})[p.scene]
+  try{render(node,p,when??(isDuo(p)?.46:d.presenter?.69:.97),true)}catch{node.textContent='查看'}
   observer.unobserve(node)
  }
 },{root:$('cards'),rootMargin:'100px'})
@@ -193,8 +205,13 @@ function list(){
   return
  }
  const items=Object.entries(catalog).filter(([id,c])=>
-  (!onlyStars||favorites.has(id))&&(!group||group===c.group||group==='new'&&R.has(R.catalog,id))&&
+  (!onlyStars||favorites.has(id))&&(!group||group===c.group||group==='new'&&R.has(R.catalog,id)||group==='speaker'&&(c.presenter||isDuo(c.example)))&&
   (id+c.label+c.group+c.example.says+c.example.title+c.use).toLowerCase().includes(q))
+ if(group==='speaker'){
+  const order=['rv-h-label','rv-h-inset','rv-h-cut','rv-h-receipt','rv-h-interval','rv-h-pause','rv-h-question','rv-h-figure','rv-h-contrast']
+  const rank=k=>order.includes(k)?order.indexOf(k):k.startsWith('rv-f-')?99:60
+  items.sort(([a],[b])=>rank(a)-rank(b))
+ }
  $('total').textContent=items.length+' / '+Object.keys(catalog).length
  for(const [id,c] of items){
   const tile=button('',()=>choose(id),'tile'+(id===current?.scene?' selected':''))
@@ -208,7 +225,86 @@ function list(){
 function star(id){favorites.has(id)?favorites.delete(id):favorites.add(id);storeLocal('favorites',[...favorites])}
 // The preview keeps local File handles in memory. Export paths only, never blob URLs.
 const movies=new Map(),streams=new Map()
-const movieEnv=(d=seconds)=>({lookup,ctx:{d},preview:k=>movies.has(k),lengthOf:k=>movies.get(k)?.frames})
+// Host video is a muted preview, separate from b-roll. No blob URL or personal clip is serialized.
+function previewResource(uri){
+ if(!uri?.startsWith('data:'))return uri
+ const at=uri.indexOf(','),type=uri.slice(5,uri.indexOf(';'))
+ if(!['image/jpeg','image/png','video/mp4'].includes(type)||at<0)return uri
+ const raw=atob(uri.slice(at+1)),buf=new Uint8Array(raw.length)
+ for(let i=0;i<raw.length;i++)buf[i]=raw.charCodeAt(i)
+ return URL.createObjectURL(new Blob([buf],{type}))
+}
+const cover=window.HStudio
+if(cover){
+ for(const item of [cover,cover.insert,cover.alternate,...(cover.variants||[]),...Object.values(cover.media||{})].filter(Boolean)){
+  for(const k of ['poster','url','screening'])if(item[k])item[k]=previewResource(item[k])
+ }
+ if(cover.masks)cover.masks=cover.masks.map(previewResource)
+}
+const sampleShots=new Map()
+const exampleInsert=cover?.insert
+if(exampleInsert){
+ const {url,file,frames,title,says,y,fileStart=0}=exampleInsert
+ movies.set('insert01',{url,file,fileStart,duration:frames/30,frames,example:true})
+ const shot={scene:'rv-f-screen',title,says,layout:'front',presentAt:.23,avatar:true,data:[[{clip:'insert01',y,x:.48}]]}
+ sampleShots.set(shot.scene,{shot,seconds:Math.min(4.4,frames/30)})
+ for(const [id,v] of Object.entries(cover?.media||{})){
+  movies.set(id,{...v,duration:v.frames/30,example:true})
+  urls['assets/img/demo-'+id+'.jpg']=v.poster
+ }
+ for(const demo of cover?.samples||[])sampleShots.set(demo.shot.scene,demo)
+}
+let portrait=cover?{url:cover.url,poster:cover.poster,duration:cover.duration,cy:cover.cy??641,fh:cover.fh??588,start:0,example:true}:null
+const speakerRef='!speaker'
+const movieEnv=(d=seconds,mini=false)=>({
+ lookup,ctx:{d},preview:k=>!mini&&movies.has(k),lengthOf:k=>movies.get(k)?.frames,
+ speaker:portrait?{src:portrait.poster,w:1080,h:1920,cx:portrait.example?(cover.cx??514):540,cy:portrait.cy,fh:portrait.fh,bright:1,
+   masks:portrait.example&&!mini?cover?.masks:null,
+   offset:index>0&&!mini?(timeline&&queue.length?timerOffset(index):queue.slice(0,index).reduce((sum,q)=>sum+q.seconds,0)):0,
+   ...(mini?{}:{movie:speakerRef})}:null
+})
+function releasePortrait(){
+ const st=streams.get(speakerRef+':0')
+ if(st){st.v.onloadeddata=st.v.onseeked=null;st.v.removeAttribute('src');st.v.load();streams.delete(speakerRef+':0')}
+ if(portrait&&!portrait.example){URL.revokeObjectURL(portrait.url);URL.revokeObjectURL(portrait.poster)}
+ portrait=null
+}
+async function usePortrait(file){
+ const url=URL.createObjectURL(file),v=decoder(url)
+ try{
+  await new Promise((ok,fail)=>{v.onloadeddata=ok;v.onerror=()=>fail(Error('此浏览器不能解码该视频，建议使用 H.264 MP4'))})
+  R.must(Number.isFinite(v.duration)&&v.duration>.04,'口播时长无效')
+  R.must(Math.abs(v.videoWidth/v.videoHeight-9/16)<.01,'主讲请选 9∶16 视频，其他尺寸可用于插片')
+  const canvas=document.createElement('canvas');canvas.width=270;canvas.height=480
+  canvas.getContext('2d').drawImage(v,0,0,270,480)
+  const next={url,file:file.name,duration:v.duration,poster:previewResource(canvas.toDataURL('image/jpeg',.88)),start:0,cy:600,fh:550,example:false}
+  stop();releasePortrait();portrait=next
+  drawPanel();list();refresh()
+ }catch(e){URL.revokeObjectURL(url);throw e}
+ finally{v.removeAttribute('src');v.load()}
+}
+function portraitControls(){
+ const panel=document.getElementById('panel')
+ const area=div('host-tools')
+ const heading=div('row between')
+ heading.append(div('grow',portrait?(portrait.example?'真人预览 · 内置样片':'真人预览 · 本地口播'):'试放真人口播'))
+ if(portrait)heading.append(button('卸下',()=>{stop();releasePortrait();drawPanel();list();refresh()}))
+ if(cover&&!portrait?.example)heading.append(button('恢复样片',()=>{stop();releasePortrait();portrait={url:cover.url,poster:cover.poster,duration:cover.duration,cy:cover.cy??641,fh:cover.fh??588,start:0,example:true};drawPanel();list();refresh()}))
+ area.append(heading,upload('选择 9∶16 视频','video/*,.mp4,.mov,.m4v,.webm',usePortrait))
+ if(portrait&&!portrait.example){
+  const spec=(name,key,min,max)=>field(name,portrait[key],v=>{if(Number.isFinite(v)){portrait[key]=Math.max(min,Math.min(max,v));if(key!=='start')portrait.framed=true;refresh()}},{type:'number'})
+  area.append(row(spec('试放起点 / 秒','start',0,portrait.duration-.04),spec('脸中心 Y','cy',0,1920),spec('脸高 px','fh',50,1200)))
+ }
+ area.append(div('hint',portrait?.file?'预览静音。试放起点只用于查看，不会裁剪原声。导出 Agent 任务会带上文件名和手调取景。':'内置真人仅供试放。换成自己的口播后即可导出含原片文件名的 Agent 任务。'))
+ panel.append(area)
+}
+function timerOffset(i){
+ const rows=timeline.beats
+ const q=queue[i]?.start
+ if(typeof q==='number')return rows[q]?.start??0
+ if(typeof q==='string')return rows.find(b=>b.id===q.slice(1))?.start||0
+ return rows[Math.floor(rows.length*i/queue.length)]?.start||0
+}
 function decoder(url){
  const video=document.createElement('video')
  video.muted=true;video.playsInline=true;video.preload='auto';video.src=url
@@ -225,7 +321,7 @@ function previewMedia(el){
  for(const canvas of el.querySelectorAll('canvas[data-movie]')){
   const id=canvas.dataset.movie,idx=counts.get(id)||0
   counts.set(id,idx+1)
-  const ref=movies.get(id),key=id+':'+idx
+  const ref=id===speakerRef?portrait:movies.get(id),key=id+':'+idx
   if(!ref)continue
   active.add(key)
   if(!streams.has(key)){
@@ -245,7 +341,9 @@ function previewMedia(el){
    canvas.width=st.canvas.width;canvas.height=st.canvas.height
    canvas.getContext('2d').drawImage(st.canvas,0,0)
   }
-  st.canvas=canvas;st.target=Math.max(0,Math.min(ref.duration-.018,+canvas.dataset.frame/30+.0001))
+  st.canvas=canvas
+  const target=+canvas.dataset.frame/30+(ref.start||0)
+  st.target=Math.max(0,Math.min(ref.duration-.018,(ref.example?target%ref.duration:target)+.0001))
   st.update()
  }
  for(const [key,{v}] of streams)if(!active.has(key)){
@@ -269,23 +367,43 @@ async function addMovie(file,obj,k){
   let id=missing&&!movies.has(missing)?missing:'local'+String(movies.size+1).padStart(3,'0')
   while(movies.has(id))id+='_'
   movies.set(id,{url,file:file.name,frames:Math.max(1,Math.round(v.duration*30)),duration:v.duration})
-  obj[k]=missing===id?obj[k]:{clip:id}
+  obj[k]=missing===id?obj[k]:{clip:id,...Object.fromEntries(['fit','x','y','zoom'].filter(k2=>obj[k]?.[k2]!=null).map(k2=>[k2,obj[k][k2]]))}
   if(obj===current&&k==='img')delete current.clip
   changed();drawPanel()
  }catch(e){URL.revokeObjectURL(url);throw e}
  finally{v.removeAttribute('src');v.load()}
+}
+async function addStill(file,obj,key){
+ const src='assets/img/'+file.name
+ R.must(R.local(src),'图片文件名支持汉字、字母、数字、空格、下划线或连字符')
+ const url=URL.createObjectURL(file),img=new Image()
+ try{img.src=url;await img.decode()}catch(e){URL.revokeObjectURL(url);throw e}
+ if(local[src])URL.revokeObjectURL(local[src])
+ local[src]=url
+ const old=obj[key]
+ const params=Object.fromEntries(['fit','x','y','zoom'].filter(k=>old?.[k]!=null).map(k=>[k,old[k]]))
+ obj[key]=(Object.keys(params).length||(typeof key==='number'&&info().columns?.[key]?.startsWith('%')))?{image:src,...params}:src
+ if(obj===current&&key==='img')delete current.clip
+ changed();drawPanel()
 }
 function mediaPanel(p,d){
  const slots=places(p,d)
  if(!slots.length)return
  const group=div('block')
  group.append(div('grow','照片和视频 · 同一位置可替换'))
- group.append(div('hint','插片静音，保留主讲原声。导出任务后将原素材放在 JSON 旁；视频仅在本次页面内预览。'))
+ group.append(div('hint','插片静音，保留主讲原声。导出任务时只记录文件名，原素材与 JSON 放在一起。'))
  for(const [obj,k,name] of slots){
   const value=obj[k],id=value?.clip
   group.append(upload('选择视频 · '+name,'video/*,.mp4,.mov,.m4v,.webm,.mkv',file=>addMovie(file,obj,k)))
-  if(!id)continue
+  group.append(upload('选择图片 · '+name,'image/png,image/jpeg,image/webp',file=>addStill(file,obj,k)))
+  if(!id&&!value?.image)continue
   const edit=key=>val=>{value[key]=val;changed()}
+  group.append(field('素材放大倍率',value.zoom??1,edit('zoom'),{type:'number',step:.05}))
+  if(!id){
+   group.append(row(field('焦点 X',value.x??.5,edit('x'),{type:'number',step:.05}),field('焦点 Y',value.y??.5,edit('y'),{type:'number',step:.05}),
+    field('画幅',value.fit||'cover',edit('fit'),{items:[['cover','铺满'],['contain','完整']]})))
+   continue
+  }
   group.append(row(field('起点 / 秒',value.offset||0,edit('offset'),{type:'number',step:.1}),field('倍速',value.speed??1,edit('speed'),{type:'number',step:.1}),
    field('画幅',value.fit||'cover',edit('fit'),{items:[['cover','铺满'],['contain','完整']]})))
   group.append(row(field('焦点 X',value.x??.5,edit('x'),{type:'number',step:.05}),field('焦点 Y',value.y??.5,edit('y'),{type:'number',step:.05}),
@@ -308,16 +426,44 @@ function upload(label,accept,handle){
 function editor(){
  const p=current,d=info()
  const name=div('grow');const title=document.createElement('h3');title.textContent=d.label;name.append(title)
- panel.append(row(name,button(favorites.has(p.scene)?'★ 已收藏':'☆ 收藏',()=>{star(p.scene);list();drawPanel()}),button('重置本镜',()=>{use(d.example,seconds,index);changed()})))
- panel.append(div('hint',d.use))
+ panel.append(row(name,button(favorites.has(p.scene)?'★ 已收藏':'☆ 收藏',()=>{star(p.scene);list();drawPanel()}),button('重置本镜',()=>{const sample=sampleShots.get(p.scene);use(sample?.shot||d.example,sample?.seconds||seconds,index);changed()})))
  const set=(obj,k)=>v=>{obj[k]=v;changed()}
- panel.append(field('口播提示 · says',p.says,set(p,'says')))
- if('title' in p)panel.append(field('主标题',p.title,set(p,'title')))
+ if(isDuo(p)){
+  const layout=p.avatar===false?'clean':p.layout||(p.scene==='rv-f-orbit'?'corner':'lower')
+  const menu=div('layout-picker')
+  for(const [key,caption] of [['front','A　真人前景'],['lower','B　字幕居中'],['corner','C　左上圆窗'],['clean','D　全屏实拍']]){
+   const b=button(caption,()=>{
+    p.layout=key;p.avatar=true
+    if(key==='clean')p.presentAt=0
+    if($('seek').value/1000<(p.presentAt||0)+.1)$('seek').value=480
+    changed();drawPanel()
+   })
+   b.dataset.layout=key;b.setAttribute('aria-pressed',String(layout===key));menu.append(b)
+  }
+  panel.append(menu)
+  if(layout!=='clean'){
+   panel.append(field('讲者入画前先放实拍 · 占本镜 0 至 0.9',p.presentAt??0,set(p,'presentAt'),{type:'number',step:.01}))
+   if(layout==='front')panel.append(div('hint',portrait?.example&&cover?.masks?'当前使用本机生成的逐帧人像。可在同一秒切换四种构图。':'本地出片时分离人物。网页试放自备口播时，暂以下方肩像预览。'))
+  }else panel.append(div('hint','保留口播原声，全屏展示实拍。'))
+ }else panel.append(div('hint',d.use))
+ if(['rv-h-label','rv-h-inset'].includes(p.scene)){
+  const sticker=p.scene==='rv-h-label'
+  panel.append(field(sticker?'开场方式':'第二拍',p.expand?'push':'default',v=>{
+   p.expand=v==='push'
+   if(p.expand&&sticker&&(!p.cues||p.cues[0]<.25))p.cues=[.47,Math.max(.62,p.cues?.[1]??.65)]
+   if(!p.expand&&sticker&&p.cues?.[0]===.47)p.cues=[.12,p.cues[1]]
+   changed();drawPanel()
+  },{items:[['default',sticker?'直接给实拍':'收回到真人'],['push',sticker?'从真人推入实拍':'推满全屏']]}))
+ }
+ if((d.presenter&&p.scene!=='rv-h-interval'&&(p.scene!=='rv-h-label'||p.expand))||isDuo(p))portraitControls()
+ panel.append(field('口播提示',p.says,set(p,'says')))
+ if(['rv-h-receipt','rv-h-interval'].includes(p.scene))panel.append(field('第三拍 · 展示结果 / %',Math.round((p.resultAt??.715)*100),x=>{p.resultAt=x/100;changed()},{type:'number'}))
+ if('title' in p&&!['rv-h-cut','rv-h-label','rv-h-inset','rv-h-interval'].includes(p.scene))panel.append(field(isDuo(p)?'备用标题 · 关闭字幕时显示':'主标题',p.title,set(p,'title')))
  const timing=row(field('镜长 / 秒',seconds,x=>{seconds=x;changed()},{type:'number',step:.1}))
  if(!p.scene.startsWith('xy-'))timing.append(field('配色',p.theme||'gold',set(p,'theme'),{items:[['gold','暖金'],['jade','松石'],['blue','冰蓝']]}))
  panel.append(timing)
  if(isNew(p)){
-  if(d.feature){
+  if(d.feature||p.scene==='rv-h-cut'){
    if(p.axes)panel.append(row(...p.axes.map((s,i)=>field('列名 '+(i+1),s,set(p.axes,i)))))
    if('hold' in p)panel.append(field('延续上一镜',p.hold?'on':'off',v=>{p.hold=v==='on';changed()},{items:[['off','逐项入场'],['on','保留已出现的内容']]}))
    if('focus' in p)panel.append(field('高亮行号',p.focus,set(p,'focus'),{type:'number',step:1}))
@@ -326,7 +472,7 @@ function editor(){
     field('回到讲者 · 0 到 1，填 1 关闭',p.returnAt,set(p,'returnAt'),{type:'number',step:.01}))
   }
   if(p.axes&&!d.feature)panel.append(row(...p.axes.map((s,i)=>field(i?'纵轴':'横轴',s,set(p.axes,i)))))
-  if(!d.feature&&!d.media&&!R.hostIds.has(p.scene.slice(3))&&!['rv-window','rv-field','rv-news','rv-reveal','rv-chapter'].includes(p.scene))panel.append(field('眉题',p.brow??d.group,set(p,'brow')))
+  if(!d.presenter&&!d.feature&&!d.media&&!R.hostIds.has(p.scene.slice(3))&&!['rv-window','rv-field','rv-news','rv-reveal','rv-chapter'].includes(p.scene))panel.append(field('眉题',p.brow??d.group,set(p,'brow')))
   const assets=row()
   if(p.img)assets.append(propsField('背景',p.img,x=>{delete p.clip;p.img=x;changed()}))
   if(p.prop)assets.append(propsField('实物',p.prop,set(p,'prop'),true))
@@ -347,18 +493,20 @@ function editor(){
    data.append(fields)
   })
   if(bounds&&p.data.length<bounds[1])data.append(button('＋ 添加一行',()=>{const item=copy(p.data.at(-1));if(p.cuts)p.cuts=[];if(d.feature&&p.axes?.length===3)item[0]='新'+(p.data.length+1);p.data.push(item);changed();drawPanel()}))
+  if(p.scene==='rv-h-label'){
+   data.classList.add('label-params')
+   data.prepend(div('hint','按住预览中的批注就能移动。调整宽度和角度，让纸边贴合实物。'))
+  }
+  if(['rv-h-inset','rv-h-cut','rv-h-interval'].includes(p.scene))data.classList.add('cut-params')
   panel.append(data)
 
-  if((d.media||d.feature)&&'avatar' in p)panel.append(field('真人小窗',p.avatar?'on':'off',x=>{p.avatar=x==='on';changed()},{items:[['on','开启'],['off','关闭']]}))
+  if(!isDuo(p)&&(d.media||d.feature)&&'avatar' in p)panel.append(field('真人小窗',p.avatar?'on':'off',x=>{p.avatar=x==='on';changed()},{items:[['on','开启'],['off','关闭']]}))
   mediaPanel(p,d)
-  if(p.img||p.prop||d.columns.some(k=>/^[*%]/.test(k))){
-   panel.append(upload('选择本地图片 · 可在上方切换位置','image/png,image/jpeg,image/webp',async file=>{
-    const key='assets/img/'+file.name;R.must(R.local(key),'文件名请只用汉字、字母、数字、空格、下划线或连字符')
-    const url=URL.createObjectURL(file),img=new Image();img.src=url;await img.decode()
-    if(local[key])URL.revokeObjectURL(local[key]);local[key]=url
-    const slot=places(p,d).find(([o,k])=>!o[k]?.clip&&!R.local(o[k]))
-    if(slot)slot[0][slot[1]]=key;else if(p.prop)p.prop=key;else if(p.img)p.img=key;else p.data[0][0]=key
-    changed();drawPanel()
+  if(p.prop||d.columns.some(col=>col.startsWith('*'))||(p.img&&p.scene==='rv-hostcut')){
+   panel.append(upload('选择本地图片 · 可在上方切换位置','image/png,image/jpeg,image/webp',file=>{
+    if(p.prop)return addStill(file,p,'prop')
+    const slot=d.columns.findIndex(col=>col.startsWith('*'))
+    return slot<0?addStill(file,p,'img'):addStill(file,p.data[0],slot)
    }))
   }
   const timing=row()
@@ -379,8 +527,43 @@ function editor(){
  adv.append(button('应用配置',()=>{const s=JSON.parse($('expert').value);check(s);use(s,seconds,index);changed()}))
  panel.append(adv)
 }
+function labelHandle(overlay){
+ const p=current,values=p.data[0]
+ const [, , ,initialX,initialY,width,angle]=values
+ const el=div('label-drag')
+ el.title='拖动批注，也可以使用方向键'
+ el.setAttribute('aria-label','拖动箱面批注')
+ el.tabIndex=0
+ const move=(left,top)=>{
+  const t=Math.abs(Math.sin(angle*Math.PI/180)),dx=width*.49*t,dy=width*.5625*t
+  const bound=(v,a,b)=>+(Math.max(a+.001,Math.min(b-.001,v))).toFixed(4)
+  values[3]=bound(left,dx,1.01-width-dx)
+  values[4]=bound(top,.018+dy,.949-width*.28-dy)
+  place()
+  render($('stage'),current,Number($('seek').value)/1000)
+ }
+ const place=()=>Object.assign(el.style,{left:values[3]*100+'%',top:values[4]*100+'%',width:width*100+'%',height:width*.455*100*9/16+'%',transform:'rotate('+angle+'deg) skewX('+angle*.94+'deg)',transformOrigin:'0 50%'})
+ place()
+ el.onpointerdown=e=>{
+  if(e.button!==0)return
+  stop();el.setPointerCapture(e.pointerId);el.classList.add('dragging')
+  const box=$('phone').getBoundingClientRect(),x=e.clientX,y=e.clientY
+  el.onpointermove=q=>move(initialX+(q.clientX-x)/box.width,initialY+(q.clientY-y)/box.height)
+  el.onlostpointercapture=()=>{el.onpointermove=null;changed();drawPanel()}
+ }
+ el.onkeydown=e=>{
+  const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key]
+  if(!d)return
+  e.preventDefault();stop()
+  const px=e.shiftKey?12:2
+  move(values[3]+px*d[0]/1080,values[4]+px*d[1]/1920);changed();drawPanel()
+  overlay.querySelector('.label-drag')?.focus({preventScroll:true})
+ }
+ overlay.append(el)
+}
 function boxes(u){
  const overlay=$('outline');overlay.replaceChildren()
+ if(tab==='edit'&&current.scene==='rv-h-label'&&!playing&&u>=(current.cues?.[0]??.15))labelHandle(overlay)
  if(tab!=='layers')return
  R.layerSettings(current._layers).forEach((q,i)=>{
   if(u<q.from||u>q.to)return
@@ -455,6 +638,10 @@ async function audioTrack(all){
 }
 function jobFromBoard(){
  const spec={schema:'vertical/1',name:'episode',size:1080}
+ if(portrait?.file&&!portrait.example){
+  spec.video=portrait.file
+  if(portrait.framed)spec.host={faceY:portrait.cy,faceH:portrait.fh}
+ }
  if(timeline){
   const stamp=t=>new Date(Math.round(t*1000)).toISOString().slice(11,23).replace('.',',')
   spec.srtText=timeline.beats.map((b,i)=>(i+1)+'\n'+stamp(b.start)+' --> '+stamp(b.end)+'\n'+b.text+'\n').join('\n')
@@ -476,7 +663,7 @@ function jobFromBoard(){
   const d=timeline?(spec.shots[i+1]?.start??timeline.duration)-(s.start||0):s.seconds
   const seconds=Math.min(600,v.duration,Math.max(.5,(ref.offset||0)+d*(ref.speed||1)+.1))
   const previous=spec.clips[ref.clip]?.seconds||0
-  spec.clips[ref.clip]={file:v.file,start:0,seconds:Math.max(previous,seconds)}
+  spec.clips[ref.clip]={file:v.file,start:v.fileStart||0,seconds:Math.max(previous,seconds)}
  }
  saveFile(spec,'episode.agent.json')
 }
@@ -523,7 +710,7 @@ function board(){
  const head=div('grow','镜表 · '+queue.length+' 镜')
  panel.append(row(head,button('连播',()=>play(true),'soft'),button('保存草稿',()=>{R.must(queue.length,'请先加入镜头');saveFile({format:'reel/1',queue},'reel-draft.json')})))
  panel.append(row(button('导出 Agent 任务',jobFromBoard,'soft'),button('全片音轨 WAV',()=>audioTrack(true))))
- panel.append(div('hint','将任务交给 Agent，运行 node agent.mjs render episode.agent.json。口播原片可在任务中填写 video，或直接交给 Agent。'))
+ panel.append(div('hint',portrait?.file?'主片为 '+portrait.file+'。请将任务与原片、插片放在同一目录，交给 Agent 渲染。文件内容只留在本机。':'将任务和原片交给 Agent。内置讲者不会写入任务，素材请换成本期文件。'))
  panel.append(upload('适配口播 · SRT 或 timeline.json','.json,.srt',async file=>{
   const content=(await file.text()).replace(/^\uFEFF/,'')
   let t
@@ -536,7 +723,7 @@ function board(){
   timeline=t;reflow();drawPanel()
  }))
  if(timeline)panel.append(row(div('grow',timeline.beats.length+' 条字幕 · '+timeline.duration.toFixed(2)+' 秒'),button('解除时间轴',()=>{timeline=null;reflow();drawPanel()})))
- else panel.append(div('hint','未载入真实时间轴，按示例镜长输出。连播使用单镜设定的时长。'))
+ else panel.append(div('hint',portrait?.file?'连播按单镜时长预览。未给字幕时，Agent 将识别原片并按字幕重新定位切点。':'未载入真实时间轴，按设定镜长输出。'))
  const refreshBoard=()=>{reflow();index=-1;persist();drawPanel();refresh()}
  const move=(i,d)=>{if(i+d<0||i+d>=queue.length)return;[queue[i],queue[i+d]]=[queue[i+d],queue[i]];refreshBoard()}
  for(const [i,q] of queue.entries()){
@@ -624,13 +811,21 @@ async function play(all=false){
    $('time').textContent=t.toFixed(2)+' / '+end.toFixed(2)+' s'
    const caption=$('stage').querySelector('.caption')
    const beat=timeline.beats.find(b=>b.start<=t&&b.end>t)
-   if(caption)caption.textContent=beat?.text?.slice(0,16)||''
+   if(caption){
+    const full=beat?.text||''
+    if(!catalog[q.shot.scene].presenter)caption.textContent=full.slice(0,16)
+    else {
+     const size=Math.ceil(full.length/Math.max(1,Math.ceil(full.length/14)))
+     const pos=size?Math.floor((t-beat.start)/(beat.end-beat.start)*full.length/size)*size:0
+     caption.textContent=full.slice(pos,pos+size)
+    }
+   }
   }
   raf=requestAnimationFrame(frame)
  }
  raf=requestAnimationFrame(frame)
 }
-$('group').innerHTML=pick([['','全部组件'],['saved','我的模板'],['new','新增竖屏组件'],...[...new Set(Object.values(catalog).map(c=>c.group))].map(x=>[x,x])],'')
+$('group').innerHTML=pick([['','全部组件'],['saved','我的模板'],['speaker','H · 真人财经口播'],['new','新增竖屏组件'],...[...new Set(Object.values(catalog).map(c=>c.group))].map(x=>[x,x])],'')
 $('keep').onclick=guard(()=>{
  check(current);R.must(seconds>=1&&seconds<=60,'请检查镜长')
  const name=prompt('给模板起个名字。图片只保存文件路径，跨设备请同时下载单镜配置。',current.title||info().label)?.trim()
@@ -687,5 +882,44 @@ $('input').onchange=guard(async()=>{
 for(const key of readLocal('favorites',[]))if(R.has(catalog,key))favorites.add(key)
 try{const draft=readLocal('queue',[]);for(const q of draft)check(q.shot);queue=draft;reflow()}catch{say('上次草稿未载入，请导入备份')}
 $('count').textContent=queue.length
-fit();choose('rv-price');list()
+if(cover?.screening){
+ const viewer=document.createElement('dialog'),v=document.createElement('video')
+ const takes=[cover,cover.alternate,...(cover.variants||[])].filter(Boolean)
+ const bar=div('demo-bar'),tabs=div('take-tabs')
+ const reuse=button('复用这 4 镜',()=>{
+  const parts=copy(takes[active].board)
+  for(const {shot,seconds} of parts){check(shot);R.must(seconds>=1&&seconds<=60,'样片镜长无效')}
+  if(timeline)R.arrange([...queue,...parts],timeline)
+  const start=queue.length
+  queue.push(...parts);persist();viewer.close()
+  use(queue[start].shot,queue[start].seconds,start,'shots')
+  say('已追加样片镜头。可逐镜换素材、改文字和数据。')
+ },'demo-reuse')
+ let active=0
+ const playTake=async n=>{
+  active=n
+  const take=takes[n]
+  for(const [i,t] of [...tabs.children].entries())t.setAttribute('aria-pressed',String(i===n))
+  reuse.hidden=!take.board?.length
+  if(!reuse.hidden)reuse.textContent='复用这 '+take.board.length+' 镜'
+  if(v.src!==take.screening)v.src=take.screening
+  v.currentTime=0
+  try{await v.play()}catch(e){if(e.name!=='AbortError')throw e}
+ }
+ const playSample=button('▶ 看样片',()=>{stop();viewer.showModal();return playTake(active)},'demo-play')
+ viewer.className='demo-screen'
+ viewer.setAttribute('aria-label','样片预览')
+ v.preload='none';v.controls=true;v.muted=true;v.playsInline=true
+ if(takes.length>1)for(const [i,take] of takes.entries())tabs.append(button(take.takeTitle||'样片 '+(i+1),()=>playTake(i)))
+ else tabs.append(div('','样片预览'))
+ bar.append(tabs,button('关闭',()=>viewer.close(),'demo-close'))
+ viewer.append(bar,v,reuse)
+ viewer.addEventListener('close',()=>v.pause())
+ viewer.addEventListener('click',ev=>{if(ev.target===viewer)viewer.close()})
+ document.body.append(viewer)
+ document.querySelector('.viewTop').insertBefore(playSample,document.querySelector('.viewTop label'))
+}
+const focused=!!cover||location.hash==='#presenter'
+if(focused){$('group').value='speaker';$('recipes').value='h-parcel';document.title='真人财经口播 · 纵览';document.querySelector('.logo span').textContent='真人财经口播'}
+fit();choose(cover?.samples?.[0]?.shot.scene||(exampleInsert?'rv-f-screen':focused?'rv-h-question':'rv-price'));list()
 })()

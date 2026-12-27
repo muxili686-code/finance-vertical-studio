@@ -1,0 +1,23 @@
+{
+  "scene": "fx-fork",
+  "title": "交付卡在哪里",
+  "summary": "先找到延误的环节。",
+  "data": [
+    [
+      "factory",
+      "生产端",
+      "产线排期"
+    ],
+    [
+      "cargo",
+      "运输端",
+      "船期延误"
+    ]
+  ],
+  "unit": "",
+  "labels": [],
+  "img": "warehouse",
+  "brow": "现场追踪",
+  "avatar": false,
+  "says": "先找到延误的环节。"
+}

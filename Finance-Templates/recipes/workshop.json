@@ -1,0 +1,68 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-roll",
+        "title": "生产线突然变慢了",
+        "says": "哪里会卡住这条线",
+        "data": [
+          [
+            "工厂"
+          ]
+        ]
+      },
+      "seconds": 4
+    },
+    {
+      "shot": {
+        "scene": "rv-cutins",
+        "title": "从生产到发货",
+        "says": "看看入库和发货的节奏",
+        "data": [
+          [
+            "工厂",
+            "仓库",
+            "码头"
+          ]
+        ]
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-freeze",
+        "title": "卡在哪一步",
+        "says": "留意这条产线的末端",
+        "data": [
+          [
+            "工厂",
+            0.58,
+            0.45,
+            "看右侧工位"
+          ]
+        ],
+        "hero": true
+      },
+      "seconds": 4
+    },
+    {
+      "shot": {
+        "scene": "rv-hostcut",
+        "title": "中间的关键环节",
+        "says": "实际速度还要看每道工序",
+        "data": [
+          [
+            "萃取"
+          ]
+        ],
+        "img": "街景",
+        "cues": [
+          0.21,
+          0.77
+        ]
+      },
+      "seconds": 6
+    }
+  ]
+}

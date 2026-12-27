@@ -1,0 +1,13 @@
+{
+  "scene": "rv-pagepan",
+  "title": "翻到附注",
+  "says": "再往下看附注",
+  "data": [
+    [
+      "assets/studio/docpage-sample.png",
+      0,
+      0.86,
+      "核对统计期间"
+    ]
+  ]
+}

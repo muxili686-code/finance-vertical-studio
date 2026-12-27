@@ -1,0 +1,13 @@
+{
+  "scene": "rv-f-orbit",
+  "title": "看交付现场",
+  "says": "镜头从产线转到交付现场",
+  "data": [
+    [
+      "码头"
+    ]
+  ],
+  "avatar": true,
+  "layout": "corner",
+  "presentAt": 0
+}

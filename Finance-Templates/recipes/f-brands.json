@@ -1,0 +1,94 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-f-cover",
+        "title": "卖的到底是什么",
+        "says": "原料变贵，售价就一定更高吗",
+        "data": [
+          [
+            "黄金",
+            "定价权"
+          ]
+        ],
+        "avatar": true
+      },
+      "seconds": 4
+    },
+    {
+      "shot": {
+        "scene": "rv-f-chapters",
+        "title": "品牌靠什么定价",
+        "says": "先拆成本，再看渠道，最后看复购",
+        "data": [
+          [
+            "成本",
+            "原料花了多少"
+          ],
+          [
+            "渠道",
+            "谁在为位置买单"
+          ],
+          [
+            "复购",
+            "顾客还回来吗"
+          ]
+        ]
+      },
+      "seconds": 5.5
+    },
+    {
+      "shot": {
+        "scene": "rv-f-spot",
+        "title": "细看工艺",
+        "says": "先分清原料和成品",
+        "data": [
+          [
+            "街景",
+            "黄金",
+            "原料与成品"
+          ]
+        ],
+        "avatar": true
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-f-quote",
+        "title": "这段时间价格怎么走",
+        "says": "把同一口径的四个报价连起来看",
+        "data": [
+          [
+            "黄金",
+            120,
+            112,
+            124,
+            132
+          ]
+        ],
+        "unit": "元",
+        "avatar": true,
+        "hero": true
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-f-screen",
+        "title": "销量也要看",
+        "says": "还要看实际卖了多少",
+        "data": [
+          [
+            "街景"
+          ]
+        ],
+        "avatar": true,
+        "layout": "lower",
+        "presentAt": 0
+      },
+      "seconds": 5
+    }
+  ]
+}

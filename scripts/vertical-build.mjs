@@ -19,10 +19,52 @@ for(const folder of ['assets/studio','assets/studio/xy']){
 for(const {file} of [...XYData.bank,...ReelSounds]){
  assets['assets/sfx/'+file]=fs.readFileSync(path.join(root,'template/assets/sfx',file)).toString('base64')
 }
+// Optional local portrait and cutaway footage are embedded without audio.
+let demo=''
+if(process.argv[3]){
+ const clip=path.resolve(process.argv[3])
+ const pack=process.argv[4]?JSON.parse(fs.readFileSync(path.resolve(process.argv[4]),'utf8').replace(/^\uFEFF/,'')):{}
+ const n=pack.portraitFrames??240
+ if(!Number.isInteger(n)||n<15||n>900)throw Error('示例主讲时长为 0.5 至 30 秒')
+ const output=(args)=>execFileSync(process.env.FFMPEG||'ffmpeg',['-nostdin','-v','error',...args],{maxBuffer:18*1024*1024})
+ const silent=output(['-i',clip,'-map','0:v:0','-an','-t',String(n/30),'-vf','fps=30,scale=540:960','-pix_fmt','yuv420p','-c:v','libx264','-crf','23','-g','8','-movflags','frag_keyframe+empty_moov','-f','mp4','pipe:1'])
+ const thumb=output(['-ss','0.45','-i',clip,'-frames:v','1','-vf','scale=270:480','-q:v','2','-f','image2pipe','-vcodec','mjpeg','pipe:1'])
+ const data={url:'data:video/mp4;base64,'+silent.toString('base64'),poster:'data:image/jpeg;base64,'+thumb.toString('base64'),duration:n/30}
+ // Optional, deliberately selected demo material. Do not use a personal project to build a shareable page.
+ if(process.argv[4]){
+  const config=path.resolve(process.argv[4]),base=path.dirname(config)
+  const {file,maskDir,title,says,start=0,y=.5,cx,cy,fh,media,samples,screening,board,alternate,variants=[],includeMixedEffects,takeTitle}=pack
+  const insert=output(['-ss',String(start),'-i',path.resolve(base,file),'-map','0:v:0','-an','-t','6','-vf',"fps=30,scale='min(iw,720)':-2",'-pix_fmt','yuv420p','-c:v','libx264','-crf','21','-g','8','-movflags','frag_keyframe+empty_moov','-f','mp4','pipe:1'])
+  data.insert={url:'data:video/mp4;base64,'+insert.toString('base64'),file:path.basename(file),frames:180,title,says,y,fileStart:start}
+  Object.assign(data,{cx,cy,fh,samples,board,takeTitle})
+  data.media={}
+  for(const [key,v] of Object.entries(media||{})){
+   if(!/^[a-zA-Z0-9_-]{1,60}$/.test(key)||!Number.isFinite(v.seconds)||v.seconds<.5||v.seconds>30)throw Error('演示片段配置有误')
+   const mediaFile=path.resolve(base,v.file)
+   const clipVideo=output(['-ss',String(v.start||0),'-i',mediaFile,'-map','0:v:0','-an','-t',String(v.seconds),'-vf',"fps=30,scale='min(iw,588)':-2",'-pix_fmt','yuv420p','-c:v','libx264','-crf','22','-g','8','-movflags','frag_keyframe+empty_moov','-f','mp4','pipe:1'])
+   const img=output(['-ss',String((v.start||0)+Math.min(v.seconds*.42,1.41)),'-i',mediaFile,'-frames:v','1','-vf',"scale='min(iw,480)':-2",'-q:v','2','-f','image2pipe','-vcodec','mjpeg','pipe:1'])
+   data.media[key]={url:'data:video/mp4;base64,'+clipVideo.toString('base64'),poster:'data:image/jpeg;base64,'+img.toString('base64'),file:path.basename(v.file),fileStart:v.start||0,frames:Math.round(v.seconds*30)}
+  }
+  const show=f=>{
+   // Imported demonstration source clips and portraits are always silent. The curated
+   // final preview may contain previously mixed effects, only by explicit opt-in.
+   const audio=includeMixedEffects===true?['-map','0:a:0?','-c:a','aac','-b:a','128k']:['-an']
+   const sample=output(['-i',path.resolve(base,f),'-t','30','-map','0:v:0',...audio,'-vf','scale=540:960','-pix_fmt','yuv420p','-c:v','libx264','-crf','20','-g','24','-movflags','frag_keyframe+empty_moov','-f','mp4','pipe:1'])
+   return 'data:video/mp4;base64,'+sample.toString('base64')
+  }
+  if(screening)data.screening=show(screening)
+  data.variants=[...(alternate?[alternate]:[]),...variants].map(v=>{
+   if(!v.screening||!Array.isArray(v.board)||v.board.length<1)throw Error('缺少样片或镜表')
+   return {screening:show(v.screening),board:v.board,takeTitle:v.takeTitle}
+  })
+  if(maskDir)data.masks=Array.from({length:n},(_,i)=>'data:image/png;base64,'+fs.readFileSync(path.resolve(base,maskDir,String(i+1).padStart(4,'0')+'.png')).toString('base64'))
+ }
+ demo='window.HStudio='+JSON.stringify(data).replaceAll('<','\\u003c')+';'
+}
 const page=read('vertical.html').replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,f)=>'<style>'+read(f)+'</style>')
  .replace(/<script src="([^"]+)"><\/script>/g,(_,f)=>{
   const source=read(f).replace(/<\/script/gi,'<\\/script')
-  return '<script>'+(f==='scripts/vertical.js'?'window.ReelFiles='+JSON.stringify(assets)+';\n':'')+source+'</script>'
+  return '<script>'+(f==='scripts/vertical.js'?demo+'window.ReelFiles='+JSON.stringify(assets)+';\n':'')+source+'</script>'
  })
 fs.mkdirSync(path.dirname(dest),{recursive:true})
 fs.writeFileSync(dest,page)

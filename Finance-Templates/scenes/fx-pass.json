@@ -1,0 +1,16 @@
+{
+  "scene": "fx-pass",
+  "title": "价格门槛",
+  "summary": "把优惠条件和优惠金额同时摆出来。",
+  "data": [
+    "会员专享",
+    "每月领取一次",
+    "立减 6 元"
+  ],
+  "unit": "",
+  "labels": [],
+  "img": "roast",
+  "reveal": 0.38,
+  "avatar": false,
+  "says": "把优惠条件和优惠金额同时摆出来。"
+}
