@@ -27,10 +27,10 @@ test('AI and finance searches find the right recipes without matching the middle
  assert.ok(catalog('scenes','抽成',6).some(x=>x.id==='rv-h-commission'))
  assert.ok(!catalog('scenes','AI').some(x=>x.id==='rv-chain'))
 })
-test('all 16 new presenter scenes are deterministic, support three themes and keep notes private',()=>{
+test('all 24 new presenter scenes are deterministic, support three themes and keep notes private',()=>{
  const list=Object.entries(R.catalog).filter(([,d])=>d.desk)
- assert.equal(list.length,16)
- assert.equal(list.filter(([,d])=>d.media).length,8)
+ assert.equal(list.length,24)
+ assert.equal(list.filter(([,d])=>d.media).length,11)
  for(const [id,d] of list){
   assert.equal(detail(id).label,d.label)
   for(const theme of ['gold','jade','blue']){

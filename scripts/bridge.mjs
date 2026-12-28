@@ -16,7 +16,7 @@ const job={type:'object',description:'竖屏任务。只提供 video 时自动�
  video:{type:'string'},voice:{type:'string'},srt:{type:'string'},srtText:{type:'string'},name:{type:'string'},recipe:{type:'string'},format:{type:'string'},values:{type:'object'},
  size:{type:'integer',enum:[720,1080]},theme:{type:'string',enum:['gold','jade','blue']},brand:{type:'string'},
  autoFrame:{type:'boolean'},speakerFirst:{type:'boolean'},captions:{type:'boolean'},sound:{type:'string',enum:['smart','auto','off']},sfxDb:{type:'number'},
- library:{type:'string',description:'指定素材子目录或 JSON 素材库。文件名支持【回切】【横片】【网页】【长图】【全屏】前缀。'},broll:{type:'array',items:{type:'object'}},images:{type:'object'},clips:{type:'object'},corrections:{type:'object'},host:{type:'object'},shots:{type:'array',items:{type:'object'}}
+ library:{type:'string',description:'指定素材子目录或 JSON 素材库。文件名支持【回切】【横片】【网页】【长图】【全屏】【组接】【对照】【双照】【三联】【放大45-38】【摘录54.3-9.8-49】等前缀。'},broll:{type:'array',items:{type:'object'}},images:{type:'object'},clips:{type:'object'},corrections:{type:'object'},host:{type:'object'},shots:{type:'array',items:{type:'object'}}
 }}
 const tools=[
  tool('vertical_doctor','检查本机视频导出依赖、语音模型与素材根目录。'),
@@ -80,7 +80,7 @@ export function serve(base){
   try{
    if(method==='initialize'){
     initialized=true
-    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'1.6.0'},capabilities:{tools:{listChanged:false}}})
+    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'1.7.0'},capabilities:{tools:{listChanged:false}}})
    }
    if(method==='ping')return reply({})
    if(!initialized)return error(id,-32002,'Initialize first')

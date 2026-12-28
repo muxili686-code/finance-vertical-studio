@@ -473,6 +473,95 @@
       "shots": 1
     },
     {
+      "file": "scenes/rv-h-track.json",
+      "type": "scenes",
+      "id": "rv-h-track",
+      "label": "移动实物引线",
+      "group": "H · 现场对比",
+      "use": "在成片画幅上标出片头、中段、片尾的同一个部位，分段插值引线。适合匀速移动、镜头稳定的物体。",
+      "seconds": 4,
+      "shots": 1,
+      "media": [
+        "实拍"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-fulfill.json",
+      "type": "scenes",
+      "id": "rv-h-fulfill",
+      "label": "实景交货计数",
+      "group": "H · 签约与履约",
+      "use": "在工厂、仓库或产品镜头上逐段补齐已交付量和待交付量。同一批次、同一计量单位，不表示已收款。",
+      "seconds": 4.8,
+      "shots": 1,
+      "media": [
+        "实拍"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-clause.json",
+      "type": "scenes",
+      "id": "rv-h-clause",
+      "label": "原件两行接读",
+      "group": "H · 原件精读",
+      "use": "让同一原件在讲者胸前平移。阅读线不动，依次标出金额、条件等两段证据。用于原始截图和定格录屏。视频取 freeze 指定帧，未选时取片内起点。",
+      "seconds": 5.7,
+      "shots": 1,
+      "media": [
+        "原件"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-backlog.json",
+      "type": "scenes",
+      "id": "rv-h-backlog",
+      "label": "在手订单结转",
+      "group": "H · 签约与履约",
+      "use": "同一期间、同一单位。期初加新增，减取消和完成。假定没有其他变动，各项不可重复扣减。订单数不表示收入或现金。",
+      "seconds": 6.2,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-installments.json",
+      "type": "scenes",
+      "id": "rv-h-installments",
+      "label": "合同分笔收款",
+      "group": "H · 签约与履约",
+      "use": "按同一合同总额分摊首款、进度款和尾款。按百分数输入，三笔是约定计划，未确认到账。",
+      "seconds": 5.2,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-milestones.json",
+      "type": "scenes",
+      "id": "rv-h-milestones",
+      "label": "三个节点的日历间隔",
+      "group": "H · 签约与履约",
+      "use": "按实际日期顺排三个节点，计算两段自然日差和最后一段等待时间。日期写 YYYY-MM-DD，同日算零天。",
+      "seconds": 6.3,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-prepaid.json",
+      "type": "scenes",
+      "id": "rv-h-prepaid",
+      "label": "预付服务按月摊开",
+      "group": "H · 订阅与续约",
+      "use": "固定总价，假设每月等额，不计退款、费用或折扣。只演示每月均摊与剩余服务期，不判断会计确认或可退金额。",
+      "seconds": 5.4,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-renewal.json",
+      "type": "scenes",
+      "id": "rv-h-renewal",
+      "label": "续约与新签分开看",
+      "group": "H · 订阅与续约",
+      "use": "续约率的分子和分母仅看同一批到期客户。新签另列，不能算在续约里面。",
+      "seconds": 5.3,
+      "shots": 1
+    },
+    {
       "file": "formats/h-order.json",
       "type": "formats",
       "id": "h-order",
@@ -551,6 +640,46 @@
         "每百万输出价",
         "调用次数",
         "单位"
+      ]
+    },
+    {
+      "file": "formats/h-contract.json",
+      "type": "formats",
+      "id": "h-contract",
+      "label": "真人 · 合同收款计划与实际日期",
+      "group": "财经口播",
+      "use": "一份合同、两档比例和三个实际节点。把计划金额和尾款确切收取日分开。",
+      "seconds": 19.3,
+      "shots": 4,
+      "fields": [
+        "现场素材",
+        "合同总额",
+        "首款比例",
+        "进度款比例",
+        "金额单位",
+        "签约日",
+        "交付日",
+        "尾款日"
+      ]
+    },
+    {
+      "file": "formats/h-cohort.json",
+      "type": "formats",
+      "id": "h-cohort",
+      "label": "真人 · 到期客户与预付订阅",
+      "group": "财经口播",
+      "use": "续约和新签按互不重叠的客户数填，新增不进入续约率。再看单个客户的定期预付。",
+      "seconds": 17.8,
+      "shots": 4,
+      "fields": [
+        "本期到期",
+        "到期中续约",
+        "本期另有新签",
+        "客户单位",
+        "单户预付",
+        "金额单位",
+        "服务月数",
+        "已用月数"
       ]
     },
     {
@@ -662,6 +791,36 @@
       "use": "rv-h-question → rv-h-usage → rv-h-pause",
       "seconds": 12,
       "shots": 3
+    },
+    {
+      "file": "recipes/h-shipment.json",
+      "type": "recipes",
+      "id": "h-shipment",
+      "label": "H · 仓库和在手订单",
+      "group": "镜头组合",
+      "use": "rv-h-track → rv-h-fulfill → rv-h-pause → rv-h-backlog",
+      "seconds": 18,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-stages.json",
+      "type": "recipes",
+      "id": "h-stages",
+      "label": "H · 合同到回款",
+      "group": "镜头组合",
+      "use": "rv-h-inset → rv-h-installments → rv-h-milestones → rv-h-pause",
+      "seconds": 19.3,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-subscriber.json",
+      "type": "recipes",
+      "id": "h-subscriber",
+      "label": "H · 续约和预付服务",
+      "group": "镜头组合",
+      "use": "rv-h-question → rv-h-renewal → rv-h-prepaid → rv-h-pause",
+      "seconds": 17.3,
+      "shots": 4
     }
   ]
 }

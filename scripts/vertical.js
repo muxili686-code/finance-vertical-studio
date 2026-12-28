@@ -161,7 +161,7 @@ function persist(){
 }
 function use(shot,duration,at=-1,where='edit'){
  stop();current=copy(shot);seconds=+duration;index=at
- $('seek').value=({'rv-h-label':717,'rv-h-receipt':862,'rv-h-interval':869,'rv-h-inset':391,'rv-h-cut':370,'rv-h-loupe':793,'rv-h-strip':843,'rv-h-pricetag':815,'rv-h-breakeven':922,'rv-h-waterfall':854,'rv-h-wipe':815})[shot.scene]??(isDuo(shot)?460:catalog[shot.scene].presenter?685:945)
+ $('seek').value=({'rv-h-track':500,'rv-h-clause':848,'rv-h-backlog':897,'rv-h-fulfill':818,'rv-h-label':717,'rv-h-receipt':862,'rv-h-interval':869,'rv-h-inset':391,'rv-h-cut':370,'rv-h-loupe':793,'rv-h-strip':843,'rv-h-pricetag':815,'rv-h-breakeven':922,'rv-h-waterfall':854,'rv-h-wipe':815})[shot.scene]??(isDuo(shot)?460:catalog[shot.scene].presenter?685:945)
  $('sceneName').textContent=info().label+'   /   '+current.scene
  document.querySelectorAll('.tile').forEach(b=>b.classList.toggle('selected',b.dataset.id===current.scene))
  changeTab(where);refresh()
@@ -180,7 +180,7 @@ const observer=new IntersectionObserver(entries=>{
    const poster='assets/img/demo-'+ref.clip+'.jpg'
    if(urls[poster])ref.poster=poster
   }
-  const when=({'rv-h-label':.75,'rv-h-receipt':.91,'rv-h-interval':.86,'rv-h-cut':.34,'rv-h-inset':.42,'rv-h-strip':.85,'rv-h-waterfall':.85,'rv-h-pricetag':.87})[p.scene]
+  const when=({'rv-h-track':.55,'rv-h-clause':.84,'rv-h-backlog':.91,'rv-h-label':.75,'rv-h-receipt':.91,'rv-h-interval':.86,'rv-h-cut':.34,'rv-h-inset':.42,'rv-h-strip':.85,'rv-h-waterfall':.85,'rv-h-pricetag':.87})[p.scene]
   try{render(node,p,when??(isDuo(p)?.46:d.presenter?.69:.97),true)}catch{node.textContent='查看'}
   observer.unobserve(node)
  }
@@ -207,7 +207,7 @@ function list(){
   (!onlyStars||favorites.has(id))&&(!group||group===c.group||group==='new'&&R.has(R.catalog,id)||group==='speaker'&&(c.presenter||isDuo(c.example)))&&
   matches([id,c.label,c.group,c.example.says,c.example.title,c.use].join(' ')))
  if(group==='speaker'){
-  const order=['rv-h-label','rv-h-inset','rv-h-cut','rv-h-receipt','rv-h-interval','rv-h-pricetag','rv-h-contact','rv-h-strip','rv-h-loupe','rv-h-proof','rv-h-quote','rv-h-filepair','rv-h-wipe','rv-h-waterfall','rv-h-commission','rv-h-interest','rv-h-pause','rv-h-question','rv-h-figure','rv-h-contrast']
+  const order=['rv-h-label','rv-h-inset','rv-h-cut','rv-h-receipt','rv-h-interval','rv-h-pricetag','rv-h-contact','rv-h-strip','rv-h-loupe','rv-h-proof','rv-h-quote','rv-h-filepair','rv-h-wipe','rv-h-waterfall','rv-h-commission','rv-h-track','rv-h-installments','rv-h-milestones','rv-h-clause','rv-h-fulfill','rv-h-renewal','rv-h-prepaid','rv-h-backlog','rv-h-interest','rv-h-pause','rv-h-question','rv-h-figure','rv-h-contrast']
   const rank=k=>order.includes(k)?order.indexOf(k):k.startsWith('rv-f-')?99:60
   items.sort(([a],[b])=>rank(a)-rank(b))
  }
@@ -264,7 +264,7 @@ const movieEnv=(d=seconds,mini=false)=>({
 })
 function releasePortrait(){
  const st=streams.get(speakerRef+':0')
- if(st){st.v.onloadeddata=st.v.onseeked=null;st.v.removeAttribute('src');st.v.load();streams.delete(speakerRef+':0')}
+ if(st)releaseDecoder(speakerRef+':0',st)
  if(portrait&&!portrait.example){URL.revokeObjectURL(portrait.url);URL.revokeObjectURL(portrait.poster)}
  portrait=null
 }
@@ -315,6 +315,13 @@ function canvasFrame(canvas,video){
  canvas.width=Math.round(video.videoWidth*scale);canvas.height=Math.round(video.videoHeight*scale)
  canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height)
 }
+function releaseDecoder(key,st){
+ if(streams.get(key)!==st)return
+ clearTimeout(st.release)
+ const v=st.v
+ v.onloadeddata=v.onseeked=null
+ v.removeAttribute('src');v.load();streams.delete(key)
+}
 function previewMedia(el){
  const counts=new Map(),active=new Set()
  for(const canvas of el.querySelectorAll('canvas[data-movie]')){
@@ -336,6 +343,7 @@ function previewMedia(el){
    state.update=update;streams.set(key,state)
   }
   const st=streams.get(key)
+  if(st.release!=null){clearTimeout(st.release);st.release=null}
   if(st.canvas!==canvas&&st.canvas.width&&st.canvas.height){
    canvas.width=st.canvas.width;canvas.height=st.canvas.height
    canvas.getContext('2d').drawImage(st.canvas,0,0)
@@ -345,8 +353,10 @@ function previewMedia(el){
   st.target=Math.max(0,Math.min(ref.duration-.018,(ref.example?target%ref.duration:target)+.0001))
   st.update()
  }
- for(const [key,{v}] of streams)if(!active.has(key)){
-  v.onloadeddata=v.onseeked=null;v.removeAttribute('src');v.load();streams.delete(key)
+ // Let an in-flight local frame finish. A fast cut back reuses the decoder
+ // instead of cancelling its blob request and flashing an empty canvas.
+ for(const [key,st] of streams)if(!active.has(key)&&st.release==null){
+  st.release=setTimeout(()=>releaseDecoder(key,st),450)
  }
 }
 function places(p,d){
@@ -481,7 +491,7 @@ async function markOriginal(obj,key,field,name){
   const readout=div('mark-time')
   const seek=()=>{page.currentTime=Number(time.value);readout.textContent=Number(time.value).toFixed(2)+' 秒'}
   time.oninput=seek;time.value=value.freeze??value.offset??0;seek()
-  freeze.type='checkbox';freeze.checked=true
+  freeze.type='checkbox';freeze.checked=true;freeze.disabled=current.scene==='rv-h-clause'
   const fixed=document.createElement('label')
   fixed.append(freeze,' 固定这一帧')
   controls.append(row(time,readout,fixed))
@@ -506,6 +516,11 @@ function mediaPanel(p,d){
   group.append(upload('选择视频 · '+name,'video/*,.mp4,.mov,.m4v,.webm,.mkv',file=>addMovie(file,obj,k)))
   group.append(upload('选择图片 · '+name,'image/png,image/jpeg,image/webp',file=>addStill(file,obj,k)))
   const docField=documentFields(p.scene,k)
+  if(p.scene==='rv-h-clause'&&k===0){
+   group.append(row(button('框选首行',()=>markOriginal(obj,k,2,'首行'),'soft'),button('框选次行',()=>markOriginal(obj,k,6,'次行'),'soft')))
+   group.append(div('hint',id?'两处高亮使用同一帧，默认取素材起点。':'选择同一页上的两处原文。先后两行可以分别调整。'))
+   continue
+  }
   if(docField){
    group.append(button('框选原文 · '+name,()=>markOriginal(obj,k,docField,name),'soft'))
    if(id&&value.freeze!=null)group.append(div('hint','录屏固定在 '+value.freeze.toFixed(2)+' 秒。可在框选面板重新定位。'))
@@ -620,6 +635,13 @@ function editor(){
    data.classList.add('label-params')
    data.prepend(div('hint','按住预览中的批注就能移动。调整宽度和角度，让纸边贴合实物。'))
   }
+  if(p.scene==='rv-h-track'){
+   const chooseAnchor=(s,t)=>button(s,()=>{
+    stop();$('seek').value=t;refresh()
+    $('outline').querySelector('.label-drag')?.focus({preventScroll:true})
+   },'soft')
+   data.prepend(div('hint','依次看三个时间点，将圆点拖到同一件物品上。两点之间按直线移动。'),row(chooseAnchor('定位片头',0),chooseAnchor('定位中段',500),chooseAnchor('定位片尾',1000)))
+  }
   if(d.desk||['rv-h-inset','rv-h-cut','rv-h-interval'].includes(p.scene))data.classList.add('cut-params')
   if(['rv-h-pricetag','rv-h-wipe','rv-h-loupe'].includes(p.scene))data.prepend(div('hint','可直接在预览里拖动主体或分界线，也可用方向键微调。'))
   panel.append(data)
@@ -686,18 +708,18 @@ function labelHandle(overlay){
  overlay.append(el)
 }
 function deskHandle(overlay,id){
- const values=current.data[0],glass=id==='loupe',split=id==='wipe'
- const xIndex=glass?1:split?4:3,yIndex=glass?2:4
- const el=div('label-drag '+(glass?'drag-glass':split?'drag-rail':'drag-price'))
- el.title=glass?'移动放大镜':split?'拖动分界线':'移动商品价签'
+ const values=current.data[0],glass=id==='loupe',split=id==='wipe',track=id==='track'
+ const xIndex=track?2+Math.round(Number($('seek').value)/500)*2:glass?1:split?4:3,yIndex=track?xIndex+1:glass?2:4
+ const el=div('label-drag '+(track?'drag-anchor':glass?'drag-glass':split?'drag-rail':'drag-price'))
+ el.title=track?'移动实物定位点':glass?'移动放大镜':split?'拖动分界线':'移动商品价签'
  el.setAttribute('aria-label',el.title)
  el.tabIndex=0
- const bounds=glass?[[.21,.72],[.18,.51]]:split?[[.35,.65]]:[[.055,.375],[.16,.509]]
+ const bounds=track?[[.045,.905],[.073,.698]]:glass?[[.21,.72],[.18,.51]]:split?[[.35,.65]]:[[.055,.375],[.16,.509]]
  const xy=()=>[values[xIndex],split?.42:values[yIndex]]
  const place=()=>{
   const [x,y]=xy()
-  const w=glass?432:split?108:512,h=glass?432:split?240:449
-  Object.assign(el.style,{left:(x*100-(glass||split?w/21.6:0))+'%',top:(y*100-(glass||split?h/38.4:0))+'%',width:w/10.8+'%',height:h/19.2+'%',borderRadius:glass?'50%':'6px',cursor:split?'ew-resize':'grab'})
+  const w=track?119:glass?432:split?108:512,h=track?119:glass?432:split?240:449
+  Object.assign(el.style,{left:(x*100-(track||glass||split?w/21.6:0))+'%',top:(y*100-(track||glass||split?h/38.4:0))+'%',width:w/10.8+'%',height:h/19.2+'%',borderRadius:glass||track?'50%':'6px',cursor:split?'ew-resize':'grab'})
  }
  const clamp=(n,[lo,hi])=>+Math.max(lo,Math.min(n,hi)).toFixed(4)
  const move=(x,y)=>{
@@ -726,6 +748,7 @@ function deskHandle(overlay,id){
 }
 function boxes(u){
  const overlay=$('outline');overlay.replaceChildren()
+ if(tab==='edit'&&!playing&&current.scene==='rv-h-track'&&[0,.5,1].includes(u))deskHandle(overlay,'track')
  if(tab==='edit'&&!playing&&['rv-h-loupe','rv-h-pricetag','rv-h-wipe'].includes(current.scene)&&u>=(current.cues?.[current.scene==='rv-h-wipe'?1:0]??.61))deskHandle(overlay,current.scene.slice(5))
  if(tab==='edit'&&current.scene==='rv-h-label'&&!playing&&u>=(current.cues?.[0]??.15))labelHandle(overlay)
  if(tab!=='layers')return

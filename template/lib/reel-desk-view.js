@@ -49,6 +49,105 @@ R.drawDesk=function(id,e,host){
  const nval=(v)=>N(v)+unit
  const footer=(label,value,k=last)=>reveal(k,rect(74,1286,842,2,'#e7ebdb87')+light(label,76,1321,338,52,white,'left',670)+light(value,406,1295,512,92,accent,'right',825))
  switch(id){
+ case 'track':{
+  const [fx,fy]=R.followPoint(r[0],u),x=fx*W,y=fy*H
+  const side=(c+r[0][4]+r[0][6])/3>.49
+  const w=cap([...b].length*55+74,238,464)
+  const above=(d+r[0][5]+r[0][7])/3>.44
+  const lx=side?74:943-w,ly=cap(y+(above?-315:232),154,1221)
+  const end=side?lx+w-28:lx+28,ey=ly+63
+  const elbow=cap(x+.55*(end-x),63,935)
+  const halo=dot(x,y,'#17211db3',31)+dot(x,y,white,22)+dot(x,y,mark,12)
+  const badge=slip(lx,ly,w,124,T(b,32,22,w-64,56,carbon,'center',800),'border-radius:3px;')
+  const leader=path('M'+x+' '+y+' L'+elbow+' '+ey+' H'+end,'#1b211a6b',10,first)+
+   path('M'+x+' '+y+' L'+elbow+' '+ey+' H'+end,paper,5,first)
+  const wire=reveal(first,svg(leader)+halo,0)+reveal(last,badge,9)
+  return finish((env.transparent?'':bg(a)+floor)+wire,'film')
+ }
+ case 'fulfill':{
+  const n=24,filled=c/b*n
+  const panel=light(p.title,79,946,836,47,white,'left',650)+
+   reveal(first,light('约定 '+nval(b),80,1038,415,54)+light('已交付 '+nval(c),483,1038,429,54,accent,'right',765))
+  const ticks=Array.from({length:n},(_,i)=>{
+   const x=78+i*35,k=cap(filled-i,0,1)*pop(between(.06+.59*i/n),.25)
+   return rect(x,1158,27,69,'#f7f3db42',3)+rect(x,1158,27*k,69,accent,3)
+  }).join('')
+  return finish((env.transparent?'':bg(a)+shade)+reveal(enter,panel)+reveal(first,ticks,0)+footer(result[0],result[1]),'film')
+ }
+ case 'clause':{
+  const [,name1,y1,l1,r1,name2,y2,l2,r2]=r[0]
+  const stamp=a?.freeze??a?.offset??0
+  const source=a?.clip?{...a,offset:stamp,freeze:stamp}:a
+  const travel=Math.min(.52,Math.max(.13,(two-one)*dur*.66)),shift=smooth(two-travel/dur,travel)
+  const along=(x,y)=>x+(y-x)*shift
+  const lineY=along(y1,y2),from=along(l1,l2),to=along(r1,r2)
+  const ink1=hit(one,.42)*(1-clamp(shift*3)),ink2=pop(two,.38)
+  const page=origin(source,lineY,from,to,837,248,ink1+ink2,3.48)
+  const tab=(s,v)=>reveal(v,T(s,38,20,720,51,carbon,'left',780),10)
+  const top=tab(name1,1-shift)+tab(name2,shift)+
+   rect(748,50,44,6,shift<.5?mark:'#b7ac92')+rect(807,50,44,6,shift>=.5?mark:'#b7ac92')
+  const body=slip(73,975,878,404,top+rect(29,104,815,2,'#9e957d91')+E(20,123,837,248,page),'border-radius:2px;')
+  const pointer=E(70,1203,29,38,'','background:'+mark+';clip-path:polygon(0 0,100% 50%,0 100%);')
+  return finish(turn(enter,body+pointer+tape(449,962,-2),512,1180,-1.1,48),'paper')
+ }
+ case 'backlog':{
+  const rows=[['期初',a],['新签',b],['取消',-c],['完成',-d]]
+  const total=Math.max(a+b,1e-7)
+  const body=rows.map(([k,n],i)=>{
+   const t=hit(between([0,.24,.49,.72][i]),.27)
+   const y=951+i*79,amount=(i===0||n===0?'':n>0?'+':'−')+nval(Math.abs(n))
+   const w=Math.abs(n)/total*273*t
+   const lineX=i<2?265:538-w
+   return reveal(t,light(k,76,y,165,48,white,'left',690)+rect(265,y+25,273,13,'#fff7d229',4)+
+     rect(lineX,y+25,w,13,i<2?accent:'#e9ad91',4)+light(amount,562,y-5,357,55,white,'right',770),0,14)
+  }).join('')
+  return finish(body+footer(p.title,result[1]))
+ }
+ case 'installments':{
+  const payments=R.contractPayments(a,b,c),names=['首款','进度款','尾款']
+  const heading=T(p.title,31,17,421,48,carbon,'left',790)+num('共 '+nval(a),462,14,367,52)+rect(30,99,802,3,carbon)
+  const parts=payments.map(([pct,amt],i)=>{
+   const y=125+97*i,k=i===0?first:i===1?hit(between(.5)):last
+   const label=T(names[i],33,y,191,47,i===2?mark:carbon,'left',735)
+   const ratio=num(N(pct)+'%',220,y,201,48,sub)
+   const value=num(nval(amt),443,y-11,381,62,i===2?mark:carbon)
+   return reveal(k,label+ratio+value+(i<2?dash(30,y+79,799):rule(471,y+75,331,k)),7)
+  }).join('')
+  const ticket=slip(74,955,866,436,heading+parts)
+  return finish(turn(enter,ticket+tape(611,938,5),507,1172,-1.6,48),'paper')
+ }
+ case 'milestones':{
+  const spans=R.deliveryDays(r),sameYear=r.every(([,s])=>s.slice(0,4)===r[0][1].slice(0,4))
+  const x=[77,381,694],rail=[106,416,727],k=[enter,first,last]
+  const str=date=>sameYear?Number(date.slice(5,7))+'月'+Number(date.slice(-2))+'日':date.replaceAll('-','.')
+  const row=r.map(([name,date],i)=>{
+   let stripe=''
+   if(i<2){
+    const t=k[i+1]
+    stripe=reveal(t,rect(rail[i]+20,1142,271*t,4,i===0?white:accent,2)+
+      light(N(spans[i])+'天',rail[i]+39,1079,232,41,i===0?white:accent,'center',675),0)
+   }
+   return stripe+reveal(k[i],light(name,x[i],991,246,54,i===2?accent:white)+dot(rail[i],1144,i===2?accent:white,14)+
+    light(str(date),x[i],1185,243,51,white,'left',750),8)
+  }).join('')
+  return finish(row+footer(p.title||result[0],result[1]))
+ }
+ case 'prepaid':{
+  const columns=Math.min(18,b)
+  const n=Math.min(1,c/b)
+  const amount=light(p.title,74,964,437,48,white,'left',675)+light(nval(a),489,939,429,72,white,'right',790)
+  const rail=rect(75,1080,839,61,'#fdf7de42',2)+rect(75,1080,n*839*first,61,accent,2)
+  const gaps=b<=columns?Array.from({length:b-1},(_,i)=>rect(74+839*(i+1)/b,1077,5,68,'#2e3834')).join(''):''
+  const used=light('已用 '+N(c)+' 个月',76,1180,404,47,white,'left',650)
+  const left=light('剩 '+N(b-c)+' 个月',504,1180,409,47,white,'right',650)
+  return finish(reveal(enter,amount)+reveal(first,rail+gaps+used+left)+footer(result[0],result[1]))
+ }
+ case 'renewal':{
+  const toRow=(label,v,k,i)=>reveal(k,T(label,30,26+i*119,171,47,sub)+num(nval(v),201,9+i*119,299,74,carbon))
+  const bill=slip(76,986,532,259,toRow('到期',a,enter,0)+dash(30,124,466)+toRow('续约',b,first,1))
+  const added=slip(644,991,275,246,T('另有新签',12,35,251,42,sub,'center')+T(nval(c),13,99,249,65,mark,'center',825),'background:#f7dfaf;')
+  return finish(turn(enter,bill,340,1110,-1.3,58)+turn(hit(between(.61)),added,784,1105,4,42,54)+footer(p.title,result[1]))
+ }
  case 'loupe':{
   const cx=b*W,cy=c*H
   const k=hit(one,.43),radius=216*(.8+.2*k),mag=1+(d-1)*k
