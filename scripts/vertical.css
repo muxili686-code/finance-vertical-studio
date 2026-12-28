@@ -66,6 +66,7 @@ h2{font-size:19px}h3{font-size:17px}h2 small{font:13px monospace;color:var(--gre
 #stage:has(.rv-feature) .caption{top:1163px;width:970px;left:40px;font-size:55px;white-space:nowrap;letter-spacing:.5px}
 #stage .caption{position:absolute;top:1322px;width:1000px;left:40px;font:bold 59px/1.25 Mi,"Microsoft YaHei",sans-serif;letter-spacing:1px;color:#fff;text-align:center;-webkit-text-stroke:6px #101715;paint-order:stroke fill;z-index:90}
 #outline .label-drag{border:0;background:none;cursor:grab}
+#outline .drag-anchor{outline:2px solid #fff;box-shadow:0 0 0 4px #1c4e42b0;background:radial-gradient(circle,#f2cb78 0 10%,transparent 13%)}
 #outline .label-drag:is(:hover,:focus-visible,.dragging){outline:2px dashed #fff;box-shadow:0 0 0 4px #183f34a8;cursor:grabbing}
 #panel .label-params .row,#panel .cut-params .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 #panel .label-params .field:first-child,#panel .cut-params .field:first-child{grid-column:1/-1}

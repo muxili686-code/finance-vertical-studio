@@ -191,5 +191,5 @@ function layerSettings(list=[],ctx){
   return {kind,value,x:left,y,w,h,from:start,to:end}
  })
 }
-g.Reels={catalog,photos,props,hostIds,layers,variable,bank,sounds,themes,plain,local,has,must,fmt,pct,signed,sum,validate,compute,cues,events,soundId,layerSettings}
+g.Reels={catalog,photos,props,calendarDate,hostIds,layers,variable,bank,sounds,themes,plain,local,has,must,fmt,pct,signed,sum,validate,compute,cues,events,soundId,layerSettings}
 })(globalThis)

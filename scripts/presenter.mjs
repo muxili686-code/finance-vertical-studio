@@ -26,10 +26,14 @@ const coverage=new RegExp('^可动用资金'+is+n+money+separator+'(本月|本�
 const delivery=new RegExp('^(全年|今年|本月|本季|本季度|本周)?计划交付'+n+'(家|台|件|辆|单|套)'+separator+'(?:实际|已经|已)交付'+n+'(家|台|件|辆|单|套)$')
 const simple=new RegExp('^固定本金'+is+n+money+separator+'年利率(?:从|由)'+percent+'(降到|降至|升到|升至|调整为|变为)'+percent+separator+'(?:按|以)一年单利(?:计算|计息)?$')
 const store=new RegExp('^每(杯|件|单|台|份)(?:售价|单价|卖)?'+is+n+money+separator+'(?:单位|每(?:杯|件|单|台|份))变动成本'+is+n+money+separator+'(每天|每月|每年|每周)固定成本'+is+n+money+'$')
-const accounting=/^(?:每单金额|一单|订单金额|每笔订单金额|可动用资金|固定本金|(?:全年|今年|本月|本季|本季度|本周)?计划交付|每(?:杯|件|单|台|份).+固定成本)/
+const scheduled=new RegExp('^合同总额'+is+n+money+separator+'首款(?:比例)?'+is+percent+separator+'进度款(?:比例)?'+is+percent+'$')
+const prepaid=new RegExp('^预付'+n+money+separator+'服务期'+is+n+'个月'+separator+'(?:已|已经)(?:使用|用)(?:了)?'+n+'个月$')
+const renewal=new RegExp('^本期到期'+n+'(家|人|户)'+separator+'其中'+n+'(家|人|户)续约'+separator+'另有'+n+'(家|人|户)新签$')
+const stock=new RegExp('^期初在手订单'+n+'(台|件|辆|套|单)'+separator+'(?:本期)?新增'+n+'(台|件|辆|套|单)'+separator+'取消'+n+'(台|件|辆|套|单)'+separator+'完成'+n+'(台|件|辆|套|单)$')
+const accounting=/^(?:预付|合同总额|本期到期|期初在手订单|每单金额|一单|订单金额|每笔订单金额|可动用资金|固定本金|(?:全年|今年|本月|本季|本季度|本周)?计划交付|每(?:杯|件|单|台|份).+固定成本)/
 function statement(beats,t0,d){
  const raw=beats.map(b=>b.text).join('')
- if(d<2.7||invalid.test(raw))return null
+ if(d<2.7||invalid.test(raw.replaceAll('续约','续签')))return null
  const line=t(raw)
  if(!accounting.test(line))return null
  const emit=(key,title,values,unit,words)=>{
@@ -38,6 +42,18 @@ function statement(beats,t0,d){
   return point(p,beats,t0,d,words)
  }
  let m
+ if(d>=3.6&&(m=line.match(scheduled))){
+  return emit('installments','约定收款计划',[amount(m[1]),amount(m[3]??m[4]),amount(m[5]??m[6])],m[2],['首款',m[5]||m[6]])
+ }
+ if(d>=3.6&&(m=line.match(prepaid))){
+  return emit('prepaid','预付服务费',[amount(m[1]),amount(m[3]),amount(m[4])],m[2],['服务期',m[4]+'个月'])
+ }
+ if(d>=3.6&&(m=line.match(renewal))&&same(m[2],m[4],m[6])){
+  return emit('renewal','本期续约率',[amount(m[1]),amount(m[3]),amount(m[5])],m[2],[m[3]+m[4],'另有'])
+ }
+ if(d>=4.5&&(m=line.match(stock))&&same(m[2],m[4],m[6],m[8])){
+  return emit('backlog','期末在手订单',[amount(m[1]),amount(m[3]),amount(m[5]),amount(m[7])],m[2],[m[1]+m[2],m[7]+m[8]])
+ }
  if((m=line.match(commission))){
   return emit('commission','每笔结算',[amount(m[1]),amount(m[3]??m[4])],m[2],[m[1]+m[2],m[3]?'百分之':m[4]+(line.endsWith('％')?'％':'%')])
  }
@@ -151,7 +167,7 @@ export function onCamera(p,beats,t0,d,last,uncertain=false){
  if(R.catalog[p.scene]?.media)return p
  if(d<1.7||uncertain)return pause()
  if(p.scene==='rv-h-receipt'||p.scene==='rv-h-pause'||R.catalog[p.scene]?.desk)return p
- if(d>=2.7&&!invalid.test(raw)){
+ if(d>=2.7&&!invalid.test(raw.replaceAll('续约','续签'))){
   const entry=statement(beats,t0,d)
   if(entry){
    if(p.start!=null)entry.start=p.start
@@ -218,7 +234,7 @@ export function keepPresenter(parts,time,doubt=[]){
   out.push(onCamera(shot,beats,t0,end-t0,out.at(-1)?.scene,uncertain))
  }
  // Pick the strongest explanatory moment, not the first raw fraction or number.
- const ranked=['breakeven','volume','receipt','coverage','interest','commission','target','term','rate','unit','cash','share','change','contrast','figure','verdict','question']
+ const ranked=['breakeven','installments','backlog','renewal','prepaid','volume','receipt','coverage','interest','commission','target','term','rate','unit','cash','share','change','contrast','figure','verdict','question']
  const hero=ranked.map(key=>out.find(s=>s.scene==='rv-h-'+key)).find(Boolean)||
   out.find(s=>s.hero)||out.find(s=>s.scene!=='rv-h-pause')||out[0]
  for(const s of out)if(s!==hero)delete s.hero

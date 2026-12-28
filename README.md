@@ -8,9 +8,11 @@
 
 ## 真人口播
 
-[门店算账与财报原件](docs/desk.md) · [H 系列用法](docs/presenter.md) · [从真人推入实拍](docs/push.json) · [直接切入](docs/parcel.json) · [真人同框](docs/field.json) · [真人工作台](vertical.html#presenter)
+[合同分期与订阅](docs/contract.md) · [门店算账与财报原件](docs/desk.md) · [H 系列用法](docs/presenter.md) · [从真人推入实拍](docs/push.json) · [直接切入](docs/parcel.json) · [真人同框](docs/field.json) · [真人工作台](vertical.html#presenter)
 
-有主讲视频时，自动编排优先让人讲完整句话。提到具体动作可切到整屏实拍，说到金额和账期时再叠加图解。38 个 H 组件和 3 个 F 插片版式可以在工作台里换片试放。正式出片仍由 Agent 一步渲染。
+有主讲视频时，自动编排优先让人讲完整句话。提到具体动作可切到整屏实拍，说到金额和账期时再叠加图解。46 个 H 组件和 3 个 F 插片版式可以在工作台里换片试放。正式出片仍由 Agent 一步渲染。
+
+讲合同、交付和收款，可以直接改 [仓库四镜](docs/contract.json)。用 [合同](Finance-Templates/formats/h-contract.json) 区分计划金额和实际日期，或用 [订阅](Finance-Templates/formats/h-cohort.json) 分开新签和续约。工作台支持三点移动批注和同一原件的两行框选。
 
 想从实拍过渡到一笔账，可以从 [咖啡门店四镜](docs/store.json) 开始。读财报原文可用 [报告四镜](docs/report.json)。按期数换数据时，优先用 [订单](Finance-Templates/formats/h-order.json)、[门店](Finance-Templates/formats/h-store.json)、[两期财报](Finance-Templates/formats/h-report.json) 和 [AI 调用费用](Finance-Templates/formats/h-tokens.json)。
 
@@ -38,16 +40,16 @@ node agent.mjs render "口播.mp4" --out "成片.mp4"
 | 任务 | 入口 |
 |---|---|
 | 让 Agent 直接操作 | [项目指令](AGENTS.md) · [技能](SKILL.md) · [CLI、Node 和 MCP](docs/agent.md) |
-| 换一组数据复用整段 | `node agent.mjs catalog formats` 查看 23 套参数化选题，`node agent.mjs example cashflow --out 新一期.json` 导出可改数据 |
-| 找一个具体场景 | [完整索引](docs/vertical-index.md) 覆盖 247 个场景、40 个叠加图层、52 个多镜组合和 65 个音效 |
-| 放图片、官网、新闻、录屏或相关视频 | [图视频手册](docs/media.md) 介绍 48 个专用组件和素材目录自动匹配。运行 `npm run demo:press` 可重建滚动网页与新闻讲解样片 |
+| 换一组数据复用整段 | `node agent.mjs catalog formats` 查看 25 套参数化选题，`node agent.mjs example cashflow --out 新一期.json` 导出可改数据 |
+| 找一个具体场景 | [完整索引](docs/vertical-index.md) 覆盖 255 个场景、40 个叠加图层、55 个多镜组合和 65 个音效 |
+| 放图片、官网、新闻、录屏或相关视频 | [图视频手册](docs/media.md) 介绍 51 个专用组件和素材目录自动匹配。运行 `npm run demo:press` 可重建滚动网页与新闻讲解样片 |
 | 可视化挑选与编辑 | 打开 [vertical.html](vertical.html)，或运行 `npm run vertical` 生成可双击的 `out/vertical-studio.html`。支持本地视频、逐镜编辑、字幕切点、挂件拖放、音效试听和导出 Agent 任务 |
 | 单独整理声音 | `npm run sounds` 生成 WAV、MP3、本地试听页、CSV 和机器可读清单 |
-| 一次导出所有模板 | 仓库包含 [362 份 JSON](Finance-Templates/)。`npm run templates` 另外导出 362 份可调用 JSON 和 CSV、JSON 两种索引。单镜、图层和镜头组合也可以直接导入离线组件库 |
+| 一次导出所有模板 | 仓库包含 [375 份 JSON](Finance-Templates/)。`npm run templates` 另外导出 375 份可调用 JSON 和 CSV、JSON 两种索引。单镜、图层和镜头组合也可以直接导入离线组件库 |
 
 [F 系列竖屏实战](docs/focus.md) 收录 24 个可单独调用的镜头，涵盖连续底表、资金传导、讲者小窗、资料划线和按句连剪。
 
-本版含 182 个 `rv-` 场景，其中包括上述 48 个图视频场景。Agent 同时可以调用 35 个 `fx-` 图解和 30 个 `xy-` 动效。基础库另有 49 个历史场景，仍由旧命令行调用，未重复统计。画面按时间求值，能逐帧重现。每次导出自动新建工程并保留字幕、镜表、按镜头分页的抽帧图和质检信息。
+本版含 190 个 `rv-` 场景，其中包括上述 51 个图视频场景。Agent 同时可以调用 35 个 `fx-` 图解和 30 个 `xy-` 动效。基础库另有 49 个历史场景，仍由旧命令行调用，未重复统计。画面按时间求值，能逐帧重现。每次导出自动新建工程并保留字幕、镜表、按镜头分页的抽帧图和质检信息。
 
 自动编排依靠本地转写和文本规则。涉及人名、金额、百分比和前提条件，请让 Agent 对照声音和原文复核。默认不额外绘制来源和“示意画面”字样，原素材里的文字、商标和水印保持原样。
 

@@ -17,7 +17,7 @@ try{
   await at('#stage canvas').first().waitFor()
   await at('#group').selectOption('')
  }else await at('#stage img').first().waitFor()
- assert.equal(await at('.tile').count(),247)
+ assert.equal(await at('.tile').count(),255)
  assert.ok((await at('.tile').first().boundingBox()).height>145)
  const checks=await page.evaluate(async()=>{
   let failures=[],frames=0
@@ -67,6 +67,34 @@ try{
  assert.ok(Math.abs(await coordinate('行位置')-.642)<.004)
  assert.ok(Math.abs(await coordinate('起点')-.10)<.004)
  assert.ok(Math.abs(await coordinate('终点')-.53)<.004)
+ await click('.tile[data-id="rv-h-track"]')
+ const startX=await coordinate('起X'),lastX=await coordinate('终X')
+ for(const [name,t] of [['定位片头',0],['定位中段',500],['定位片尾',1000]]){
+  await page.getByRole('button',{name,exact:true}).click()
+  assert.equal(Number(await at('#seek').inputValue()),t)
+  assert.equal(await at('#outline .drag-anchor').count(),1)
+ }
+ const target=await at('#outline .drag-anchor').boundingBox()
+ const tx=target.x+target.width/2,ty=target.y+target.height/2
+ await page.mouse.move(tx,ty);await page.mouse.down()
+ await page.mouse.move(tx+18,ty,{steps:6});await page.mouse.up()
+ assert.ok(await coordinate('终X')>lastX)
+ assert.equal(await coordinate('起X'),startX)
+ await click('.tile[data-id="rv-h-clause"]')
+ const firstLine=await coordinate('首行')
+ await page.getByRole('button',{name:'框选次行',exact:true}).click()
+ const doc=await at('.mark-surface').boundingBox()
+ const dy=doc.y+doc.height*.705
+ await page.mouse.move(doc.x+doc.width*.4,dy);await page.mouse.down()
+ await page.mouse.move(doc.x+doc.width*.89,dy,{steps:8});await page.mouse.up()
+ await page.getByRole('button',{name:'应用划线'}).click()
+ assert.equal(await coordinate('首行'),firstLine)
+ assert.ok(Math.abs(await coordinate('次行')-.705)<.004)
+ assert.ok(Math.abs(await coordinate('次段左')-.4)<.004)
+ assert.ok(Math.abs(await coordinate('次段右')-.89)<.004)
+ await page.getByRole('button',{name:'框选首行',exact:true}).click()
+ await page.keyboard.press('Escape')
+ assert.equal(await coordinate('首行'),firstLine)
  await at('#find').fill('量价演算')
  assert.equal(await at('.tile').count(),1)
  await click('.tile[data-id="rv-price"]')

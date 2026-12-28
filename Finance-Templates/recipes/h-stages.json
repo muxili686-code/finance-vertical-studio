@@ -1,0 +1,79 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-inset",
+        "title": "",
+        "data": [
+          [
+            "工厂"
+          ]
+        ],
+        "says": "签了合同就收到全部货款了吗",
+        "cues": [
+          0.08,
+          0.82
+        ],
+        "expand": false
+      },
+      "seconds": 4.8
+    },
+    {
+      "shot": {
+        "scene": "rv-h-installments",
+        "title": "约定收款计划",
+        "data": [
+          [
+            100,
+            30,
+            50
+          ]
+        ],
+        "says": "三成首款，五成进度款，余下是尾款",
+        "unit": "万元",
+        "cues": [
+          0.115,
+          0.635
+        ]
+      },
+      "seconds": 5.2
+    },
+    {
+      "shot": {
+        "scene": "rv-h-milestones",
+        "title": "",
+        "data": [
+          [
+            "签约",
+            "2025-01-02"
+          ],
+          [
+            "交付",
+            "2025-02-01"
+          ],
+          [
+            "收款",
+            "2025-04-02"
+          ]
+        ],
+        "says": "这笔尾款在交付60天后才收到",
+        "cues": [
+          0.18,
+          0.585
+        ],
+        "hero": true
+      },
+      "seconds": 6.3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "约定计划与实际收款要分开核对"
+      },
+      "seconds": 3
+    }
+  ]
+}

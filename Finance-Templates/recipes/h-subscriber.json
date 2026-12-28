@@ -1,0 +1,68 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-question",
+        "title": "本期续约率",
+        "data": [
+          [
+            "新签也算吗？"
+          ]
+        ],
+        "says": "新签客户算不算续约"
+      },
+      "seconds": 3.6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-renewal",
+        "title": "本期续约率",
+        "data": [
+          [
+            100,
+            82,
+            24
+          ]
+        ],
+        "says": "到期100家，82家续约，另外24家新签",
+        "unit": "家",
+        "cues": [
+          0.11,
+          0.6
+        ],
+        "hero": true
+      },
+      "seconds": 5.3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-prepaid",
+        "title": "预付服务费",
+        "data": [
+          [
+            1200,
+            12,
+            3
+          ]
+        ],
+        "says": "假设其中一家预付1200元，服务期12个月",
+        "unit": "元",
+        "cues": [
+          0.16,
+          0.58
+        ]
+      },
+      "seconds": 5.4
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "这里按月均摊，只比较服务价格"
+      },
+      "seconds": 3
+    }
+  ]
+}

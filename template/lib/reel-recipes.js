@@ -277,6 +277,24 @@ put('h-service','H · AI 调用怎么收费',[
  ['h-question',{title:'一次模型调用',data:[['要花多少钱？']],says:'一次模型调用要花多少钱'}],
  ['h-usage',{hero:true}],['h-pause',{says:'实际账单还要看折扣和缓存'}]
 ])
+put('h-shipment','H · 仓库和在手订单',[
+ ['h-track',{says:'先看仓库里这一批货'}],
+ ['h-fulfill',{says:'这一批约好交付100台，交了64台'}],
+ ['h-pause',{says:'再换一家公司，看整个季度'}],
+ ['h-backlog',{hero:true,says:'期初90台，新增60台，取消10台，完成40台'}]
+])
+put('h-stages','H · 合同到回款',[
+ ['h-inset',{data:[['工厂']],says:'签了合同就收到全部货款了吗'}],
+ ['h-installments',{says:'三成首款，五成进度款，余下是尾款'}],
+ ['h-milestones',{hero:true,says:'这笔尾款在交付60天后才收到'}],
+ ['h-pause',{says:'约定计划与实际收款要分开核对'}]
+])
+put('h-subscriber','H · 续约和预付服务',[
+ ['h-question',{title:'本期续约率',data:[['新签也算吗？']],says:'新签客户算不算续约'}],
+ ['h-renewal',{hero:true,says:'到期100家，82家续约，另外24家新签'}],
+ ['h-prepaid',{says:'假设其中一家预付1200元，服务期12个月'}],
+ ['h-pause',{says:'这里按月均摊，只比较服务价格'}]
+])
 function prepare(key){
  R.must(R.has(recipes,key),'请使用以下组合名称 '+Object.keys(recipes).join(' / '))
  return structuredClone(recipes[key].shots).map(shot=>({shot,seconds:R.catalog[shot.scene].seconds}))
