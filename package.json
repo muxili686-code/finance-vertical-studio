@@ -1,6 +1,6 @@
 {
  "name": "finance-vertical-studio",
- "version": "1.7.0",
+ "version": "1.8.0",
  "private": true,
  "type": "module",
  "license": "MIT",
@@ -14,7 +14,7 @@
   "test": "node --test",
   "setup": "playwright install chromium",
   "gallery": "node scripts/gallery.mjs && node scripts/xy-build.mjs",
-  "test:ui": "node scripts/ui-test.mjs && node scripts/xy-ui-check.cjs && node scripts/vertical-test.mjs",
+  "test:ui": "node scripts/ui-test.mjs && node scripts/xy-ui-check.cjs && node scripts/vertical-test.mjs && node scripts/linked-ui-check.mjs",
   "vertical": "node scripts/vertical-build.mjs",
   "test:vertical": "node scripts/vertical-test.mjs",
   "agent": "node agent.mjs",

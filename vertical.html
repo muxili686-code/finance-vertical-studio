@@ -6,6 +6,7 @@
 <title>纵览 · 竖屏组件工作室</title>
 <link rel="stylesheet" href="template/lib/xy.css">
 <link rel="stylesheet" href="scripts/vertical.css">
+<link rel="stylesheet" href="scripts/format-editor.css">
 </head>
 <body>
 <header class="mast">
@@ -16,7 +17,7 @@
 <main>
  <section class="library">
   <div class="shelf">
-   <h2>组件库 <small id="total"></small></h2>
+   <div class="format-title"><h2>组件库 <small id="total"></small></h2><button id="linked" class="soft" aria-haspopup="dialog">联动选题</button></div>
    <input id="find" aria-label="搜索组件" placeholder="搜索题材、动作或组件 ID">
    <div class="row"><select id="group" aria-label="组件分类"></select><button id="fav" title="仅显示收藏" aria-pressed="false">☆ 收藏</button></div>
    <div class="row"><select id="recipes" aria-label="镜头组合"></select><button id="load" class="soft">加入组合</button></div>
@@ -53,5 +54,7 @@
 <script src="scripts/captions.js"></script>
 <script src="template/lib/reel-recipes.js"></script>
 <script src="template/lib/reel.js"></script>
+<script src="template/lib/reel-formats.js"></script>
+<script src="scripts/format-editor.js"></script>
 <script src="scripts/vertical.js"></script>
 </body></html>
