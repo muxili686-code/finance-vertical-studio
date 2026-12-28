@@ -24,6 +24,7 @@ Windows 下文中的 `node agent.mjs` 可全部替换为 `.\studio.cmd`。启动
 - 看 [原件与单笔生意](docs/desk.md)。两张图随人讲用 `rv-h-contact`，三道工序接力用 `rv-h-strip`，同一帧局部放大用 `rv-h-loupe`。财报原件用 `rv-h-proof`、`rv-h-quote` 或 `rv-h-filepair`。用全文核实摘录，不能截掉否定和条件词。门店、订单、财报、AI 计价可分别从 `h-store`、`h-order`、`h-report`、`h-tokens` 的 `values` 修改。自动推算仅用口播里已明确的数。扣除比例佣金后再分项拆账要从原价算，保本销量向上取整。
 - 需要跨镜表格和资料布局时参考 [F 系列](docs/focus.md)。找跨镜底表用 `rv-f-ledger`、`rv-f-trend`、`rv-f-matrix`，资金用 `rv-f-flow`、`rv-f-lock`、`rv-f-term`。相关素材用 `rv-f-reel` 按句连剪，官网原件用 `rv-f-doc` 和 `rv-f-brief`。先确认原文位置和真实数据，缺资料时回讲者。普通 F 资料镜头的字幕在 y=1163 附近。插片字幕随构图变化，图层避开字幕与讲者。
 - 开头让讲者说清冲突。用 `rv-hook`、`rv-ask` 或一个短插片。没有需要强调的内容时使用 `rv-rest`。
+- 用户给出「联动选题」文件时读 [联动选题](docs/linked.md)。核实 `values`、金额与统计期间，补充主片、可选字幕、素材映射后验证。不要让 `shots` 与 `format` 同时出现。交付时同时保留参数文件和逐镜工程。
 - 合同或订阅节目参考 [交付与续约](docs/contract.md)。`rv-h-track` 在最终 9∶16 画幅上给出三个定位点，`rv-h-clause` 在同一张原件上圈选两处。计划金额与实际到账分开讲，`rv-h-milestones` 只填经过核实的日期，`rv-h-renewal` 只按同一批到期客户计算。改 `h-contract` 和 `h-cohort` 的 values 可联动多镜。
 - 讲实体和动作时用同类视频、照片或屏幕录制。对齐动词，讲完切回讲者。用 `rv-hostcut` 做一镜内的真人往返，用 `rv-dissolve` 连接两个动作，用 `rv-dualscreen` 对照两个对象。确认资料与原话一致，普通关联画面只能说明概念。不要把无关公司的镜头说成当事公司的现场。
 - 讲公告时先看全文位置，再用 `rv-webfocus` 或 `rv-pagepan` 定位关键条款。图片和录屏在本地使用，避免出现私人标签页、账号或通知。成片不另加来源条、水印、网址和“示意画面”字样。保留底片原有内容。

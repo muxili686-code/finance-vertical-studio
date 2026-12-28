@@ -365,7 +365,7 @@ function places(p,d){
  if(p.img&&p.scene!=='rv-hostcut')rows.push([p,'img','背景'])
  return rows
 }
-async function addMovie(file,obj,k){
+async function addMovie(file,obj,k,edit=true){
  const url=URL.createObjectURL(file),v=decoder(url)
  try{
   await new Promise((ok,fail)=>{
@@ -375,25 +375,42 @@ async function addMovie(file,obj,k){
   const missing=obj[k]?.clip
   let id=missing&&!movies.has(missing)?missing:'local'+String(movies.size+1).padStart(3,'0')
   while(movies.has(id))id+='_'
-  movies.set(id,{url,file:file.name,frames:Math.max(1,Math.round(v.duration*30)),duration:v.duration})
+  const snapshot=document.createElement('canvas')
+  const scale=Math.min(1,720/v.videoHeight,720/v.videoWidth)
+  snapshot.width=Math.max(1,Math.round(v.videoWidth*scale))
+  snapshot.height=Math.max(1,Math.round(v.videoHeight*scale))
+  snapshot.getContext('2d').drawImage(v,0,0,snapshot.width,snapshot.height)
+  const poster=previewResource(snapshot.toDataURL('image/jpeg',.84))
+  movies.set(id,{url,file:file.name,frames:Math.max(1,Math.round(v.duration*30)),duration:v.duration,poster})
   obj[k]=missing===id?obj[k]:{clip:id,...Object.fromEntries(['fit','x','y','zoom'].filter(k2=>obj[k]?.[k2]!=null).map(k2=>[k2,obj[k][k2]]))}
   if(obj===current&&k==='img')delete current.clip
-  changed();drawPanel()
+  if(edit){changed();drawPanel()}
  }catch(e){URL.revokeObjectURL(url);throw e}
  finally{v.removeAttribute('src');v.load()}
 }
-async function addStill(file,obj,key){
+async function addStill(file,obj,key,edit=true){
  const src='assets/img/'+file.name
  R.must(R.local(src),'图片文件名支持汉字、字母、数字、空格、下划线或连字符')
- const url=URL.createObjectURL(file),img=new Image()
- try{img.src=url;await img.decode()}catch(e){URL.revokeObjectURL(url);throw e}
- if(local[src])URL.revokeObjectURL(local[src])
- local[src]=url
+ let reuse=false
+ if(!edit&&local[src]){
+  // The rendered job uses a single file per name. A different upload must
+  // not silently change a previously edited image in another sequence.
+  const a=new Uint8Array(await (await fetch(local[src])).arrayBuffer())
+  const b=new Uint8Array(await file.arrayBuffer())
+  R.must(a.length===b.length&&a.every((n,i)=>n===b[i]),'已有同名图片，请换一个文件名后再选')
+  reuse=true
+ }
+ if(!reuse){
+  const url=URL.createObjectURL(file),img=new Image()
+  try{img.src=url;await img.decode()}catch(e){URL.revokeObjectURL(url);throw e}
+  if(local[src])URL.revokeObjectURL(local[src])
+  local[src]=url
+ }
  const old=obj[key]
  const params=Object.fromEntries(['fit','x','y','zoom'].filter(k=>old?.[k]!=null).map(k=>[k,old[k]]))
  obj[key]=(Object.keys(params).length||(typeof key==='number'&&info().columns?.[key]?.startsWith('%')))?{image:src,...params}:src
  if(obj===current&&key==='img')delete current.clip
- changed();drawPanel()
+ if(edit){changed();drawPanel()}
 }
 // A document is positioned against the original page, never against a cropped preview.
 function documentFields(scene,key){
@@ -1041,11 +1058,37 @@ $('add').onclick=guard(()=>{
 $('save').onclick=guard(()=>{check(current);saveFile(current,current.scene+'.json')})
 $('copy').onclick=guard(()=>{check(current);return copyText(current)})
 $('export').onclick=guard(()=>{const shots=output();saveFile(shots,'shots.json');say('已导出 '+shots.length+' 镜，请复核数据和切点')})
+const linked=attachFormatEditor({
+ R,catalog,check,stop,say,saveFile,movies,local,
+ still(p,u){
+  const env=movieEnv(catalog[p.scene].seconds,true),posters=new Map()
+  env.frameAt=id=>{
+   const path='assets/img/preview-'+id+'.jpg'
+   posters.set(path,movies.get(id)?.poster)
+   return path
+  }
+  env.lookup=path=>posters.get(path)||lookup(path)
+  return R.render(p,u,env)+R.overlays(p._layers,u,p.theme)
+ },
+ getQueue:()=>queue,
+ async bindFile(file,values,key){
+  if(file.type.startsWith('video/')||/\.(mp4|mov|m4v|webm|mkv)$/i.test(file.name))await addMovie(file,values,key,false)
+  else await addStill(file,values,key,false)
+ },
+ commit(parts,at){
+  const start=at<0?queue.length:at
+  if(at<0){queue.push(...parts);reflow()}
+  else queue.splice(start,parts.length,...parts)
+  persist();use(queue[start].shot,queue[start].seconds,start,'shots')
+  say((at<0?'已追加':'已更新')+'第 '+(start+1)+' 至 '+(start+parts.length)+' 镜，按口播核对时间')
+ }
+})
 $('open').onclick=()=>$('input').click()
 $('input').onchange=guard(async()=>{
  const f=$('input').files[0];$('input').value=''
  if(!f)return
  const data=JSON.parse((await f.text()).replace(/^\uFEFF/,''))
+ if(data?.format&&data.format!=='reel/1'){linked.load(data);return}
  if(data.format==='reel/1'||Array.isArray(data)){
   let last=0
   const parts=data.format==='reel/1'?data.queue:data.map(s=>{
@@ -1105,4 +1148,5 @@ if(cover?.screening){
 const focused=!!cover||location.hash==='#presenter'
 if(focused){$('group').value='speaker';$('recipes').value='h-parcel';document.title='真人财经口播 · 纵览';document.querySelector('.logo span').textContent='真人财经口播'}
 fit();choose(cover?.samples?.[0]?.shot.scene||(exampleInsert?'rv-f-screen':focused?'rv-h-question':'rv-price'));list()
+linked.fromHash()
 })()

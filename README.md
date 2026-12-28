@@ -4,7 +4,7 @@
 
 ![门店拆账中使用的相关视频、双片对照、保本线与结论](docs/vertical.jpg)
 
-[交付清单](docs/delivery.md) · [真人模板索引](Finance-Templates/presenter-index.csv) · [全部可调用模板](Finance-Templates/index.json) · [65 个音效](docs/vertical-index.md#sounds)
+[交付清单](docs/delivery.md) · [联动选题](docs/linked.md) · [真人模板索引](Finance-Templates/presenter-index.csv) · [全部可调用模板](Finance-Templates/index.json) · [65 个音效](docs/vertical-index.md#sounds)
 
 ## 真人口播
 
@@ -15,6 +15,10 @@
 讲合同、交付和收款，可以直接改 [仓库四镜](docs/contract.json)。用 [合同](Finance-Templates/formats/h-contract.json) 区分计划金额和实际日期，或用 [订阅](Finance-Templates/formats/h-cohort.json) 分开新签和续约。工作台支持三点移动批注和同一原件的两行框选。
 
 想从实拍过渡到一笔账，可以从 [咖啡门店四镜](docs/store.json) 开始。读财报原文可用 [报告四镜](docs/report.json)。按期数换数据时，优先用 [订单](Finance-Templates/formats/h-order.json)、[门店](Finance-Templates/formats/h-store.json)、[两期财报](Finance-Templates/formats/h-report.json) 和 [AI 调用费用](Finance-Templates/formats/h-tokens.json)。
+
+## 一组数据更新整段
+
+在本机打开 [工作台](vertical.html#format=h-store)，点击「联动选题」。25 套任务都可以改数、换素材、逐镜检查，直接复制给 Agent 或另存为联动 JSON。比如把现价从 16 元改为 18 元，保持每杯变动成本 8 元、每日固定成本 2,400 元不变，保本量会从 300 杯变成 240 杯。见 [用一家咖啡店试一次](docs/linked.md)。
 
 ## 一条口播直接出片
 
@@ -45,7 +49,7 @@ node agent.mjs render "口播.mp4" --out "成片.mp4"
 | 放图片、官网、新闻、录屏或相关视频 | [图视频手册](docs/media.md) 介绍 51 个专用组件和素材目录自动匹配。运行 `npm run demo:press` 可重建滚动网页与新闻讲解样片 |
 | 可视化挑选与编辑 | 打开 [vertical.html](vertical.html)，或运行 `npm run vertical` 生成可双击的 `out/vertical-studio.html`。支持本地视频、逐镜编辑、字幕切点、挂件拖放、音效试听和导出 Agent 任务 |
 | 单独整理声音 | `npm run sounds` 生成 WAV、MP3、本地试听页、CSV 和机器可读清单 |
-| 一次导出所有模板 | 仓库包含 [375 份 JSON](Finance-Templates/)。`npm run templates` 另外导出 375 份可调用 JSON 和 CSV、JSON 两种索引。单镜、图层和镜头组合也可以直接导入离线组件库 |
+| 一次导出所有模板 | 仓库包含 [375 份 JSON](Finance-Templates/)。`npm run templates` 另外导出 375 份可调用 JSON 和 CSV、JSON 两种索引。单镜、图层、组合和联动选题都可以直接导入工作台 |
 
 [F 系列竖屏实战](docs/focus.md) 收录 24 个可单独调用的镜头，涵盖连续底表、资金传导、讲者小窗、资料划线和按句连剪。
 

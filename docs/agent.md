@@ -49,6 +49,8 @@ node agent.mjs render "inbox/本期.agent.json" --out "out/本期成片.mp4"
 
 要让另一个 Agent 直接浏览文件和挑选组件，运行 `npm run templates`。默认输出到 `out/Finance-Templates`。已有同名目录时，用 `node scripts/export-templates.mjs "out/下一版模板"` 另存。所有文件均使用工作室本身的渲染代码。无需导出副本也可以直接查询内置注册表。
 
+在本机 [联动选题工作台](../vertical.html#format=h-store) 填过的数据可作为 `format` 与 `values` 任务接入。关联主片与字幕后直接验证和渲染。改过逐镜设置时保留两份文件，见 [编辑与导出](linked.md)。
+
 读模板包的 `index.json`，按 `type`、`use`、`media` 查到文件，再将 `file` 与模板目录拼接。255 个单镜可以直接放入任务的 `shots`。40 个图层文件各自带一个留白画面，只需抽取其中的 `_layers`。55 个组合使用 `reel/1` 格式，25 个参数化选题修改 `values` 即可。先核对任务里的示例话术和数值再渲染。
 
 ```sh

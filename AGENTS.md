@@ -6,6 +6,7 @@
 - 真人竖屏优先读 [真人口播](docs/presenter.md)。保留原片和原声，在口播动词处切入实拍。优先用 `rv-h-cut` 和 `rv-h-inset`，在同日起算的期限间用 `rv-h-receipt`。没有匹配材料时保留原景。不要凭场景名或文件名猜金额和企业。
 - 有财报、实物和经营数据时看 [原文与门店算账](docs/desk.md)。先查 `Finance-Templates/presenter-index.json`。`h-order`、`h-store`、`h-report`、`h-tokens` 可以替换数据复用。原文先定位再核对，佣金和其他成本不要重复扣。金额单位、假设或期间缺失时保留原话。
 - 遇到合同、交货或预付订阅时先看 [签约和回款](docs/contract.md)。用 `h-contract` 区分计划和实收，`h-cohort` 区分到期续约和新签。三点引线先调裁切和镜长再定位，抽查两段中间帧。原件两段都要核对。
+- 收到联动 JSON 时，优先保留 `format` 与 `values`，关联本期原片、字幕与素材。用同一任务核对所有联动数字。需要逐镜调整时另存展开的任务，保留可编辑的原始参数文件。见 [联动选题](docs/linked.md)。
 - 用 [组件索引](docs/vertical-index.md)、[F 系列竖屏镜头](docs/focus.md) 和 [图视频手册](docs/media.md) 选择表现方法。依据原话和材料填数据。不得把样例金额、企业或公告当成事实。不额外添加来源文字和“示意画面”角标。
 - 真人原片、截图、转写、工作文件和模型留在本机。保留已完成的成片，重试自动分配新工程。交付不包含外部发布。
 - 开发时以 `template/lib/reel-*.js` 的注册表为准。变更后跑 `npm run catalog`、`npm test`、`npm run test:ui`、`npm run test:render` 和 `npm run test:media`。用 `npm run templates:check` 核对 `Finance-Templates` 里的可执行模板和两套索引。不要提交私有素材、模型、运行时、项目目录或测试输出。
