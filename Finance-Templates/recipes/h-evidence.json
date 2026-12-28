@@ -1,0 +1,70 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-question",
+        "title": "毛利率的变动",
+        "data": [
+          [
+            "都来自经营吗？"
+          ]
+        ],
+        "says": "毛利率的变动都来自经营吗"
+      },
+      "seconds": 3.6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-proof",
+        "title": "毛利率说明",
+        "data": [
+          [
+            "工厂",
+            "assets/studio/docpage-sample.png",
+            0.543,
+            0.098,
+            0.49
+          ]
+        ],
+        "says": "先看报表里的分析",
+        "cues": [
+          0.22,
+          0.58
+        ]
+      },
+      "seconds": 5.3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-quote",
+        "title": "",
+        "data": [
+          [
+            "assets/studio/docpage-sample.png",
+            0.543,
+            0.504,
+            0.79,
+            "重分类影响1.9个百分点"
+          ]
+        ],
+        "says": "其中重分类影响一点九个百分点",
+        "cues": [
+          0.13,
+          0.55
+        ],
+        "hero": true
+      },
+      "seconds": 5.1
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "还要进一步核实统计口径"
+      },
+      "seconds": 3
+    }
+  ]
+}

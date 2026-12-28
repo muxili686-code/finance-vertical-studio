@@ -1,0 +1,25 @@
+{
+  "scene": "rv-h-filepair",
+  "title": "",
+  "data": [
+    [
+      "assets/studio/docpage-sample.png",
+      "摘要",
+      0.543,
+      0.098,
+      0.49
+    ],
+    [
+      "assets/studio/docpage-sample.png",
+      "下文",
+      0.642,
+      0.098,
+      0.53
+    ]
+  ],
+  "says": "把摘要和下文放在一起读",
+  "cues": [
+    0.085,
+    0.49
+  ]
+}

@@ -608,7 +608,7 @@ if(g.KIT&&g.KIT_VERT){
  const V=g.KIT_VERT
  for(const [scene,def] of Object.entries(R.catalog)){
   const host=R.hostIds.has(scene.slice(3))
-  const help=Object.fromEntries(['title','img','prop','clip','zoom','source','cues','avatar','theme','unit','data','base','axes','brow','hold','focus', 'direction','cuts','returnAt',...(['rv-h-label','rv-h-inset'].includes(scene)?['expand']:[]),...(['rv-h-receipt','rv-h-interval'].includes(scene)?['resultAt']:[]),...(['rv-f-reel','rv-f-screen','rv-f-orbit'].includes(scene)?['presentAt','layout']:[])].map(k=>[k,k]))
+  const help=Object.fromEntries(['title','img','prop','clip','zoom','source','cues','avatar','theme','unit','data','base','axes','brow','hold','focus', 'direction','cuts','returnAt',...(['rv-h-label','rv-h-inset'].includes(scene)?['expand']:[]),...(['rv-h-receipt','rv-h-interval'].includes(scene)?['resultAt']:[]),...(scene==='rv-h-breakeven'?['priceFirst','resultAt']:[]),...(['rv-f-reel','rv-f-screen','rv-f-orbit'].includes(scene)?['presentAt','layout']:[])].map(k=>[k,k]))
   g.KIT.scene(scene,{vert:true,minDur:2,beats:()=>2,real:p=>!!(p.presenter||p.img||p.clip||def.media||R.mediaRefs(p).length),help,
    make(p,c){
     const ctx={t0:c.t0,d:c.d,at:c.at}

@@ -12,6 +12,8 @@ import '../template/lib/reel-media.js'
 import '../template/lib/reel-focus.js'
 import '../template/lib/reel-focus-view.js'
 import '../template/lib/reel-presenter.js'
+import '../template/lib/reel-desk.js'
+import '../template/lib/reel-desk-view.js'
 import '../template/lib/reel-presenter-view.js'
 import '../template/lib/reel-recipes.js'
 import '../template/lib/reel.js'
@@ -49,6 +51,7 @@ const synonyms={
  采访:'对话 评论 回复',证据:'来源 资料 摘录 原文 取证',科普:'概念 术语 例子',供应链:'物流 产地 仓库 串联',开场:'问题 设问 反差 开头 悬念',
  结尾:'回扣 收尾 条件 结论',口播:'真人 讲者 人物',历史:'年表 年鉴 时期',地图:'航线 地图',回本:'回收 保本',
  资金流:'资金 方向 出资 传导 资金卡',连剪:'按句连剪 相关视频',小窗:'讲者 圆窗 下讲者',底表:'底表 净额',原图:'原文 定位 资料',利息:'利息 本金',
+ 抽成:'佣金 抽佣 扣佣',费率:'费率 佣金 平台',打平:'保本 销量',合同对比:'原文 对照 条款',截图:'原件 高亮 划线',ai:'token 模型 调用 计费',算力:'token 计费 服务',进度:'完成 计划 交付',偿付:'到期 资金 覆盖',细节:'放大 局部',
  数字:'数值 读数 数字',电商:'销售 单价 订单 优惠券',用户:'转化 复购 客户',对照:'比较 对照 对比',比较:'对照 对比 差额'
 }
 function score(item,q){
@@ -56,14 +59,15 @@ function score(item,q){
  const fields=[item.id,item.label,item.group,item.use,item.example?.title,item.example?.says,item.columns?.map(x=>x.name).join(' ')]
  const text=fields.filter(Boolean).join(' ').toLowerCase()
  if(q===item.id||q===item.label)return 500
- let s=text.includes(q)?80:0
+ const match=w=>w==='ai'?/(?:^|[^a-z])ai(?:$|[^a-z])/.test(text):text.includes(w)
+ let s=match(q)?80:0
  const parts=new Set(q.split(/[\s，。？、,!?和与的]+/u).filter(Boolean))
  for(const [k,words] of Object.entries(synonyms))if(q.includes(k))for(const w of words.split(' '))parts.add(w)
  for(let i=0;i<q.length-1;i++)if(/^[\p{Script=Han}]{2}$/u.test(q.slice(i,i+2)))parts.add(q.slice(i,i+2))
- for(const w of parts)if(text.includes(w))s+=(item.label.includes(w)?6:1)*Math.min(w.length,8)
+ for(const w of parts)if(match(w))s+=(item.label.includes(w)?6:1)*Math.min(w.length,8)
  return s
 }
-export function catalog(type='scenes',q='',limit=250){
+export function catalog(type='scenes',q='',limit=500){
  R.must(Object.hasOwn(registries,type),'选择 '+Object.keys(registries).join(' / '))
  R.must(typeof q==='string'&&q.length<=5000&&Number.isInteger(limit)&&limit>0&&limit<=500,'请输入简短的查询词和正整数条数')
  return Object.values(registries[type]).map(item=>[score(item,q.trim().toLowerCase()),item]).filter(([k])=>k>0).sort(([a],[b])=>b-a)

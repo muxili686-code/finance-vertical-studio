@@ -16,6 +16,55 @@ const t=s=>s.replace(/\s/g,'').replace(/[。，,.！？!?；;]+$/,'')
 const invalid=/[?？]|假设|如果|假如|比如|不一定|可能|预计|大[约概]|约|上下|左右|不到|至少|不再|还没|尚未|多于|少于|超过|低于|最高|最多|并非|将近|将要|或许/
 const risky=/净利润.*经营(?:活动)?现金流|经营(?:活动)?现金流.*净利润|营业收入.*营业成本|总资产.*总负债/
 const absolute=(v)=>typeof v==='number'&&Number.isFinite(v)
+// These phrases state every operand. A prefix, different currency, loose estimate or
+// missing condition keeps the original voice on screen without calculating a new claim.
+const separator='[，,、]?'
+const is='(?:为|是|有)?'
+const percent='(?:百分之'+n+'|'+n+'[%％])'
+const commission=new RegExp('^(?:每单金额|一单|订单金额|每笔订单金额)'+is+n+money+separator+'平台(?:抽佣|佣金率)'+is+percent+'$')
+const coverage=new RegExp('^可动用资金'+is+n+money+separator+'(本月|本周|本季|本季度|本年|今年|本期)到期(?:金额)?'+is+n+money+'$')
+const delivery=new RegExp('^(全年|今年|本月|本季|本季度|本周)?计划交付'+n+'(家|台|件|辆|单|套)'+separator+'(?:实际|已经|已)交付'+n+'(家|台|件|辆|单|套)$')
+const simple=new RegExp('^固定本金'+is+n+money+separator+'年利率(?:从|由)'+percent+'(降到|降至|升到|升至|调整为|变为)'+percent+separator+'(?:按|以)一年单利(?:计算|计息)?$')
+const store=new RegExp('^每(杯|件|单|台|份)(?:售价|单价|卖)?'+is+n+money+separator+'(?:单位|每(?:杯|件|单|台|份))变动成本'+is+n+money+separator+'(每天|每月|每年|每周)固定成本'+is+n+money+'$')
+const accounting=/^(?:每单金额|一单|订单金额|每笔订单金额|可动用资金|固定本金|(?:全年|今年|本月|本季|本季度|本周)?计划交付|每(?:杯|件|单|台|份).+固定成本)/
+function statement(beats,t0,d){
+ const raw=beats.map(b=>b.text).join('')
+ if(d<2.7||invalid.test(raw))return null
+ const line=t(raw)
+ if(!accounting.test(line))return null
+ const emit=(key,title,values,unit,words)=>{
+  const p={scene:'rv-h-'+key,title,data:[values],says:raw,unit}
+  try{R.validate(p)}catch{return null}
+  return point(p,beats,t0,d,words)
+ }
+ let m
+ if((m=line.match(commission))){
+  return emit('commission','每笔结算',[amount(m[1]),amount(m[3]??m[4])],m[2],[m[1]+m[2],m[3]?'百分之':m[4]+(line.endsWith('％')?'％':'%')])
+ }
+ if((m=line.match(coverage))&&m[2]===m[5]){
+  return emit('coverage',m[3]+'到期',[amount(m[1]),amount(m[4])],m[2],['可动用',m[3]+'到期'])
+ }
+ if((m=line.match(delivery))&&m[3]===m[5]){
+  const plan=amount(m[2]),done=amount(m[4])
+  if(Number.isInteger(plan)&&Number.isInteger(done))return emit('target',(m[1]||'')+'交付计划',[done,plan],m[3],['计划',m[4]+m[5]])
+ }
+ if(d>=4.3&&(m=line.match(simple))){
+  const before=amount(m[3]??m[4]),after=amount(m[6]??m[7])
+  if(m[5].startsWith('降')&&before<=after||m[5].startsWith('升')&&before>=after)return null
+  return emit('interest','一年利息差',[amount(m[1]),before,after],m[2],['年利率',m[5]])
+ }
+ if(d>=4.1&&(m=line.match(store))&&same(m[3],m[5],m[8])){
+  if([...line.matchAll(/每([杯件单台份])/g)].some(match=>match[1]!==m[1]))return null
+  const p=emit('breakeven',m[6]+'保本量',[amount(m[2]),amount(m[4]),amount(m[7]),m[1]],m[3],['变动成本',m[6]+'固定成本'])
+  if(!p)return null
+  p.priceFirst=true
+  p.resultAt=Math.max(.805,(p.cues?.[1]??.61)+.12)
+  return p
+ }
+ return null
+}
+const conditioned=(prev='',next='')=>/(?:不是|如果|假如|假设|预计|可能|并非|不等于|假定|比如|例如|大约|或许|不一定|并不是)[\s，,：:]*$/.test(prev)||
+ /^(?:左右|以上|以下|上下|不到|吗|也不对|是错误|并不|不对|并非|是错|还得看|不准确)/.test(next)
 // Protect a whole spoken example across subtitle boundaries. Both dates and
 // the stated difference must exist in the same sentence, and must agree.
 const days='([0-9]{1,4}|[零〇一二两三四五六七八九十百千]{1,9})'
@@ -26,6 +75,20 @@ export function presenterSections(time,doubt=[],warnings=[]){
  const start=i=>i===0?0:beats[i]?.start??duration
  for(let i=0;i<beats.length;i++){
   const first=beats[i].text.replace(/[\s，,、。]/g,'')
+  if(accounting.test(first)||/^每[杯件单台份]/.test(first)){
+   const startAt=start(i),before=groups.at(-1)?.hi??0
+   for(let j=i;j<Math.min(i+4,beats.length);j++){
+    const end=start(j+1),d=end-startAt
+    if(d>12||j>i&&/[。！？?!]$/.test(beats[j-1].text))break
+    const shot=statement(beats.slice(i,j+1),startAt,d)
+    if(!shot)continue
+    if((i>before&&startAt-start(before)<1.5)||(end<duration&&duration-end<1.45))break
+    const skip=conditioned(beats[i-1]?.text,beats[j+1]?.text)||doubt.some(x=>x.at>=startAt-.05&&x.at<end)
+    groups.push({lo:i,hi:j+1,shot:skip?{scene:'rv-h-pause',title:'',data:[],says:shot.says}:shot})
+    i=j;break
+   }
+   continue
+  }
   if(!/^(假设|假如|举个例子|比如|同日起算|从同一天算起|第)/.test(first))continue
   // Do not turn fragments of a negative statement or of an unverified estimate into a claim.
   if(i&&/(不是|并非|不等于|不会|不一定|可能|预计|约|超过|如果|至少)[\s，,]*$/.test(beats[i-1].text))continue
@@ -87,8 +150,15 @@ export function onCamera(p,beats,t0,d,last,uncertain=false){
  const pause=()=>make('pause')
  if(R.catalog[p.scene]?.media)return p
  if(d<1.7||uncertain)return pause()
- if(p.scene==='rv-h-receipt'||p.scene==='rv-h-pause')return p
+ if(p.scene==='rv-h-receipt'||p.scene==='rv-h-pause'||R.catalog[p.scene]?.desk)return p
  if(d>=2.7&&!invalid.test(raw)){
+  const entry=statement(beats,t0,d)
+  if(entry){
+   if(p.start!=null)entry.start=p.start
+   if(p.hero)entry.hero=true
+   return entry
+  }
+  if(accounting.test(line))return pause()
   let m
   if((m=line.match(volume))&&same(m[2],m[4],m[6])&&d>=3.6){
    return make('volume','单位贡献',[['原价',amount(m[1]),'调整后',amount(m[3]),amount(m[5])]],{unit:m[2]},[m[1]+m[2],m[3]+m[4]])||pause()
@@ -148,7 +218,7 @@ export function keepPresenter(parts,time,doubt=[]){
   out.push(onCamera(shot,beats,t0,end-t0,out.at(-1)?.scene,uncertain))
  }
  // Pick the strongest explanatory moment, not the first raw fraction or number.
- const ranked=['volume','receipt','term','rate','unit','cash','share','change','contrast','figure','verdict','question']
+ const ranked=['breakeven','volume','receipt','coverage','interest','commission','target','term','rate','unit','cash','share','change','contrast','figure','verdict','question']
  const hero=ranked.map(key=>out.find(s=>s.scene==='rv-h-'+key)).find(Boolean)||
   out.find(s=>s.hero)||out.find(s=>s.scene!=='rv-h-pause')||out[0]
  for(const s of out)if(s!==hero)delete s.hero

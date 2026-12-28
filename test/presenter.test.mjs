@@ -21,14 +21,14 @@ function timeline(lines,ticks=[0,3,6,10,13]) {
 const sample=key=>example('rv-h-'+key)
 const speaker={src:'live.jpg',w:1080,h:1920,cx:499,cy:698,fh:394}
 const auto=(s,d=5,uncertain=false)=>onCamera({...grounded(s)||{scene:'rv-rest'},says:s},[{text:s,start:0,end:d}],0,d,null,uncertain)
-test('all 22 speaker shots draw deterministically without publishing notes or sample labels',()=>{
+test('all 38 speaker shots draw deterministically without publishing notes or sample labels',()=>{
  const list=Object.entries(R.catalog).filter(([id])=>id.startsWith('rv-h-'))
- assert.equal(list.length,22)
+ assert.equal(list.length,38)
  for(const [key,def] of list){
   const shot={...structuredClone(def.example),source:'仅内部看'}
   const f=R.render(shot,.72,{speaker})
   assert.doesNotMatch(f,/NaN|undefined|Infinity|仅内部看|示意画面/,key)
-  assert.equal(f.includes('live.jpg'),!['rv-h-cut','rv-h-label','rv-h-interval'].includes(key),key)
+  assert.equal(f.includes('live.jpg'),!def.fullFrame&&!['rv-h-cut','rv-h-label','rv-h-interval'].includes(key),key)
   R.render(shot,.11,{speaker})
   assert.equal(R.render(shot,.72,{speaker}),f,key)
   assert.deepEqual(detail(key).sounds,R.events(shot).map(s=>s[0]),key)

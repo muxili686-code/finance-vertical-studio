@@ -143,6 +143,7 @@ const normalize=(s,i)=>{
   })
   if(ex.img&&R.hostIds.has(p.scene.slice(3)))p.img??=ex.img
   const keys=new Set([...Object.keys(ex),'brow','theme','source','zoom','avatar','clip','cues','hero','img','start','seconds','until','_audio','_layers','enter','note','host','_av','prop','axes'])
+  if(p.scene==='rv-h-breakeven'){keys.add('priceFirst');keys.add('resultAt')}
   for(const k of Object.keys(p))must(keys.has(k),'第 '+(i+1)+' 镜不支持字段 '+k)
  }
  return p

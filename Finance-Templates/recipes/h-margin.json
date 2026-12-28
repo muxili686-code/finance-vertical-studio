@@ -1,0 +1,87 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-strip",
+        "title": "",
+        "data": [
+          [
+            "采摘",
+            "采摘"
+          ],
+          [
+            "烘焙",
+            "烘焙"
+          ],
+          [
+            "萃取",
+            "萃取"
+          ]
+        ],
+        "says": "从咖啡豆到一杯咖啡",
+        "cues": [
+          0.29,
+          0.61
+        ]
+      },
+      "seconds": 5.7
+    },
+    {
+      "shot": {
+        "scene": "rv-h-waterfall",
+        "title": "每杯售价",
+        "data": [
+          [
+            20,
+            "原料",
+            7,
+            "履约",
+            3,
+            "渠道",
+            2
+          ]
+        ],
+        "says": "每单20元，扣掉三项成本",
+        "unit": "元",
+        "cues": [
+          0.11,
+          0.69
+        ]
+      },
+      "seconds": 5.6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-breakeven",
+        "title": "每天保本量",
+        "data": [
+          [
+            20,
+            12,
+            2400,
+            "杯"
+          ]
+        ],
+        "says": "每杯贡献8元，每天卖多少杯",
+        "unit": "元",
+        "cues": [
+          0.12,
+          0.58
+        ],
+        "priceFirst": false,
+        "hero": true
+      },
+      "seconds": 5.8
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "这还没有考虑客流波动"
+      },
+      "seconds": 3
+    }
+  ]
+}

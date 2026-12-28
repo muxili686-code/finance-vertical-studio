@@ -1,0 +1,54 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-coverage",
+        "title": "本月到期",
+        "data": [
+          [
+            62,
+            90
+          ]
+        ],
+        "says": "本月到期90万，能覆盖吗",
+        "unit": "万元",
+        "cues": [
+          0.12,
+          0.55
+        ],
+        "hero": true
+      },
+      "seconds": 4.8
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "再算一笔固定本金的利息账"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-interest",
+        "title": "一年利息差",
+        "data": [
+          [
+            100,
+            3.5,
+            3.1
+          ]
+        ],
+        "says": "假设本金一百万元，年利率从百分之三点五降到三点一",
+        "unit": "万元",
+        "cues": [
+          0.1,
+          0.54
+        ]
+      },
+      "seconds": 5.2
+    }
+  ]
+}

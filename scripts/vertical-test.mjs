@@ -17,7 +17,7 @@ try{
   await at('#stage canvas').first().waitFor()
   await at('#group').selectOption('')
  }else await at('#stage img').first().waitFor()
- assert.equal(await at('.tile').count(),231)
+ assert.equal(await at('.tile').count(),247)
  assert.ok((await at('.tile').first().boundingBox()).height>145)
  const checks=await page.evaluate(async()=>{
   let failures=[],frames=0
@@ -44,6 +44,29 @@ try{
  })
  console.log('组件抽帧',checks.frames,JSON.stringify(checks.failures.slice(0,20)))
  assert.deepEqual(checks.failures,[])
+ // Use real phone coordinates. A 1080px hitbox outside the scaled phone cannot be dragged.
+ for(const [key,field] of [['loupe','圆心X'],['pricetag','横坐标'],['wipe','分界比例']]){
+  await click('.tile[data-id="rv-h-'+key+'"]')
+  const marker=await at('#outline .label-drag').boundingBox(),screen=await at('#phone').boundingBox()
+  assert.ok(marker.x>=screen.x-1&&marker.x+marker.width<=screen.x+screen.width+1)
+  const input=page.getByLabel(field,{exact:true}),x=Number(await input.inputValue())
+  const cx=marker.x+marker.width/2,cy=marker.y+marker.height/2
+  await page.mouse.move(cx,cy);await page.mouse.down();await page.mouse.move(cx+14,cy,{steps:6});await page.mouse.up()
+  assert.ok(Number(await input.inputValue())>x,key+' drag')
+  await page.getByText('重置本镜').click()
+  assert.equal(Number(await input.inputValue()),x)
+ }
+ await click('.tile[data-id="rv-h-quote"]')
+ await page.getByRole('button',{name:'框选原文 · 原件',exact:true}).click()
+ const surface=await at('.mark-surface').boundingBox()
+ const y=surface.y+surface.height*.642
+ await page.mouse.move(surface.x+surface.width*.53,y)
+ await page.mouse.down();await page.mouse.move(surface.x+surface.width*.1,y,{steps:5});await page.mouse.up()
+ await page.getByRole('button',{name:'应用划线'}).click()
+ const coordinate=async name=>Number(await page.getByLabel(name,{exact:true}).inputValue())
+ assert.ok(Math.abs(await coordinate('行位置')-.642)<.004)
+ assert.ok(Math.abs(await coordinate('起点')-.10)<.004)
+ assert.ok(Math.abs(await coordinate('终点')-.53)<.004)
  await at('#find').fill('量价演算')
  assert.equal(await at('.tile').count(),1)
  await click('.tile[data-id="rv-price"]')

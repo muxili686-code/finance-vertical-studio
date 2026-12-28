@@ -40,8 +40,9 @@ if(process.argv[3]){
   data.media={}
   for(const [key,v] of Object.entries(media||{})){
    if(!/^[a-zA-Z0-9_-]{1,60}$/.test(key)||!Number.isFinite(v.seconds)||v.seconds<.5||v.seconds>30)throw Error('演示片段配置有误')
-   const mediaFile=path.resolve(base,v.file)
-   const clipVideo=output(['-ss',String(v.start||0),'-i',mediaFile,'-map','0:v:0','-an','-t',String(v.seconds),'-vf',"fps=30,scale='min(iw,588)':-2",'-pix_fmt','yuv420p','-c:v','libx264','-crf','22','-g','8','-movflags','frag_keyframe+empty_moov','-f','mp4','pipe:1'])
+   const mediaFile=path.resolve(base,v.file),previewWidth=v.previewWidth??588
+   if(!Number.isInteger(previewWidth)||previewWidth%2||previewWidth<320||previewWidth>1440)throw Error('预览宽度请用 320 至 1440 之间的偶数')
+   const clipVideo=output(['-ss',String(v.start||0),'-i',mediaFile,'-map','0:v:0','-an','-t',String(v.seconds),'-vf',"fps=30,scale='min(iw,"+previewWidth+")':-2",'-pix_fmt','yuv420p','-c:v','libx264','-crf','22','-g','8','-movflags','frag_keyframe+empty_moov','-f','mp4','pipe:1'])
    const img=output(['-ss',String((v.start||0)+Math.min(v.seconds*.42,1.41)),'-i',mediaFile,'-frames:v','1','-vf',"scale='min(iw,480)':-2",'-q:v','2','-f','image2pipe','-vcodec','mjpeg','pipe:1'])
    data.media[key]={url:'data:video/mp4;base64,'+clipVideo.toString('base64'),poster:'data:image/jpeg;base64,'+img.toString('base64'),file:path.basename(v.file),fileStart:v.start||0,frames:Math.round(v.seconds*30)}
   }

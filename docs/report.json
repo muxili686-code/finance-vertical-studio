@@ -1,0 +1,125 @@
+{
+  "schema": "vertical/1",
+  "name": "ReportRead",
+  "video": "口播.mp4",
+  "theme": "gold",
+  "sound": "auto",
+  "sfxDb": -1,
+  "captions": true,
+  "clips": {
+    "fork": {
+      "file": "仓库.mp4",
+      "start": 0.55,
+      "seconds": 5.3
+    }
+  },
+  "srtText": "1\n00:00:00,000 --> 00:00:01,740\n翻开这份模拟财报\n\n2\n00:00:01,740 --> 00:00:03,833\n毛利率变动2.4个百分点\n\n3\n00:00:03,833 --> 00:00:05,650\n其中有1.9个百分点\n\n4\n00:00:05,650 --> 00:00:07,033\n来自成本重分类\n\n5\n00:00:07,033 --> 00:00:09,090\n这项调整影响利润总额吗？\n\n6\n00:00:09,090 --> 00:00:11,060\n原文写的是不影响\n\n7\n00:00:11,060 --> 00:00:13,133\n经营现金流也没变\n",
+  "shots": [
+    {
+      "scene": "rv-h-proof",
+      "title": "毛利率怎么变的？",
+      "data": [
+        [
+          {
+            "clip": "fork",
+            "x": 0.525
+          },
+          "assets/studio/docpage-sample.png",
+          0.543,
+          0.098,
+          0.484
+        ]
+      ],
+      "cues": [
+        0.16,
+        0.5
+      ],
+      "sfx": [
+        [
+          "xy23_paper",
+          0.12,
+          -3
+        ],
+        [
+          "xy21_pen",
+          0.5,
+          -4
+        ]
+      ]
+    },
+    {
+      "scene": "rv-h-quote",
+      "title": "",
+      "start": "@b03",
+      "data": [
+        [
+          "assets/studio/docpage-sample.png",
+          0.543,
+          0.494,
+          0.784,
+          "重分类影响1.9个百分点"
+        ]
+      ],
+      "cues": [
+        0.071,
+        0.437
+      ],
+      "hero": true,
+      "sfx": [
+        [
+          "xy07_card",
+          0.03,
+          -4
+        ],
+        [
+          "xy21_pen",
+          0.26,
+          -5
+        ]
+      ]
+    },
+    {
+      "scene": "rv-h-filepair",
+      "title": "",
+      "start": "@b05",
+      "data": [
+        [
+          "assets/studio/docpage-sample.png",
+          "成因",
+          0.543,
+          0.5,
+          0.786
+        ],
+        [
+          "assets/studio/docpage-sample.png",
+          "影响",
+          0.642,
+          0.098,
+          0.536
+        ]
+      ],
+      "cues": [
+        0.08,
+        "@b06"
+      ],
+      "sfx": [
+        [
+          "xy23_paper",
+          0.08,
+          -5
+        ],
+        [
+          "xy21_pen",
+          0.598,
+          -4
+        ]
+      ]
+    },
+    {
+      "scene": "rv-h-pause",
+      "title": "",
+      "data": [],
+      "start": "@b07"
+    }
+  ]
+}

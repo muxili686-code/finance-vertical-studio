@@ -26,7 +26,7 @@ async function main(argv){
  case undefined:case 'help':return say(overview())
  case 'doctor':return say(await doctor())
  case 'setup-asr':await installModel();return say(await doctor())
- case 'catalog':return say(key?catalog(key,q,n==null?250:Number(n)):overview())
+ case 'catalog':return say(key?catalog(key,q,n==null?500:Number(n)):overview())
  case 'show':return say(detail(key,q))
  case 'example':{
   const data=catalog('formats').some(x=>x.id===key)?detail(key,'formats').example:recipe(key||'coffee')

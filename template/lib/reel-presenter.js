@@ -12,6 +12,7 @@ const add=(id,label,group,title,fields,data,says,use,seconds,fx='',opts={})=>{
   example:{clip:'cutaway',x:.5,y:.5,fit:'cover',offset:0,speed:1,end:'hold'}}
  R.hostIds.add(name)
 }
+R.addPresenter=add
 const act='真人表达',num='真人算账',mat='真人与证据'
 add('pause','原景留白',act,'','',[],'先把这句话听完','保留表情、手势和完整原声，不挂任何图解。用于铺垫和观点转折。',3)
 add('question','提问与重音',act,'咖啡降价','追问',[['得多卖几杯？']],'降价以后得多卖几杯','短句压在胸前，停顿后手写线标出问题。不要提前给答案。',3.6,'ink')
@@ -52,6 +53,7 @@ R.presenterCompute=p=>{
  if(p.expand!=null)must(['label','inset'].includes(id)&&typeof p.expand==='boolean','展开实拍使用布尔值')
  const short=(...s)=>s.forEach(v=>plain(v,7))
  if(id!=='pause'&&p.title)plain(p.title,14)
+ if(R.catalog[p.scene]?.desk)return R.deskCompute(p)
  const money=()=>must(!/[%％]|百分点|基点/.test(unit),'此处使用金额或数量单位。利率变化请选择百分点组件')
  for(const x of [a,b,c,d,e])if(typeof x==='number'){
   must(!x||Math.abs(x)>=.0001,'请换算单位以便手机显示')

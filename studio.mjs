@@ -15,6 +15,8 @@ import './template/lib/reel-media.js'
 import './template/lib/reel-focus.js'
 import './template/lib/reel-focus-view.js'
 import './template/lib/reel-presenter.js'
+import './template/lib/reel-desk.js'
+import './template/lib/reel-desk-view.js'
 import './template/lib/reel-presenter-view.js'
 import './template/lib/reel-recipes.js'
 const root=path.dirname(fileURLToPath(import.meta.url))
