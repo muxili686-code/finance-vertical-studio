@@ -1,0 +1,18 @@
+{
+  "scene": "rv-h-quote",
+  "title": "",
+  "data": [
+    [
+      "assets/studio/docpage-sample.png",
+      0.543,
+      0.098,
+      0.49,
+      "变动2.4个百分点"
+    ]
+  ],
+  "says": "这里写的是变动二点四个百分点",
+  "cues": [
+    0.13,
+    0.55
+  ]
+}

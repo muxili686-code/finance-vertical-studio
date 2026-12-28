@@ -231,6 +231,50 @@ format('f-files','F · 从官网回到原件','一份官网或新闻、一份原
  focusShot('brief','再看原文里这一行',p.关注点,[[p.原件素材,p.原文纵向位置,p.划线起点,p.划线终点]],4.7,{img:p.关联素材,avatar:true,hero:true}),
  focusShot('screen','最后再核对实际进度',p.追问,[[p.关联素材]],3.4,{avatar:true})
 ])
+// Keep the same terms and amounts across the shot list. A supplied media slot may be
+// either a local image or a clip object. No sample falls back into a user calculation.
+const hShot=(key,says,title,data,settings={})=>shot('h-'+key,says,title,data,settings)
+const hPause=says=>hShot('pause',says,'',[])
+format('h-order','真人 · 订单到贡献额','按同一个订单金额先扣平台佣金，再分项扣除互不重复的单位成本。假定无其他变动成本。',{
+ 商品:'一杯咖啡',商品素材:'萃取',单价:20,抽佣率:10,原料:7,履约:3,单位:'元'
+},p=>{
+ const fee=p.单价*p.抽佣率/100,charge=Math.round(fee*1e4)/1e4
+ if(Math.abs(fee-charge)>.0000001)throw Error('该笔佣金超过四位小数，请换算金额单位')
+ const remain=Math.round((p.单价-charge-p.原料-p.履约)*1e4)/1e4
+ return [
+  hShot('inset','先看'+p.商品+'卖了多少钱','',[[p.商品素材]],{cues:[.08,.8]}),
+  hShot('commission','一单'+fmt(p.单价)+p.单位+'，平台抽佣'+fmt(p.抽佣率)+'%','每笔结算',[[p.单价,p.抽佣率]],{unit:p.单位}),
+  hShot('waterfall','回到原价，佣金只扣一次','每单售价',[[p.单价,'原料',p.原料,'履约',p.履约,'佣金',charge]],{hero:true,unit:p.单位}),
+  hPause('每单贡献'+fmt(remain)+p.单位+'，还没有扣固定成本')
+ ]
+})
+format('h-store','真人 · 变价后的保本量','同一商品两次标价，按现价和本期成本算出保本件数。',{
+ 商品:'美式咖啡',商品素材:'萃取',标价:20,现价:16,单位变动成本:8,固定成本:2400,期间:'每天',数量单位:'杯',金额单位:'元'
+},p=>[
+ hShot('pricetag',p.商品+'从'+fmt(p.标价)+p.金额单位+'变成'+fmt(p.现价)+p.金额单位,p.商品,[[p.商品素材,p.标价,p.现价,.086,.453]],{unit:p.金额单位}),
+ hShot('unit','只看一'+p.数量单位+'扣掉变动成本后还能留下多少','单位贡献',[[p.现价,p.单位变动成本]],{unit:p.金额单位}),
+ hShot('breakeven',p.期间+'固定成本为'+fmt(p.固定成本)+p.金额单位,p.期间+'保本销量',[[p.现价,p.单位变动成本,p.固定成本,p.数量单位]],{unit:p.金额单位,hero:true}),
+ hPause('结果取决于单价、成本和销量能否维持')
+])
+format('h-report','真人 · 原件与两期经营数字','聚焦原件对应行，比较已核实的两期同口径读数。样例只使用原件里的当期数，前期为假设。',{
+ 指标:'主营业务收入',现场素材:'工厂',原件素材:'assets/studio/docpage-sample.png',行位置:.509,左端:.713,右端:.907,前期:'假设上期',本期:'本期',前值:120000,本值:128450,单位:'万元'
+},p=>[
+ hShot('proof','先看原件中的'+p.指标,p.指标,[[p.现场素材,p.原件素材,p.行位置,p.左端,p.右端]]),
+ hShot('yoy',p.前期+fmt(p.前值)+p.单位+'，'+p.本期+fmt(p.本值)+p.单位,p.指标,[[p.前期,p.前值,p.本期,p.本值]],{unit:p.单位,hero:true}),
+ hPause('比较之前先确认统计范围有没有改变')
+])
+format('h-tokens','真人 · AI 单次调用与批量用量','固定同一组输入和输出用量，乘以调用次数后按同一费率重新计算。单价按每百万 token 计。',{
+ 输入量:80000,输出量:12000,每百万输入价:2.5,每百万输出价:10,调用次数:100,单位:'元'
+},p=>{
+ if(!Number.isSafeInteger(p.调用次数)||p.调用次数<1)throw Error('调用次数必须是正整数')
+ const cost=(n,title,says,hero=false)=>hShot('usage',says,title,[[n*p.输入量,n*p.输出量,p.每百万输入价,p.每百万输出价]],{unit:p.单位,...hero?{hero:true}:{}})
+ return [
+  hShot('question','模型调用的输入和输出分别怎么算','同样是 token',[['单价一样吗？']],{cues:[.1,.47]}),
+  cost(1,'单次费用','每百万输入'+fmt(p.每百万输入价)+p.单位+'，每百万输出'+fmt(p.每百万输出价)+p.单位),
+  cost(p.调用次数,fmt(p.调用次数)+'次合计','相同用量调用'+fmt(p.调用次数)+'次',true),
+  hPause('这里只算输入和输出，折扣和缓存另算')
+ ]
+})
 export function expand(key,values){
  if(!Object.hasOwn(formats,key))throw Error('请运行 catalog formats 查看财经组合')
  const f=formats[key]

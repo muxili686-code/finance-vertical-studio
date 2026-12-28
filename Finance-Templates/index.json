@@ -1790,6 +1790,193 @@
       ]
     },
     {
+      "file": "scenes/rv-h-loupe.json",
+      "type": "scenes",
+      "id": "rv-h-loupe",
+      "label": "实拍放大镜",
+      "group": "H · 现场对比",
+      "use": "在已构图的实拍上同步放大一处细节。圆心按手机画幅 0–1 定位，始终指向同一帧。",
+      "seconds": 4.2,
+      "shots": 1,
+      "media": [
+        "现场"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-wipe.json",
+      "type": "scenes",
+      "id": "rv-h-wipe",
+      "label": "左右揭开对照",
+      "group": "H · 现场对比",
+      "use": "一个滑动分界揭开第二张照片或视频。两段影片从同一时刻向前播放，适合相同机位与同口径前后对照。",
+      "seconds": 5.1,
+      "shots": 1,
+      "media": [
+        "左画面",
+        "右画面"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-contact.json",
+      "type": "scenes",
+      "id": "rv-h-contact",
+      "label": "双照片接力",
+      "group": "H · 现场对比",
+      "use": "讲者胸前先后摊开两张照片或视频。第二张进入时才开始播放，适合对照两家公司、产品和产业环节。",
+      "seconds": 5.3,
+      "shots": 1,
+      "media": [
+        "左图",
+        "右图"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-strip.json",
+      "type": "scenes",
+      "id": "rv-h-strip",
+      "label": "三段横片顺次铺开",
+      "group": "H · 现场对比",
+      "use": "三幅横片沿讲述顺序入场。第一段从头播放，第二、三段分别在两个落点启动。",
+      "seconds": 5.7,
+      "shots": 1,
+      "media": [
+        "实拍"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-quote.json",
+      "type": "scenes",
+      "id": "rv-h-quote",
+      "label": "从原件摘出一句",
+      "group": "H · 原件精读",
+      "use": "用真实原件和口播逐字核对。先看行内荧光标记，再把关键短语抽到讲者前。保留限定词和符号。",
+      "seconds": 5.1,
+      "shots": 1,
+      "media": [
+        "原件"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-proof.json",
+      "type": "scenes",
+      "id": "rv-h-proof",
+      "label": "实拍配原文剪报",
+      "group": "H · 原件精读",
+      "use": "现场或相关素材占满画面，把原文对应行铺在下方再划线。两个素材位可换图片、录屏或视频。",
+      "seconds": 5.3,
+      "shots": 1,
+      "media": [
+        "现场",
+        "原件"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-filepair.json",
+      "type": "scenes",
+      "id": "rv-h-filepair",
+      "label": "两处原文同屏核对",
+      "group": "H · 原件精读",
+      "use": "两段原文沿同一基线排版。每行可独立指定原件和高亮范围。适合公告修订、财报前后文与条款核实。",
+      "seconds": 5.9,
+      "shots": 1,
+      "media": [
+        "原件"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-pricetag.json",
+      "type": "scenes",
+      "id": "rv-h-pricetag",
+      "label": "现场划价签",
+      "group": "H · 现场对比",
+      "use": "从实拍上放下挂签。划掉旧价再显示现价与差额。仅用于同一商品的两次报价，坐标为价签左上角。",
+      "seconds": 4.3,
+      "shots": 1,
+      "media": [
+        "商品"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-commission.json",
+      "type": "scenes",
+      "id": "rv-h-commission",
+      "label": "一笔订单扣佣",
+      "group": "H · 单笔生意",
+      "use": "只扣按比例计算的佣金。填百分数 12.5，不填 0.125。保留金额还没有扣其他成本。",
+      "seconds": 4.7,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-waterfall.json",
+      "type": "scenes",
+      "id": "rv-h-waterfall",
+      "label": "单件成本逐项扣除",
+      "group": "H · 单笔生意",
+      "use": "将三项互不重叠的单位变动成本依次扣除。只算贡献额，不推断净利润。",
+      "seconds": 5.6,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-breakeven.json",
+      "type": "scenes",
+      "id": "rv-h-breakeven",
+      "label": "保本销量计数",
+      "group": "H · 单笔生意",
+      "use": "假定单价和单位变动成本固定。保本量向上取整，贡献非正时不显示虚假的销量。固定成本与标题期间一致。可用 priceFirst 按售价、变动成本、固定成本和结果分拍讲解。",
+      "seconds": 5.8,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-usage.json",
+      "type": "scenes",
+      "id": "rv-h-usage",
+      "label": "AI 输入输出计费",
+      "group": "H · 单笔生意",
+      "use": "前两列是实际 token 数，后两列是每百万 token 的各自单价。不含缓存、折扣或其他费用。",
+      "seconds": 5.4,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-target.json",
+      "type": "scenes",
+      "id": "rv-h-target",
+      "label": "计划完成刻度",
+      "group": "H · 财报与资金",
+      "use": "同一口径和期间。沿刻度看目标差距，超过目标时保留超过 100% 的实际值。",
+      "seconds": 4.7,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-yoy.json",
+      "type": "scenes",
+      "id": "rv-h-yoy",
+      "label": "财报两期变化",
+      "group": "H · 财报与资金",
+      "use": "同一口径的两期读数。正基数才计算相对变动，零或负基数仅报告差额。",
+      "seconds": 4.8,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-coverage.json",
+      "type": "scenes",
+      "id": "rv-h-coverage",
+      "label": "到期资金覆盖",
+      "group": "H · 财报与资金",
+      "use": "在同一截止日比较可用金额和到期金额。只算静态差额，不由此判断违约。",
+      "seconds": 4.8,
+      "shots": 1
+    },
+    {
+      "file": "scenes/rv-h-interest.json",
+      "type": "scenes",
+      "id": "rv-h-interest",
+      "label": "利率变动算年息",
+      "group": "H · 财报与资金",
+      "use": "假设本金全年不变，按单利计算年息差。利率按百分数填写，变动按基点显示。",
+      "seconds": 5.2,
+      "shots": 1
+    },
+    {
       "file": "scenes/fx-chapter.json",
       "type": "scenes",
       "id": "fx-chapter",
@@ -3233,6 +3420,87 @@
       ]
     },
     {
+      "file": "formats/h-order.json",
+      "type": "formats",
+      "id": "h-order",
+      "label": "真人 · 订单到贡献额",
+      "group": "财经口播",
+      "use": "按同一个订单金额先扣平台佣金，再分项扣除互不重复的单位成本。假定无其他变动成本。",
+      "seconds": 18.1,
+      "shots": 4,
+      "fields": [
+        "商品",
+        "商品素材",
+        "单价",
+        "抽佣率",
+        "原料",
+        "履约",
+        "单位"
+      ]
+    },
+    {
+      "file": "formats/h-store.json",
+      "type": "formats",
+      "id": "h-store",
+      "label": "真人 · 变价后的保本量",
+      "group": "财经口播",
+      "use": "同一商品两次标价，按现价和本期成本算出保本件数。",
+      "seconds": 17.3,
+      "shots": 4,
+      "fields": [
+        "商品",
+        "商品素材",
+        "标价",
+        "现价",
+        "单位变动成本",
+        "固定成本",
+        "期间",
+        "数量单位",
+        "金额单位"
+      ]
+    },
+    {
+      "file": "formats/h-report.json",
+      "type": "formats",
+      "id": "h-report",
+      "label": "真人 · 原件与两期经营数字",
+      "group": "财经口播",
+      "use": "聚焦原件对应行，比较已核实的两期同口径读数。样例只使用原件里的当期数，前期为假设。",
+      "seconds": 13.1,
+      "shots": 3,
+      "fields": [
+        "指标",
+        "现场素材",
+        "原件素材",
+        "行位置",
+        "左端",
+        "右端",
+        "前期",
+        "本期",
+        "前值",
+        "本值",
+        "单位"
+      ]
+    },
+    {
+      "file": "formats/h-tokens.json",
+      "type": "formats",
+      "id": "h-tokens",
+      "label": "真人 · AI 单次调用与批量用量",
+      "group": "财经口播",
+      "use": "固定同一组输入和输出用量，乘以调用次数后按同一费率重新计算。单价按每百万 token 计。",
+      "seconds": 17.4,
+      "shots": 4,
+      "fields": [
+        "输入量",
+        "输出量",
+        "每百万输入价",
+        "每百万输出价",
+        "调用次数",
+        "单位"
+      ]
+    },
+    {
       "file": "recipes/coffee.json",
       "type": "recipes",
       "id": "coffee",
@@ -3701,6 +3969,56 @@
       "use": "rv-h-window → rv-h-contrast → rv-h-cash → rv-h-verdict",
       "seconds": 16.8,
       "shots": 4
+    },
+    {
+      "file": "recipes/h-evidence.json",
+      "type": "recipes",
+      "id": "h-evidence",
+      "label": "H · 财报两处原文",
+      "group": "镜头组合",
+      "use": "rv-h-question → rv-h-proof → rv-h-quote → rv-h-pause",
+      "seconds": 17,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-pricecut.json",
+      "type": "recipes",
+      "id": "h-pricecut",
+      "label": "H · 从现场看到标价",
+      "group": "镜头组合",
+      "use": "rv-h-contact → rv-h-pricetag → rv-h-pause → rv-h-wipe",
+      "seconds": 17.7,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-margin.json",
+      "type": "recipes",
+      "id": "h-margin",
+      "label": "H · 一杯生意的账",
+      "group": "镜头组合",
+      "use": "rv-h-strip → rv-h-waterfall → rv-h-breakeven → rv-h-pause",
+      "seconds": 20.1,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-repay.json",
+      "type": "recipes",
+      "id": "h-repay",
+      "label": "H · 到期与年息",
+      "group": "镜头组合",
+      "use": "rv-h-coverage → rv-h-pause → rv-h-interest",
+      "seconds": 13,
+      "shots": 3
+    },
+    {
+      "file": "recipes/h-service.json",
+      "type": "recipes",
+      "id": "h-service",
+      "label": "H · AI 调用怎么收费",
+      "group": "镜头组合",
+      "use": "rv-h-question → rv-h-usage → rv-h-pause",
+      "seconds": 12,
+      "shots": 3
     }
   ]
 }

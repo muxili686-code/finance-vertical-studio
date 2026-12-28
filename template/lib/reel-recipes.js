@@ -258,6 +258,25 @@ put('h-ledger','H · 两笔收付款',[
  'h-window',['h-contrast',{title:'先区分两个概念',data:[['现金流','净利润']],says:'现金流与净利润口径不同'}],
  ['h-cash',{hero:true}],['h-verdict',{title:'这两笔合起来',data:[['净流入十四万']],says:'这两笔的净流入是十四万元'}]
 ])
+put('h-evidence','H · 财报两处原文',[
+ ['h-question',{title:'毛利率的变动',data:[['都来自经营吗？']],says:'毛利率的变动都来自经营吗'}],
+ ['h-proof',{says:'先看报表里的分析'}],['h-quote',{hero:true,data:[['assets/studio/docpage-sample.png',.543,.504,.79,'重分类影响1.9个百分点']],says:'其中重分类影响一点九个百分点'}],
+ ['h-pause',{says:'还要进一步核实统计口径'}]
+])
+put('h-pricecut','H · 从现场看到标价',[
+ 'h-contact',['h-pricetag',{hero:true}],['h-pause',{says:'单价变了，其他成本有变化吗'}],
+ ['h-wipe',{data:[['采摘','原料','萃取','成品',.5]],says:'还得看看原料和制作这两环'}]
+])
+put('h-margin','H · 一杯生意的账',[
+ ['h-strip',{says:'从咖啡豆到一杯咖啡'}],['h-waterfall',{title:'每杯售价'}],['h-breakeven',{hero:true}],['h-pause',{says:'这还没有考虑客流波动'}]
+])
+put('h-repay','H · 到期与年息',[
+ ['h-coverage',{hero:true}],['h-pause',{says:'再算一笔固定本金的利息账'}],['h-interest',{says:'假设本金一百万元，年利率从百分之三点五降到三点一'}]
+])
+put('h-service','H · AI 调用怎么收费',[
+ ['h-question',{title:'一次模型调用',data:[['要花多少钱？']],says:'一次模型调用要花多少钱'}],
+ ['h-usage',{hero:true}],['h-pause',{says:'实际账单还要看折扣和缓存'}]
+])
 function prepare(key){
  R.must(R.has(recipes,key),'请使用以下组合名称 '+Object.keys(recipes).join(' / '))
  return structuredClone(recipes[key].shots).map(shot=>({shot,seconds:R.catalog[shot.scene].seconds}))

@@ -41,5 +41,22 @@ function parseSrt(src,duration=Infinity){
 }
 
 
-g.ReelCaptions={id,cue,parseSrt}
+// The standalone preview has no word timestamps until a transcript is imported.
+// Keep currency and percentages intact, prefer a whole clause to an arbitrary midpoint.
+function phraseAt(text,progress){
+ if(!text)return ''
+ const width=s=>[...s].reduce((sum,c)=>sum+(/[0-9,.$% ]/.test(c)?.64:1),0)
+ const line=text.split(/(?<=[，？：])/).map(part=>width(part)<=15.8?part:cue(part,0,1,0).text).join('')
+ if(width(line)<=15.8)return line.replace(/。$/,'')
+ const chunks=[]
+ for(const part of line.split(/(?<=[，？：])/).filter(Boolean)){
+  if(chunks.length&&width(chunks.at(-1)+part)<=15.8)chunks[chunks.length-1]+=part
+  else chunks.push(part)
+ }
+ const pos=Math.max(0,Math.min(line.length-1,Math.floor(progress*line.length)))
+ let end=0
+ for(const chunk of chunks)if((end+=chunk.length)>pos)return chunk.replace(/[，。：]$/,'')
+ return ''
+}
+g.ReelCaptions={id,cue,parseSrt,phraseAt}
 })(globalThis)

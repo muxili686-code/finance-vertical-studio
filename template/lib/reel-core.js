@@ -153,6 +153,7 @@ function events(p,ctx){
    if(p.scene==='rv-h-receipt')times[1]=result
    else times[0]=result
   }
+  if(p.scene==='rv-h-breakeven'&&p.priceFirst)times[1]=g.Reels.resultTime(p,ctx)
   if(p.scene==='rv-f-reel'||p.scene==='rv-h-cut')g.Reels.focusCuts(p,ctx)
   list??=catalog[p.scene].sounds.map((s,i)=>[soundId(s),times[i],i?-1:-3])
  }

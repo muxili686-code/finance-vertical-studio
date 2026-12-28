@@ -1,0 +1,49 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-question",
+        "title": "一次模型调用",
+        "data": [
+          [
+            "要花多少钱？"
+          ]
+        ],
+        "says": "一次模型调用要花多少钱"
+      },
+      "seconds": 3.6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-usage",
+        "title": "单次调用费用",
+        "data": [
+          [
+            80000,
+            12000,
+            2.5,
+            10
+          ]
+        ],
+        "says": "输入8万，输出1.2万",
+        "unit": "元",
+        "cues": [
+          0.11,
+          0.56
+        ],
+        "hero": true
+      },
+      "seconds": 5.4
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "实际账单还要看折扣和缓存"
+      },
+      "seconds": 3
+    }
+  ]
+}
