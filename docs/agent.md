@@ -24,6 +24,8 @@ node agent.mjs setup-asr
 
 ## 一次请求的两种调用
 
+用 [2.2 检索与原件](sourcing.md) 为自动真人任务准备素材。`scout` 先列出检索清单，`render` 搭配 `--find-media local` 读本机素材池。外部检索需在 CLI 中明确使用 `--find-media web`。`vertical_plan` 与 `vertical_render` 均支持 `findMedia` 的 `plan` 和 `local` 模式及素材根目录内的 `pool`。
+
 2.1 可在同一镜按原话组合多份素材。配合 [构图与实拍拆数](composition.md) 查看命名、换片、计算和入场时间。默认启用[真人自动剪辑](editing.md)。需要自动复盘时将原片或自动任务直接传给 `render` / `vertical_render`。`inspect` 和 `vertical_plan` 可以预读 `direction.log`。带 `shots` 的固定镜表不再进行自动调度。
 
 对常规口播，直接执行任意一行。主片需为带原声的 9∶16 视频，支持 MP4、MOV、M4V、MKV、WebM。支持横屏插片。只给 WAV、MP3、M4A、AAC、FLAC、OGG、Opus 时使用声音配图的模式。

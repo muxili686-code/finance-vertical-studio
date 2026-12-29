@@ -41,7 +41,7 @@ const explain=/^(?:因为|原因|换句话说|举个例子|比如|打个比方|�
 const closing=/^(?:所以|说到底|归根结底|也就是说|这(?:才|就)是为什么|总结一下|记住|最后一句|重点是|结论是|说白了|这意味着|关键是|总之|归根到底)/
 const ask=/[？?]|为什么|怎么(?:办|会|算|看|做|来|走|回事|赚钱|可能|理解)|能不能|究竟|到底|要不要|多少|有没有|谁来|哪(?:儿|里|个|家)|是否|吗[。！!]?$/u
 const action=/开工|生产线|工厂|仓库|打包|发货|货船|装运|离港|装机|装箱|入库|送货|送到|出货|配送|下单|结账|门店|咖啡店|开店|萃取|装杯|烘焙|提货|装车|出库|收货|生产|流水线|芯片|机房|服务器|发布会|按下|点击|演示|实测|启动|运行模型/
-const proof=/原件|原文|财报|报表|公告|发布的报告|招股书|年报|季报|半年报|官网|凭证|合同里|合同上|协议里|披露|截图|这张表|这张图|屏幕上|新闻里|订单页|价格表/
+const proof=/原件|原文|财报|报表|公告|发布的报告|招股书|年报|季报|半年报|官网|凭证|合同里|合同上|协议里|披露|截图|这张表|表格下面|表格上|表格里|报告里|表下注|这张图|屏幕上|新闻里|订单页|价格表/
 const number=/\d|百分之|[一二两三四五六七八九十百千万亿]+(?:个亿|[亿万美欧]?元|杯|台|件|倍|%|个百分点|基点|天|成|万|亿)/
 const reveal=/其实|居然|竟然|不等于|并不|还没|没有收到|没钱|没收到|没到账|却|根本没有|反倒|原来|不仅没有/
 const uncertain=/未必|假设|大约|预计|可能|比如|假如|需要核实|传闻|如果|不是说|不一定|不到|超过|左右|并非|大概|不代表|接近|恐怕|或许|约(?!定|束|会|款)|上限|下限|将近|至少|最多|以上|以下|听说/
@@ -98,12 +98,15 @@ function slices(b,marked){
  }
  return out.length?out:[[0,n]]
 }
-function unitsOf(time,doubt,marks,profile){
+function unitsOf(time,doubt,marks,profile,readTogether){
  const out=[],seen=new Set()
  for(const b of time.beats){
   const mark=marks.get(b.id)
   if(mark)seen.add(b.id)
-  for(const [a,k] of slices(b,mark)){
+  // Keep the introduction and the quoted words together in one short
+  // evidence cue. Otherwise neither half can hold a readable excerpt.
+  const documentCue=readTogether?.has(b.id)&&roleOf(b.text)==='evidence'&&b.end-b.start<=9
+  for(const [a,k] of slices(b,mark||documentCue)){
    const start=a?startOf(b,a):b.start,end=k<b.text.length?startOf(b,k):b.end
    const text=b.text.slice(a,k),item={id:b.id,start,end,text,chars:b.chars?.slice(a,k),offset:a,mark,role:mark||roleOf(text)}
    Object.assign(item,breathBoundary(out.at(-1),item,profile))
@@ -275,9 +278,9 @@ function segment(units,lo,hi,duration,pace){
  }
  return parts
 }
-export function readStory(time,direction,doubt=[],warnings=[],profile=null){
+export function readStory(time,direction,doubt=[],warnings=[],profile=null,readTogether=null){
  const {duration}=time,pace=paces[direction.pace]
- const units=unitsOf(time,doubt,direction.marks,profile)
+ const units=unitsOf(time,doubt,direction.marks,profile,readTogether)
  check(units.length>0,'字幕为空')
  const blocks=protectedSpans(units,duration,doubt,warnings)
  const sections=[]

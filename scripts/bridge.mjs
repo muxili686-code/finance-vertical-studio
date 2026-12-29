@@ -14,6 +14,8 @@ const tool=(name,description,properties={},required=[],readOnly=true)=>({
 })
 const type={type:'string',enum:Object.keys(counts)}
 const job={type:'object',description:'竖屏任务。只提供 video 时自动转写和编排。路径相对素材根目录，可选 srt、shots、voice、name、brand、size、images、clips、library、broll、corrections。',properties:{
+ findMedia:{type:'string',enum:['off','plan','local'],description:'按口播列检索清单或在允许的素材根目录筛选。联网仅在命令行显式开启。'},
+ pool:{type:'string',description:'stock/1 素材池 JSON。未指定时 local 读取素材根目录 stock.private.json。'},
  video:{type:'string'},voice:{type:'string'},srt:{type:'string'},srtText:{type:'string'},name:{type:'string'},recipe:{type:'string'},format:{type:'string'},values:{type:'object'},
  size:{type:'integer',enum:[720,1080]},theme:{type:'string',enum:['gold','jade','blue']},brand:{type:'string'},
  direction:{type:'object',additionalProperties:false,description:'自动真人编排。默认 balanced。可按字幕编号指定转折、揭晓或留白。',properties:{
@@ -88,7 +90,7 @@ export function serve(base){
   try{
    if(method==='initialize'){
     initialized=true
-    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'2.1.0'},capabilities:{tools:{listChanged:false}}})
+    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'2.2.0'},capabilities:{tools:{listChanged:false}}})
    }
    if(method==='ping')return reply({})
    if(!initialized)return error(id,-32002,'Initialize first')

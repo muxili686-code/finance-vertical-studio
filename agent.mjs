@@ -18,7 +18,7 @@ async function main(argv){
  for(let i=0;i<argv.length;i++){
   if(!argv[i].startsWith('--')){args.push(argv[i]);continue}
   const k=argv[i].slice(2)
-  if(!['out','size','root','srt','name','sound','theme','brand','language','sfx-db','library','pace','media-mode'].includes(k)||!argv[i+1]||argv[i+1].startsWith('--'))throw Error('请检查参数 --'+k)
+  if(!['out','size','root','srt','name','sound','theme','brand','language','sfx-db','library','pace','media-mode','pool','find-media','when','mark','selector'].includes(k)||!argv[i+1]||argv[i+1].startsWith('--'))throw Error('请检查参数 --'+k)
   opts[k]=argv[++i]
  }
  const [action,key,q,n]=args
@@ -33,6 +33,7 @@ async function main(argv){
   if(opts.out){fs.writeFileSync(opts.out,JSON.stringify(data,null,2)+'\n',{flag:'wx'});return say({saved:path.resolve(opts.out)})}
   return say(data)
  }
+ case 'capture':return say(await (await import('./scripts/stock-page.mjs')).captureArticle(key,opts))
  case 'library':{
   const folder=path.resolve(key||'.'),data=buildLibrary(folder)
   if(opts.out){
@@ -46,7 +47,7 @@ async function main(argv){
  }
  case 'mcp-config':return say({mcpServers:{'vertical-studio':{command:process.execPath,args:[script,'mcp','--root',path.resolve(opts.root||root)]}}})
  case 'mcp':return (await import('./scripts/bridge.mjs')).serve(path.resolve(opts.root||root))
- case 'render':case 'inspect':case 'validate':{
+ case 'render':case 'inspect':case 'validate':case 'scout':{
   if(!key)throw Error('请给出视频、音频、SRT 或 JSON 任务文件路径')
   const {job,dir}=openJob(key)
   for(const k of ['name','theme','brand','language','sound'])if(opts[k])job[k]=opts[k]
@@ -56,8 +57,18 @@ async function main(argv){
   if(opts['sfx-db'])job.sfxDb=Number(opts['sfx-db'])
   if(opts.srt)job.srt=path.resolve(opts.srt)
   if(opts.library)job.library=path.resolve(opts.library)
-  if(action==='render')return say(await render(job,{dir,out:opts.out,onProgress:m=>process.stderr.write(m)}))
-  const plan=await compile(job,{dir})
+  if(opts.pool)job.pool=path.resolve(opts.pool)
+  if(opts['find-media'])job.findMedia=opts['find-media']
+  else if(action==='scout')job.findMedia=opts.pool?'local':'plan'
+  const options={dir,allowStockNetwork:opts['find-media']==='web',onProgress:m=>process.stderr.write(m)}
+  if(action==='render')return say(await render(job,{...options,out:opts.out}))
+  const plan=await compile(job,options)
+  if(action==='scout'){
+   if(!plan.sourcing)throw Error('请使用 --find-media plan、local 或 web')
+   const report={...plan.sourcing,shots:summary(plan).shots.map(({n,scene,start,seconds})=>({n,scene,start,seconds}))}
+   if(opts.out)fs.writeFileSync(path.resolve(opts.out),JSON.stringify(report,null,2)+'\n',{flag:'wx'})
+   return say(report)
+  }
   if(action==='inspect'&&opts.out){
    const dest=path.resolve(opts.out)
    fs.writeFileSync(dest,JSON.stringify(editable(plan,job,path.dirname(dest)),null,2)+'\n',{flag:'wx'})

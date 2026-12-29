@@ -202,7 +202,7 @@ window.KIT_VERT={S,V,HOST,PAT,CC,ccard,topOf,ARCS,W,H,ZH,A,plain,pop,times,fitH,
    HOST.on=true;
   }
   // 字幕一行放不下的句子：竖屏一行 12–14 个字
-  for(const b of K.F.T.beats??[])for(const part of String(b.text).split(/(?<=[，？：])/))if(plain(part).replace(/[，。？：]$/,'').length>15)K.warns.push(`句子 ${b.id} 里「${part}」有 ${part.length} 个字，竖屏字幕一行放不下（12–14 个字）：文案里加个逗号拆开`);
+  for(const b of K.F.T.beats??[])for(const part of String(b.text).split(/(?<=[，？：。；！、])/))if(plain(part).replace(/[，。？：]$/,'').length>15)K.warns.push(`句子 ${b.id} 里「${part}」有 ${part.length} 个字，竖屏字幕一行放不下（12–14 个字）：文案里加个逗号拆开`);
   const film0=K.film;
   K.film=async list=>{
    const out=await film0(window.FinanceFX?.resolve?.(list)??list);

@@ -92,6 +92,8 @@ export function overview(){
   'node agent.mjs render speech.mp4 [--srt speech.srt] [--out done.mp4]',
   'node agent.mjs inspect speech.mp4 [--pace calm|balanced|brisk|classic] [--out draft.json]',
   'node agent.mjs catalog scenes 利润 8','node agent.mjs show rv-price',
+  'node agent.mjs capture <https-url> --when 口播词 --mark 网页原文 --out evidence.json',
+  'node agent.mjs scout speech.mp4','node agent.mjs render speech.mp4 --find-media local [--pool stock.private.json]','node agent.mjs render speech.mp4 --find-media web',
   'node agent.mjs catalog scenes 视频','node agent.mjs render speech.mp4 --library 素材目录 [--media-mode auto|single]','node agent.mjs library 素材目录 --out materials.json',
   'node agent.mjs render speech.mp4 --library materials.json','node agent.mjs catalog formats','node agent.mjs show cashflow formats','node agent.mjs example earnings','node agent.mjs validate job.json',
   'node agent.mjs render job.json [--size 720|1080] [--out video.mp4]',

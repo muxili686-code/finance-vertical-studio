@@ -4,9 +4,11 @@
 
 ![门店拆账中使用的相关视频、双片对照、保本线与结论](docs/vertical.jpg)
 
-[多素材与实拍拆数](docs/composition.md) · [自动剪辑与逐镜复盘](docs/editing.md) · [交付清单](docs/delivery.md) · [联动选题](docs/linked.md) · [真人模板索引](Finance-Templates/presenter-index.csv) · [全部可调用模板](Finance-Templates/index.json) · [65 个音效](docs/vertical-index.md#sounds)
+[按口播找素材](docs/sourcing.md) · [多素材与实拍拆数](docs/composition.md) · [自动剪辑与逐镜复盘](docs/editing.md) · [交付清单](docs/delivery.md) · [联动选题](docs/linked.md) · [真人模板索引](Finance-Templates/presenter-index.csv) · [全部可调用模板](Finance-Templates/index.json) · [65 个音效](docs/vertical-index.md#sounds)
 
 ## 真人口播
+
+2.2 可以用 `node agent.mjs scout 口播.mp4` 获取检索清单。`render` 加 `--find-media local` 查本地素材池，加 `--find-media web` 允许用预设主题词补充公开素材。`capture` 把已核对的公开网页原话做成可直接匹配的原件图。具体事件和金额要回到对应材料。见[自动找素材](docs/sourcing.md)。
 
 2.1 增加 30 个真人镜头、15 个四镜组合、10 套联动选题。给 Agent 一段原片和一批资料，就能按原话把两三份素材放到同一镜。数字和原件的落点由已核对的信息决定。没有可用材料时保留真人。
 
