@@ -101,7 +101,7 @@ export function readLibrary(file,options={}){
  const clips=Object.fromEntries(Object.entries(data.clips||{}).map(([k,v])=>[k,typeof v==='string'?full(v):{...v,file:full(v.file)}]))
  return {...data,images,clips}
 }
-function rule(s,anchor=false){
+export function mediaRule(s,anchor=false){
  must(object(s)&&Object.keys(s).every(k=>['when','image','clip','shot','layout','maxUses','allowAdjacent'].includes(k)),'请检查 broll 规则字段')
  const when=Array.isArray(s.when)?s.when:[s.when]
  must(when.length>0&&when.length<=24,'每条规则需要 1 到 24 个口播词')
@@ -128,7 +128,7 @@ function rule(s,anchor=false){
 }
 export function insertMedia(shots,rules,hasHost,anchor=false){
  must(Array.isArray(rules)&&rules.length<=1000,'broll 需要最多 1000 条素材规则')
- const pool=rules.map(s=>rule(s,anchor)),hits=[]
+ const pool=rules.map(s=>mediaRule(s,anchor)),hits=[]
  let last=-2
  const result=shots.map((shot,i)=>{
   if(!['rv-rest','rv-cueword','rv-aside','rv-bookmark','rv-hook','rv-answer'].includes(shot.scene))return shot

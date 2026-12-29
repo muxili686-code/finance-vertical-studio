@@ -85,7 +85,7 @@ export const lookup=scene=>Object.hasOwn(scenes,scene)?scenes[scene]:null
 export function overview(){
  return {schema:'vertical/1',counts,themes:Object.keys(R.themes),commands:[
   'node agent.mjs render speech.mp4 [--srt speech.srt] [--out done.mp4]',
-  'node agent.mjs inspect speech.mp4 [--out draft.json]',
+  'node agent.mjs inspect speech.mp4 [--pace calm|balanced|brisk|classic] [--out draft.json]',
   'node agent.mjs catalog scenes 利润 8','node agent.mjs show rv-price',
   'node agent.mjs catalog scenes 视频','node agent.mjs render speech.mp4 --library 素材目录','node agent.mjs library 素材目录 --out materials.json',
   'node agent.mjs render speech.mp4 --library materials.json','node agent.mjs catalog formats','node agent.mjs show cashflow formats','node agent.mjs example earnings','node agent.mjs validate job.json',

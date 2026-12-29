@@ -11,8 +11,9 @@ R.drawDesk=function(id,e,host){
  const dur=env.ctx?.d||R.catalog[p.scene].seconds
  const pop=(t,n=.36)=>ease((u-t)*dur/n)
  const smooth=(t,n)=>{const k=clamp((u-t)*dur/n);return k*k*(3-2*k)}
- const hit=(t,n=.36)=>pop(Math.max(0,t-.5*n/dur),n)
- const enter=pop(0,.31),first=hit(one),last=hit(two)
+ const hit=(t,n=.36)=>p.spoken?pop(t,Math.min(n,.21)):pop(Math.max(0,t-.5*n/dur),n)
+ const read=(i,defaultK)=>p.reads?hit(p.reads[i]):defaultK
+ const enter=pop(0,.31),first=hit(one),last=hit(p.reads?.at(-1)??two)
  const between=t=>one+(two-one)*t
  const paper='#fffaf0',carbon='#202628',sub='#655f56',red='#ab3126',white='#fffdf7'
  const accent=({blue:'#9edaef',jade:'#9ee4bf',gold:'#ffdc83'})[p.theme]||'#ffdc83'
@@ -94,7 +95,7 @@ R.drawDesk=function(id,e,host){
   const rows=[['期初',a],['新签',b],['取消',-c],['完成',-d]]
   const total=Math.max(a+b,1e-7)
   const body=rows.map(([k,n],i)=>{
-   const t=hit(between([0,.24,.49,.72][i]),.27)
+   const t=read(i,hit(between([0,.24,.49,.72][i]),.27))
    const y=951+i*79,amount=(i===0||n===0?'':n>0?'+':'−')+nval(Math.abs(n))
    const w=Math.abs(n)/total*273*t
    const lineX=i<2?265:538-w
@@ -107,14 +108,14 @@ R.drawDesk=function(id,e,host){
   const payments=R.contractPayments(a,b,c),names=['首款','进度款','尾款']
   const heading=T(p.title,31,17,421,48,carbon,'left',790)+num('共 '+nval(a),462,14,367,52)+rect(30,99,802,3,carbon)
   const parts=payments.map(([pct,amt],i)=>{
-   const y=125+97*i,k=i===0?first:i===1?hit(between(.5)):last
+   const y=125+97*i,k=i===0?read(1,first):i===1?read(2,hit(between(.5))):last
    const label=T(names[i],33,y,191,47,i===2?mark:carbon,'left',735)
    const ratio=num(N(pct)+'%',220,y,201,48,sub)
    const value=num(nval(amt),443,y-11,381,62,i===2?mark:carbon)
    return reveal(k,label+ratio+value+(i<2?dash(30,y+79,799):rule(471,y+75,331,k)),7)
   }).join('')
   const ticket=slip(74,955,866,436,heading+parts)
-  return finish(turn(enter,ticket+tape(611,938,5),507,1172,-1.6,48),'paper')
+  return finish(turn(read(0,enter),ticket+tape(611,938,5),507,1172,-1.6,48),'paper')
  }
  case 'milestones':{
   const spans=R.deliveryDays(r),sameYear=r.every(([,s])=>s.slice(0,4)===r[0][1].slice(0,4))
@@ -136,17 +137,18 @@ R.drawDesk=function(id,e,host){
   const columns=Math.min(18,b)
   const n=Math.min(1,c/b)
   const amount=light(p.title,74,964,437,48,white,'left',675)+light(nval(a),489,939,429,72,white,'right',790)
-  const rail=rect(75,1080,839,61,'#fdf7de42',2)+rect(75,1080,n*839*first,61,accent,2)
+  const filled=read(2,first)
+  const rail=rect(75,1080,839,61,'#fdf7de42',2)+rect(75,1080,n*839*filled,61,accent,2)
   const gaps=b<=columns?Array.from({length:b-1},(_,i)=>rect(74+839*(i+1)/b,1077,5,68,'#2e3834')).join(''):''
   const used=light('已用 '+N(c)+' 个月',76,1180,404,47,white,'left',650)
   const left=light('剩 '+N(b-c)+' 个月',504,1180,409,47,white,'right',650)
-  return finish(reveal(enter,amount)+reveal(first,rail+gaps+used+left)+footer(result[0],result[1]))
+  return finish(reveal(read(0,enter),amount)+reveal(read(1,first),rail+gaps)+reveal(filled,used+left)+footer(result[0],result[1]))
  }
  case 'renewal':{
   const toRow=(label,v,k,i)=>reveal(k,T(label,30,26+i*119,171,47,sub)+num(nval(v),201,9+i*119,299,74,carbon))
-  const bill=slip(76,986,532,259,toRow('到期',a,enter,0)+dash(30,124,466)+toRow('续约',b,first,1))
+  const bill=slip(76,986,532,259,toRow('到期',a,enter,0)+dash(30,124,466)+toRow('续约',b,read(1,first),1))
   const added=slip(644,991,275,246,T('另有新签',12,35,251,42,sub,'center')+T(nval(c),13,99,249,65,mark,'center',825),'background:#f7dfaf;')
-  return finish(turn(enter,bill,340,1110,-1.3,58)+turn(hit(between(.61)),added,784,1105,4,42,54)+footer(p.title,result[1]))
+  return finish(turn(read(0,enter),bill,340,1110,-1.3,58)+turn(read(2,hit(between(.61))),added,784,1105,4,42,54)+footer(p.title,result[1]))
  }
  case 'loupe':{
   const cx=b*W,cy=c*H
@@ -228,7 +230,7 @@ R.drawDesk=function(id,e,host){
   const split=673,paperH=383
   const tooth=E(split-12,0,24,paperH,'','background:radial-gradient(circle at 12px 12px,#3e291d52 4px,transparent 4.8px);background-size:24px 24px;')
   const line1=T(p.title,32,23,319,47,carbon,'left',810)+num(nval(a),340,19,292,49,carbon)+dash(32,101,599)
-  const line2=T('佣金率',32,125,205,43,sub)+reveal(hit(between(.78)),num(N(b)+'%',277,109,357,61))
+  const line2=T('佣金率',32,125,205,43,sub)+reveal(read(1,hit(between(.78))),num(N(b)+'%',277,109,357,61))
   const line3=rect(30,214,600,3,carbon)+reveal(last,T(result[0],33,265,226,52,carbon)+num(result[1],240,232,389,84,mark))
   const left=slip(72,1005,split,paperH,line1+line2+line3+tooth)
   const stub=slip(72+split,1005,219,paperH,T('佣金',16,75,188,52,mark,'center',830)+rule(44,149,132,1)+reveal(last,T(feeText,11,178,197,60,carbon,'center',840)),'background:#ffebc0;')
@@ -263,7 +265,7 @@ R.drawDesk=function(id,e,host){
    const item=(label,v,i)=>light(label,72,987+i*158,214,45,white,'left',640)+light(v,290,972+i*157,632,75,white,'right',810)
    const lines=rect(71,959,853,2,'#faf6e1aa')+rect(71,1112,853,2,'#faf6e1aa')
    const swap=smooth(two,Math.min(.26,(1-two)*dur*.5)),answer=pop(R.resultTime(p,env.ctx),.26)
-   const initial=item('每'+d+'售价',nval(a),0)+reveal(first,item('变动成本',nval(b),1))
+   const initial=reveal(read(0,enter),item('每'+d+'售价',nval(a),0))+reveal(first,item('变动成本',nval(b),1))
    const later=item('每'+d+'贡献',contribution,0)+item('固定成本',nval(c),1)
    return finish(reveal(enter,lines+reveal(1-swap,initial,-42)+reveal(swap,later,42))+turn(answer,target,493,1320,-1.4,46))
   }
@@ -285,7 +287,7 @@ R.drawDesk=function(id,e,host){
   const flag=rect(tip-2,y-31,5,86,white,2)+dot(tip,y-28,white,8)
   return finish(mast()+reveal(first,rail+ticks+flag,0)+reveal(last,light(result[0],74,1090,219,53)+show)+
    reveal(first,light('目标 '+nval(b),75,1321,386,46,white,'left',690))+
-   reveal(last,light('实际 '+nval(a),477,1321,442,46,accent,'right',740)))
+   reveal(read(1,last),light('实际 '+nval(a),477,1321,442,46,accent,'right',740)))
  }
  case 'yoy':{
   const width=866
@@ -303,16 +305,16 @@ R.drawDesk=function(id,e,host){
   const width=(Rx-L)*last
   const band=rect(x,y,w,62,'#ffffff31',1)+rect(x,y,(L-x)*first,62,'#fff5da',1)+
    rect(L,y,width,62,a<b?'repeating-linear-gradient(-55deg,#fca989 0 11px,#9c5544 11px 18px)':accent,1)
-  return finish(label('可动用',a,74,first)+label(p.title||'本期到期',b,514,hit(between(.56)))+reveal(first,band)+
+  return finish(label('可动用',a,74,first)+label(p.title||'本期到期',b,514,read(1,hit(between(.56))))+reveal(first,band)+
    reveal(last,rect(L-2,y-12,4,85,white,2))+footer(result[0],result[1]))
  }
  case 'interest':{
   const bp=round((c-b)*100)
   const pair=light(N(b)+'%',72,1020,351,111,white,'left',785)+
-   reveal(last,light(N(c)+'%',548,1020,366,111,accent,'right',810)+svg(path('M421 1096 H535 L506 1071 M535 1096 L506 1121',white,7,last)),0)
+   reveal(read(2,last),light(N(c)+'%',548,1020,366,111,accent,'right',810)+svg(path('M421 1096 H535 L506 1071 M535 1096 L506 1121',white,7,last)),0)
   const base=light('本金 '+nval(a),73,949,472,44,white,'left',665)+light('单利 · 本金不变',562,958,354,37,white,'right',600)
   const bpText=bp===0?'利率不变':S(bp)+' 个基点'
-  return finish(reveal(enter,base)+reveal(first,pair)+reveal(last,light(bpText,76,1187,840,46,accent,'right',745))+footer(p.title||result[0],result[1]))
+  return finish(reveal(read(0,enter),base)+reveal(read(1,first),pair)+reveal(last,light(bpText,76,1187,840,46,accent,'right',745))+footer(p.title||result[0],result[1]))
  }
  default:throw Error('未实现的真人场景 '+id)
  }

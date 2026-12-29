@@ -13,6 +13,12 @@ import {positionHost} from './framing.mjs'
 import {makeMasks,hasSegmenter,maskFrames} from './matte.mjs'
 import {readLibrary,insertMedia,usedMedia} from './materials.mjs'
 import {expand} from './formats.mjs'
+import {measureSpeech,decodeSpeech} from './cadence.mjs'
+import {directions} from './story.mjs'
+import {direct} from './auto-edit.mjs'
+import {graphicCaptions} from './graphic-captions.mjs'
+import {makeReview} from './review.mjs'
+import {planAccents,recordAccents} from './accents.mjs'
 
 export const root=fileURLToPath(new URL('../',import.meta.url))
 const projects=path.join(root,'projects')
@@ -83,7 +89,7 @@ export function openJob(file){
  const name=path.parse(f).name.replace(/[^\p{L}0-9_-]/gu,'_').slice(0,44)||'episode'
  return {job:simple?{name,[simple]:f}:hydrateJob(read(f)),dir:path.dirname(f)}
 }
-const allowedJob=new Set(['schema','name','video','voice','srt','srtText','language','recipe','shots','brand','theme','host','sound','sfxDb','images','clips','size','corrections','captions','autoFrame','format','values','library','broll','speakerFirst'])
+const allowedJob=new Set(['schema','name','video','voice','srt','srtText','language','recipe','shots','brand','theme','host','sound','sfxDb','images','clips','size','corrections','captions','autoFrame','format','values','library','broll','speakerFirst','direction','captionBreaks'])
 function validateBase(job){
  must(isObject(job),'需要任务 JSON')
  for(const k of Object.keys(job))must(allowedJob.has(k),'未知任务字段 '+k)
@@ -100,6 +106,7 @@ function validateBase(job){
  must(job.sfxDb==null||Number.isFinite(job.sfxDb)&&job.sfxDb>=-40&&job.sfxDb<=6,'全片音效增益为 −40 到 +6 dB')
  must(job.captions==null||typeof job.captions==='boolean','captions 只接受布尔值')
  if(job.speakerFirst!=null)must(typeof job.speakerFirst==='boolean','speakerFirst 需要布尔值')
+ if(job.direction!==undefined)must(!job.shots&&!job.format&&!job.recipe&&job.speakerFirst!==false,'direction 仅适用于自动真人编排，请移除指定镜头、组合或 speakerFirst:false')
  if(job.autoFrame!=null)must(typeof job.autoFrame==='boolean','autoFrame 只接受布尔值')
  if(job.brand!=null)plain(job.brand,25,true)
  if(job.host!=null){
@@ -115,6 +122,22 @@ function validateBase(job){
  if(job.broll)must(!job.shots&&!job.recipe&&!job.format,'broll 用于自动编排，已指定镜头时请直接填写素材位')
  if(job.images!=null)must(isObject(job.images),'images 是目标文件名到本地文件路径的对照')
  if(job.clips!=null)must(isObject(job.clips),'clips 是素材名到片段配置的对照')
+}
+function applyCaptionBreaks(time,breaks){
+ if(breaks===undefined)return
+ must(isObject(breaks),'captionBreaks 使用字幕编号作为键')
+ const beats=new Map(time.beats.map(b=>[b.id,b]))
+ for(const [id,rows] of Object.entries(breaks)){
+  const b=beats.get(id)
+  must(b&&Array.isArray(rows)&&rows.length>0&&rows.length<b.text.length,'请检查 captionBreaks 中的字幕 '+id)
+  let offset=0,at=b.start
+  for(const row of rows){
+   must(Array.isArray(row)&&row.length===2&&Number.isInteger(row[0])&&row[0]>offset&&row[0]<b.text.length&&
+    !/[\uD800-\uDBFF]/.test(b.text[row[0]-1])&&Number.isFinite(row[1])&&row[1]>at&&row[1]<b.end,'请检查第 '+id+' 条字幕的分段时间')
+   ;[offset,at]=row
+  }
+ }
+ if(Object.keys(breaks).length)time.captionBreaks=breaks
 }
 function checkMedia(p,images,clips){
  if(typeof p==='string'){
@@ -143,14 +166,19 @@ const normalize=(s,i)=>{
   })
   if(ex.img&&R.hostIds.has(p.scene.slice(3)))p.img??=ex.img
   const keys=new Set([...Object.keys(ex),'brow','theme','source','zoom','avatar','clip','cues','hero','img','start','seconds','until','_audio','_layers','enter','note','host','_av','prop','axes'])
+  if(R.catalog[p.scene]?.presenter||['rv-cash','rv-gross','rv-debt'].includes(p.scene)){keys.add('spoken');keys.add('reads')}
+  if(p.scene==='rv-h-pause')keys.add('push')
+  if(p.scene==='rv-h-cut')keys.add('cutIn')
   if(p.scene==='rv-h-breakeven'){keys.add('priceFirst');keys.add('resultAt')}
   for(const k of Object.keys(p))must(keys.has(k),'第 '+(i+1)+' 镜不支持字段 '+k)
  }
  return p
 }
-function prepareAudio(shots,time,job){
+function prepareAudio(shots,time,job,direction,profile){
  const mode=job.sound??'smart',at=timer(time),volume=job.sfxDb??(job.video||job.voice?-5:0)
  const before=ReelMix.schedule(shots,time.duration,at)
+ const planned=direction&&mode==='smart'?planAccents(before,direction,profile):null
+ const gain=db=>+Math.min(9,Math.max(-48,db+volume)).toFixed(6)
  let previous=-Infinity,lastId=''
  for(const [i,q] of before.plan.entries()){
   const p=q.shot,ctx={at,t0:q.t0,d:q.seconds}
@@ -162,17 +190,23 @@ function prepareAudio(shots,time,job){
   }catch(e){throw Error('第 '+(i+1)+' 镜 '+p.scene+' · '+e.message)}
   const manual=p._audio!=null
   if(mode==='off'){p._audio=[];continue}
+  if(planned?.has(i)){
+   p._audio=planned.get(i).map(([id,k,db])=>[id,k,gain(db)])
+   continue
+  }
   const data=before.cues.filter(e=>e.shot===i+1)
   const rows=[]
   for(const [j,c] of data.entries()){
    if(!manual&&mode==='smart'&&(c.t-previous<1.05||c.id===lastId&&c.t-previous<3.5||q.seconds<3.3&&j===0&&data.length>1))continue
-   const db=Math.min(9,Math.max(-48,c.db+volume))
+   const db=gain(c.db)
    const instant=manual&&!p.scene.startsWith('xy-')?p._audio[j][1]:+Math.min(.9999999,Math.max(0,(c.t-q.t0)/q.seconds)).toFixed(7)
    rows.push([c.id,instant,db]);lastId=c.id;previous=c.t
   }
   p._audio=rows
  }
- return ReelMix.schedule(shots,time.duration,at)
+ const output=ReelMix.schedule(shots,time.duration,at)
+ recordAccents(direction,output,mode)
+ return output
 }
 export async function compile(input,options={}){
  const job=hydrateJob(input)
@@ -184,6 +218,10 @@ export async function compile(input,options={}){
  const images=Object.create(null),clips=Object.create(null),insertions=[]
  const library=job.library?readLibrary(resolve(job.library,dir,options.allowRoot,/\.json$/i,true),{exclude:video}):null
  let parts=job.format?expand(job.format,job.values):job.recipe?recipe(job.recipe).shots:job.shots
+ const prefs=directions(job.direction)
+ const speaker=!!(video||job.direction)&&job.speakerFirst!==false
+ const active=speaker&&!parts&&prefs.pace!=='classic'
+ let direction=null,profile=null
  let duration=media?details(media,!!video):undefined,beats,origin='script'
  const warnings=[],uncertain=[]
  if(job.recipe)warnings.push('当前为内置虚构组合，正式口播请按稿件改数据和来源。')
@@ -191,7 +229,8 @@ export async function compile(input,options={}){
   const content=job.srt?fs.readFileSync(file(job.srt,/\.srt$/i),'utf8'):job.srtText
   beats=parseSrt(content,duration??Infinity);duration??=beats.at(-1).end;origin='srt'
  }else if(media){
-  beats=await transcribe(media,duration,{language:job.language,allowDownload:options.allowDownload!==false,uncertain})
+  beats=await transcribe(media,duration,{language:job.language,allowDownload:options.allowDownload!==false,uncertain,
+   onAudio:active?(samples,rate)=>{profile=measureSpeech(samples,rate)}:undefined})
   origin='asr';warnings.push('使用本地识别结果，重点回听人名、公司、金额和百分比。')
  }else{
   must(parts?.length,'需要视频、语音、字幕、组合名或镜头列表')
@@ -211,18 +250,30 @@ export async function compile(input,options={}){
   return s===b.text?b:cue(s,b.start,b.end,i)
  })
  const time={beats,duration,fps:30,inserts:[],pre:0}
+ if(job.captionBreaks!==undefined){
+  must(job.shots&&(job.srt||job.srtText),'captionBreaks 用于可编辑工程，请同时提供镜头和字幕')
+  applyCaptionBreaks(time,job.captionBreaks)
+ }
  const automatic=!parts
  if(!parts){
-  const sections=video&&job.speakerFirst!==false?presenterSections(time,uncertain,warnings):[]
-  parts=selectShots(time,!!video,sections)
   const rules=[...(job.broll||[]),...(library?.broll||[])]
   if(library&&!rules.length)warnings.push('素材库没有可用的匹配规则，已保留原编排。')
-  if(rules.length){
-   const selection=insertMedia(parts,rules,!!video,!!video&&job.speakerFirst!==false)
-   parts=selection.shots;insertions.push(...selection.hits)
-   if(!insertions.length)warnings.push('素材库未匹配到合适的口播片段，已保留原编排。')
+  if(active){
+   if(media&&origin==='srt')profile=decodeSpeech(media,duration)
+   const assets={images:{...library?.images,...job.images},clips:{...library?.clips,...job.clips}}
+   const plan=direct(time,prefs,{doubt:uncertain,warnings,profile,rules,assets})
+   applyCaptionBreaks(time,plan.captionBreaks)
+   parts=plan.shots;direction=plan.direction;insertions.push(...plan.insertions)
+  }else{
+   const sections=speaker?presenterSections(time,uncertain,warnings):[]
+   parts=selectShots(time,speaker||!!video,sections)
+   if(rules.length){
+    const selection=insertMedia(parts,rules,speaker||!!video,speaker)
+    parts=selection.shots;insertions.push(...selection.hits)
+    if(!insertions.length)warnings.push('素材库未匹配到合适的口播片段，已保留原编排。')
+   }
+   if(speaker)parts=keepPresenter(parts,time,uncertain)
   }
-  if(video&&job.speakerFirst!==false)parts=keepPresenter(parts,time,uncertain)
  }
  audit(parts)
  let shots=sequence(parts.map(normalize),time,origin==='script')
@@ -253,7 +304,8 @@ export async function compile(input,options={}){
  for(const [i,p] of shots.entries()){
   const t1=p.until==null?duration:at(p.until)
   must(t1-t0>=1/30&&t1<=duration+.00001,'第 '+(i+1)+' 镜切点越界或时长不足一帧')
-  if(t1-t0<1.5)warnings.push('第 '+(i+1)+' 镜短于 1.5 秒，留意可读性。')
+  const minimum=p.scene==='rv-h-pause'&&!p._layers?.length?1.15:1.5
+  if(t1-t0<minimum)warnings.push('第 '+(i+1)+' 镜短于 '+minimum+' 秒，留意可读性。')
   p.says??=beats.filter(b=>b.start<t1&&b.end>t0).map(b=>b.text).join('').slice(0,116)
   plain(p.says,120);checkMedia(p,images,clips)
   for(const ref of R.mediaRefs(p)){
@@ -270,12 +322,16 @@ export async function compile(input,options={}){
   t0=t1
  }
  shots=FinanceFX.resolve(shots)
- const schedule=prepareAudio(shots,time,job)
+ const schedule=prepareAudio(shots,time,job,direction,profile)
+ if(job.captions==null){
+  const graphic=graphicCaptions(time,schedule)
+  if(Object.keys(graphic).length)time.graphicCaptions=graphic
+ }
  const theme=job.theme||'gold'
  const config={blend:true,brand:job.brand??'',theme,accent:R.themes[theme][0],captions:job.captions!==false}
  if(video)config.host={name:'host',fps:30,w:1080,h:1920,cx:540,faceY:480,bright:1,...job.host}
  if(!media)warnings.push('此任务没有口播音源，使用场景画面和可选音效。')
- return {name:job.name||job.format||job.recipe||'episode',size:job.size??1080,time,shots,schedule,config,video,voice,origin,automatic,images,clips,warnings,uncertain,insertions}
+ return {name:job.name||job.format||job.recipe||'episode',size:job.size??1080,time,shots,schedule,config,video,voice,origin,automatic,direction,images,clips,warnings,uncertain,insertions}
 }
 function uniqueDir(name){
  fs.mkdirSync(projects,{recursive:true})
@@ -289,17 +345,18 @@ function uniqueDir(name){
 }
 export function summary(p){
  const {name,size,origin,automatic,warnings}=p
- return {name,size,origin,automatic,warnings,insertions:p.insertions,uncertain:p.uncertain,duration:p.time.duration,beats:p.time.beats.length,
+ return {name,size,origin,automatic,warnings,...(p.direction?{editing:p.direction.stats}:{}),insertions:p.insertions,uncertain:p.uncertain,duration:p.time.duration,beats:p.time.beats.length,
   sounds:p.schedule.cues.length,shots:p.schedule.plan.map((q,i)=>({n:i+1,start:+q.t0.toFixed(3),seconds:+q.seconds.toFixed(3),scene:q.shot.scene,says:q.shot.says}))}
 }
 export function inspect(p){
- return {...summary(p),transcript:suggest(p.time.beats),chosen:p.shots}
+ return {...summary(p),...(p.direction?{direction:p.direction}:{}),transcript:suggest(p.time.beats),chosen:p.shots}
 }
 export function editable(p,job,dir=process.cwd()){
  const local=f=>path.relative(dir,f)||path.basename(f)
  const draft={schema:'vertical/1',name:p.name,theme:p.config.theme,brand:p.config.brand,size:p.size,
   ...(p.video?{video:local(p.video)}:{}),...(p.voice?{voice:local(p.voice)}:{}),...(job.host?{host:job.host}:{}),...(job.autoFrame===false?{autoFrame:false}:{}),
-  ...(job.captions===false?{captions:false}:{}),srtText:toSrt(p.time.beats),sfxDb:0,shots:structuredClone(p.shots)}
+  ...(typeof job.captions==='boolean'?{captions:job.captions}:{}),srtText:toSrt(p.time.beats),sfxDb:0,shots:structuredClone(p.shots)}
+ if(p.time.captionBreaks)draft.captionBreaks=structuredClone(p.time.captionBreaks)
  if(Object.keys(p.images).length)draft.images=Object.fromEntries(Object.entries(p.images).map(([k,v])=>[k,local(v)]))
  if(Object.keys(p.clips).length)draft.clips=Object.fromEntries(Object.entries(p.clips).map(([k,v])=>[k,{...v,file:local(v.file)}]))
  return draft
@@ -332,13 +389,14 @@ export async function render(input,options={}){
   p.time.duration=d
   p.time.beats.at(-1).end=Math.min(d,p.time.beats.at(-1).end)
   p.schedule=ReelMix.schedule(p.shots,d,timer(p.time))
+  recordAccents(p.direction,p.schedule,input.sound??'smart')
  }
  if(p.video&&input.autoFrame!==false&&input.host?.faceY==null){
   try{framing=await positionHost(dir)}catch{framing={mode:'unavailable'}}
   if(framing.mode==='sampled'){
    const {cx,faceY,faceH}=framing
    Object.assign(p.config.host,{cx,faceY,faceH},input.host)
-   if(framing.variable)p.warnings.push('讲者位置变化较大，请重点检查小窗取景。')
+   if(framing.variable)p.warnings.push('讲者位置变化较大，请重点检查人物两侧和画面下方的图解。')
   }else p.warnings.push('未找到稳定的单人位置，使用默认构图。可在 host 中设置 cx、faceY 和 faceH。')
  }
  if(p.video&&p.shots.some(s=>s.layout==='front'&&s.avatar!==false)){
@@ -366,6 +424,13 @@ export async function render(input,options={}){
  const summaryData=summary(p)
  const results={ok:true,framing,project:name,mp4:out||video,dir,report:P('result.json'),srt:P('speech.srt'),sheet,manifest:P('edit.agent.json'),
   ...summaryData,qc}
+ if(p.direction){
+  const reviewPage=P('direction.html'),directionFile=P('direction.json')
+  write(directionFile,p.direction)
+  write(reviewPage,makeReview({title:p.name,video:'out/'+encodeURIComponent(path.basename(video)),direction:p.direction,
+   manifest:'edit.agent.json',journal:'direction.json',warnings:p.warnings}))
+  Object.assign(results,{reviewPage,directionFile})
+ }
  write(results.report,results)
  return results
 }

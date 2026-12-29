@@ -4,9 +4,13 @@
 
 ![门店拆账中使用的相关视频、双片对照、保本线与结论](docs/vertical.jpg)
 
-[交付清单](docs/delivery.md) · [联动选题](docs/linked.md) · [真人模板索引](Finance-Templates/presenter-index.csv) · [全部可调用模板](Finance-Templates/index.json) · [65 个音效](docs/vertical-index.md#sounds)
+[自动剪辑与逐镜复盘](docs/editing.md) · [交付清单](docs/delivery.md) · [联动选题](docs/linked.md) · [真人模板索引](Finance-Templates/presenter-index.csv) · [全部可调用模板](Finance-Templates/index.json) · [65 个音效](docs/vertical-index.md#sounds)
 
 ## 真人口播
+
+2.0 默认跟随原声编排。只有主片时运行 `node agent.mjs render "口播.mp4" --out "本期.mp4"`。有本期图片或视频可加 `--library "资料"`。在 `projects` 中打开 `direction.html`，逐句检查画面、计算结果和音效落点。没有主片时可用 `node agent.mjs inspect docs/direction.json` 查看[一段完整的口播排练](docs/editing.md)。
+
+想调节节奏可选 `--pace calm`、`--pace balanced` 或 `--pace brisk`。加 `--pace classic` 对照旧版。同一讲者的录音与时间轴保持连续，固定镜表、原有模板和联动选题仍可直接使用。
 
 [合同分期与订阅](docs/contract.md) · [门店算账与财报原件](docs/desk.md) · [H 系列用法](docs/presenter.md) · [从真人推入实拍](docs/push.json) · [直接切入](docs/parcel.json) · [真人同框](docs/field.json) · [真人工作台](vertical.html#presenter)
 

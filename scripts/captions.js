@@ -10,11 +10,11 @@ function cue(text,start,end,i){
  for(let part of clean.split(/(?<=[，？：])/)){
   while(part.length>16){
    // Protect grouped amounts, rates, dates, decimals and Latin product names.
-   const locked=[...part.matchAll(/(?:[+\-−￥$]?\d+(?:,\d{3})*(?:\.\d+)?(?:[-/年]\d{1,4})*(?:\s?(?:个?百分点|个?基点|[%％]|[百千万亿]?[美欧日]?元|[年月日天倍股杯辆家吨]|万亿|亿|万))?|[a-zA-Z]+(?:[-.][a-zA-Z0-9]+)*)/g)]
+   const locked=[...part.matchAll(/(?:(?:但是|可是|不过|然而|但)?(?:你猜怎么着|万万没想到|问题来了|重点来了|转折来了|先别急|有意思的是|奇怪的是|结果呢|然后呢)|百分之[零〇一二两三四五六七八九十百千点\d.]+|[零〇一二两三四五六七八九十百千点]+(?:个?万亿|个?亿|万元|美元|人民币|元|个百分点|个月)|[+\-−￥$]?\d+(?:,\d{3})*(?:\.\d+)?(?:[-/年]\d{1,4})*(?:\s?(?:个?百分点|个?基点|[%％]|[百千万亿]?[美欧日]?元|[年月日天倍股杯辆家吨]|万亿|亿|万))?|[a-zA-Z]+(?:[-.][a-zA-Z0-9]+)*)/g)]
    const safe=i=>!/[\uD800-\uDBFF]/.test(part[i-1])&&!locked.some(m=>i>m.index&&i<m.index+m[0].length)
    const cuts=Array.from({length:16},(_,k)=>16-k).filter(safe)
    const j=cuts.find(i=>i>=6&&/[、。；！ ,，]/.test(part[i-1]))??
-     cuts.find(i=>i>=5&&i<=14&&/^(?:但是|所以|同时|其中|只是|实际|结果|增长|下降|剩下|还要|也就|如果|那么|而且|可能|就能|需要)/.test(part.slice(i)))??
+     cuts.find(i=>i>=5&&i<=14&&/^(?:但是|但你猜|你猜怎么着|所以|同时|其中|只是|实际|结果|增长|下降|剩下|还要|也就|如果|那么|而且|可能|就能|需要|升到|升至|增至|从百分之|降到|降至|变成|涨到|跌到)/.test(part.slice(i)))??
      cuts.find(i=>i<=14&&i>=5)??cuts[0]??locked[0]?.[0].length??14
    if(j>=part.length)break
    s+=part.slice(0,j)+'，';part=part.slice(j)

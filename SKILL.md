@@ -11,8 +11,10 @@ Windows 下文中的 `node agent.mjs` 可全部替换为 `.\studio.cmd`。启动
 
 ## 1. 建立镜表
 
+自动真人任务先读 [剪辑规则与复盘](docs/editing.md)。直接按原片或自动任务渲染，默认均衡节奏。需要保住某句时，在自动任务中用 `direction.marks` 标记 `hold`。有方向提示时保留任务对象传给渲染。固定镜表只用于手改具体镜头。
+
 - `node agent.mjs doctor` 检查本机。缺环境时读 [安装与接口](docs/agent.md)。有字幕可跳过模型下载。仅无字幕视频需要本机识别。找不到 SRT 时先尝试本地识别。
-- 极简入口为 `node agent.mjs render "口播.mp4" --out "成片.mp4"`。用户要精品剪辑或给了附加材料时，优先在渲染前执行下面的命令。草稿只生成 JSON，节省一次完整渲染。
+- 极简入口为 `node agent.mjs render "口播.mp4" --out "成片.mp4"`。有附加材料时直接带上对应参数。需要核对字幕、标记转折或调整选镜时先用 inspect，阅读 direction.log。
 - `node agent.mjs inspect "口播.mp4" --out "本期.agent.json"`。可带 `--srt "同版.srt"`、`--library "资料"` 或 `--library "materials.json"`。用户给出相关素材目录时直接指定即可。若需自定匹配词和选段，先运行 `node agent.mjs library "资料" --out "materials.json"`。只索引用户指定的资料目录，排除主片。
 - 保存输出中的 `uncertain`，回听争议位置。核对专有名词、时间、金额、币种、单位、正负号、同比和百分点。草稿的 `srtText` 与镜头中的文字、数字要一起改，播讲原意优先。画面已烧字幕时设 `captions:false`。实在听不清的金额不做放大或推算，交付时说明时间点。
 
@@ -39,5 +41,7 @@ node agent.mjs render "本期.agent.json" --out "成片.mp4"
 ```
 
 检查 JSON 的 `ok`、`mp4`、`qc`、`warnings` 和全部 `sheet`。看首尾、换景、口型、小窗取景、单位和字幕，听人声与音效落点。若出现明显遮挡、黑帧、重复语音或错误数字，修改后导出新文件。保留原片和已有版本。向用户交付 MP4 路径、字幕、工程里的 `edit.agent.json` 以及仍有疑点的时间点。工程外的原始素材也应保留。只在用户另有要求时对外发布。
+
+有自动复盘记录时，检查 `editing.review` 中的镜头，确认数字和揭晓时间，交付 `reviewPage` 与 `directionFile`。自动任务可按原始 JSON 调整节奏后重跑。显式 `shots` 会固定镜表。
 
 使用 MCP 时，通过 `vertical_plan` 读转写和 `chosen`，通过 `vertical_render` 启动渲染，再用同一连接的 `vertical_status` 查询到结束。不要只交任务号。
