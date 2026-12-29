@@ -10,7 +10,8 @@ import {keepPresenter,presenterSections} from './presenter.mjs'
 import {transcribe,asrReady,toSrt} from './transcribe.mjs'
 import {createBase,probe} from './project.mjs'
 import {positionHost} from './framing.mjs'
-import {makeMasks,hasSegmenter,maskFrames} from './matte.mjs'
+import {compositions,stageCompositions,clipSeconds} from './composition.mjs'
+import {makeMasks,hasSegmenter,maskFrames,requiresMatte} from './matte.mjs'
 import {readLibrary,insertMedia,usedMedia} from './materials.mjs'
 import {expand} from './formats.mjs'
 import {measureSpeech,decodeSpeech} from './cadence.mjs'
@@ -310,7 +311,7 @@ export async function compile(input,options={}){
   plain(p.says,120);checkMedia(p,images,clips)
   for(const ref of R.mediaRefs(p)){
    const end=clips[ref.clip].seconds
-   if((ref.offset||0)+(t1-t0)*(ref.speed||1)>end+.05&&ref.end!=='loop'&&ref.freeze==null&&
+   if((ref.offset||0)+clipSeconds(p,ref,{at,t0,d:t1-t0})*(ref.speed||1)>end+.05&&ref.end!=='loop'&&ref.freeze==null&&
     !['rv-freeze','rv-hostcut','rv-dissolve','rv-relay','rv-contact','rv-evidence','rv-f-reel','rv-h-cut','rv-f-cross'].includes(p.scene)){
     warnings.push('第 '+(i+1)+' 镜的 '+ref.clip+' 较短，尾部将停帧。可调整 offset、speed 或 end。')
    }
@@ -392,14 +393,14 @@ export async function render(input,options={}){
   recordAccents(p.direction,p.schedule,input.sound??'smart')
  }
  if(p.video&&input.autoFrame!==false&&input.host?.faceY==null){
-  try{framing=await positionHost(dir)}catch{framing={mode:'unavailable'}}
+  try{framing=await positionHost(dir,compositions(p.schedule).filter(q=>!R.compositionTypes[q.shot.scene].full))}catch{framing={mode:'unavailable'}}
   if(framing.mode==='sampled'){
    const {cx,faceY,faceH}=framing
    Object.assign(p.config.host,{cx,faceY,faceH},input.host)
    if(framing.variable)p.warnings.push('讲者位置变化较大，请重点检查人物两侧和画面下方的图解。')
   }else p.warnings.push('未找到稳定的单人位置，使用默认构图。可在 host 中设置 cx、faceY 和 faceH。')
  }
- if(p.video&&p.shots.some(s=>s.layout==='front'&&s.avatar!==false)){
+ if(p.video&&p.shots.some(requiresMatte)){
   // One stable render mode for the entire edit, even if a single mask fails.
   try{
    must(hasSegmenter(),'未安装本机人像分割运行时')
@@ -407,9 +408,10 @@ export async function render(input,options={}){
    const frames=maskFrames(p.schedule.plan,count)
    if(frames.length){await makeMasks(dir,frames);p.config.host.foreground=true}
   }catch(e){
-   p.warnings.push('真人前景改用下方肩像。'+String(e.message).split('\n')[0].slice(0,110))
+   p.warnings.push('无法分离人物，已保留真人并切换到备用构图。'+String(e.message).split('\n')[0].slice(0,110))
   }
  }
+ const layoutReport=stageCompositions(p,framing,timer(p.time))
  for(const [key,file] of Object.entries(p.images))fs.copyFileSync(file,P('assets/img/'+key),fs.constants.COPYFILE_EXCL)
  write(P('shots.json'),p.shots);write(P('timeline.json'),p.time);write(P('config.json'),p.config);write(P('sfx_plan.json'),[])
  write(P('speech.srt'),toSrt(p.time.beats))
@@ -423,7 +425,7 @@ export async function render(input,options={}){
  p.warnings=[...new Set([...p.warnings,...(check.warns||[])])]
  const summaryData=summary(p)
  const results={ok:true,framing,project:name,mp4:out||video,dir,report:P('result.json'),srt:P('speech.srt'),sheet,manifest:P('edit.agent.json'),
-  ...summaryData,qc}
+  ...summaryData,...(layoutReport.length?{compositions:layoutReport}:{}),qc}
  if(p.direction){
   const reviewPage=P('direction.html'),directionFile=P('direction.json')
   write(directionFile,p.direction)

@@ -115,6 +115,7 @@ function activate(data){
   const cues=r.reads?.length?'读数 '+r.reads.map(clock).join('、')+'　结果 '+clock(r.resultAt):''
   const ids=(r.beatIds||[]).map(x=>'@'+x).join(' ')
   item.title=[r.scene,ids,cues,r.soundNote].filter(Boolean).join(' · ')
+  if(r.composition)info.append('　'+r.composition.why+'　入场 '+r.composition.at.map(clock).join(' / '))
   if(r.match?.to)info.append('　实拍 '+clock(r.match.from)+' – '+clock(r.match.to))
   body.append(info)
   if(cues)body.append(node('span','meta',cues))

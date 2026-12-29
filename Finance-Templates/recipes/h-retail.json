@@ -1,0 +1,75 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-showcase",
+        "title": "",
+        "data": [
+          [
+            "街景",
+            "棕包",
+            "皮包"
+          ]
+        ],
+        "says": "走到门口，先看到这只皮包",
+        "cues": [
+          0.045,
+          0.43
+        ],
+        "place": "auto",
+        "edge": "film"
+      },
+      "seconds": 5
+    },
+    {
+      "shot": {
+        "scene": "rv-h-stack",
+        "title": "",
+        "data": [
+          [
+            "皮包",
+            "外观"
+          ],
+          [
+            "钱包",
+            "配件"
+          ]
+        ],
+        "says": "顾客还会比较配件",
+        "cues": [
+          0.055,
+          0.46
+        ],
+        "place": "auto",
+        "edge": "paper"
+      },
+      "seconds": 5.3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-unit",
+        "title": "每件贡献",
+        "data": [
+          [
+            480,
+            320
+          ]
+        ],
+        "says": "每件卖480元，变动成本320元",
+        "unit": "元",
+        "hero": true
+      },
+      "seconds": 4.2
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "房租还没有扣掉"
+      },
+      "seconds": 3
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-fieldnotes",
+        "title": "",
+        "data": [
+          [
+            "码头",
+            ""
+          ],
+          [
+            "工厂",
+            "生产"
+          ],
+          [
+            "仓库",
+            "仓储"
+          ]
+        ],
+        "says": "从港口回头看生产和仓储",
+        "cues": [
+          0.27,
+          0.57
+        ],
+        "place": "auto"
+      },
+      "seconds": 6.2
+    },
+    {
+      "shot": {
+        "scene": "rv-h-routepic",
+        "title": "",
+        "data": [
+          [
+            "码头",
+            0.28,
+            0.63,
+            0.71,
+            0.36,
+            "船上",
+            "岸边"
+          ]
+        ],
+        "says": "货从船上卸到岸边",
+        "cues": [
+          0.15,
+          0.58
+        ],
+        "place": "auto",
+        "edge": "film",
+        "hero": true
+      },
+      "seconds": 5.2
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "货走得快，款收得快吗"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-term",
+        "title": "从同一天算起",
+        "data": [
+          [
+            "还款",
+            30,
+            "回款",
+            90
+          ]
+        ],
+        "says": "假设同日起算，30天还款，90天收款"
+      },
+      "seconds": 5.4
+    }
+  ]
+}

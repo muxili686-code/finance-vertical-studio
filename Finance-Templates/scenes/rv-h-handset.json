@@ -1,0 +1,17 @@
+{
+  "scene": "rv-h-handset",
+  "title": "",
+  "data": [
+    [
+      "书桌",
+      "卡片"
+    ]
+  ],
+  "says": "桌面上看的内容，手机上也能操作",
+  "cues": [
+    0.045,
+    0.445
+  ],
+  "place": "auto",
+  "edge": "film"
+}

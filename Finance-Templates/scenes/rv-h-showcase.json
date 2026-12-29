@@ -1,0 +1,18 @@
+{
+  "scene": "rv-h-showcase",
+  "title": "",
+  "data": [
+    [
+      "街景",
+      "棕包",
+      "皮包"
+    ]
+  ],
+  "says": "走到门口，先看到这只皮包",
+  "cues": [
+    0.045,
+    0.43
+  ],
+  "place": "auto",
+  "edge": "film"
+}

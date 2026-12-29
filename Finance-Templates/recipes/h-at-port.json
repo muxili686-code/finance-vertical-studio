@@ -1,0 +1,89 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-wings",
+        "title": "",
+        "data": [
+          [
+            "工厂",
+            "生产"
+          ],
+          [
+            "码头",
+            "出港"
+          ]
+        ],
+        "says": "生产完成，货也出了港",
+        "cues": [
+          0.08,
+          0.46
+        ],
+        "place": "auto",
+        "edge": "paper"
+      },
+      "seconds": 5.6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-twin",
+        "title": "",
+        "data": [
+          [
+            "码头",
+            0.32,
+            0.55,
+            0.8,
+            0.32,
+            "货箱",
+            "吊臂"
+          ]
+        ],
+        "says": "先看货箱，再看岸边的吊臂",
+        "cues": [
+          0.16,
+          0.54
+        ],
+        "place": "auto",
+        "hero": true
+      },
+      "seconds": 5.8
+    },
+    {
+      "shot": {
+        "scene": "rv-h-receipt",
+        "title": "账期对照",
+        "data": [
+          [
+            "还款",
+            30,
+            "回款",
+            90
+          ]
+        ],
+        "says": "假设第30天还款，第90天才能回款",
+        "cues": [
+          0.08,
+          0.48
+        ],
+        "resultAt": 0.72
+      },
+      "seconds": 5.7
+    },
+    {
+      "shot": {
+        "scene": "rv-h-contrast",
+        "title": "先分清这两件事",
+        "data": [
+          [
+            "货物出港",
+            "货款到账"
+          ]
+        ],
+        "says": "货物出港不等于货款到账"
+      },
+      "seconds": 4
+    }
+  ]
+}

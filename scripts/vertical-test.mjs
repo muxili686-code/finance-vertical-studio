@@ -17,7 +17,7 @@ try{
   await at('#stage canvas').first().waitFor()
   await at('#group').selectOption('')
  }else await at('#stage img').first().waitFor()
- assert.equal(await at('.tile').count(),255)
+ assert.equal(await at('.tile').count(),285)
  assert.ok((await at('.tile').first().boundingBox()).height>145)
  const checks=await page.evaluate(async()=>{
   let failures=[],frames=0

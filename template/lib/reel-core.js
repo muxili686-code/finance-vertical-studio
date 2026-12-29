@@ -134,7 +134,7 @@ function validate(p){
    const x=row[j]
    if(k[0]==='#')must(finite(x)&&Math.abs(x*1e6-Math.round(x*1e6))<.0001,k.slice(1)+' 需要有效数字，最多六位小数')
    else if(k[0]==='*'||k[0]==='%')media(x,k[0]==='*')
-   else plain(x,def.columns.length===1?20:16,id==='browser'||id==='pagepan'||id==='f-print'&&j===1||id==='f-strip'&&j===2)
+   else plain(x,def.columns.length===1?20:16,def.composition&&(k==='短注'||k==='物件名称')||id==='browser'||id==='pagepan'||id==='f-print'&&j===1||id==='f-strip'&&j===2)
   }
  }
  if(def.media)g.Reels.checkMediaScene(p)
@@ -149,7 +149,8 @@ function position(x,ctx){
  return x
 }
 function cues(p,ctx){
- const a=p.cues??[.15,.61]
+ const def=catalog[p.scene]
+ const a=p.cues??(def?.composition?def.example.cues:[.15,.61])
  must(Array.isArray(a)&&a.length===2,'cues 填入两个递增的比例或字幕锚点')
  const [first,last]=a.map(x=>position(x,ctx))
  must(first<last&&last<1,'两次落点须递增且早于镜尾')
@@ -161,6 +162,10 @@ function events(p,ctx){
  if(has(catalog,p.scene)){
   validate(p)
   const times=cues(p,ctx)
+  if(catalog[p.scene].composition){
+   const schedule=g.Reels.compositionCues(p,ctx)
+   if(catalog[p.scene].composition.finance)times[1]=schedule[2]
+  }
   if(p.scene==='rv-h-receipt'||p.scene==='rv-h-interval'){
    const result=g.Reels.resultTime(p,ctx)
    // Mark the written result. The second date alone is not the conclusion.

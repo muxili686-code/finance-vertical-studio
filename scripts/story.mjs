@@ -14,7 +14,7 @@ export const roles={setup:'铺垫',question:'提问',turn:'转折',evidence:'原
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)
 const check=R.must
 export function directions(value={}){
- check(obj(value)&&Object.keys(value).every(k=>['pace','marks'].includes(k)),'direction 仅支持 pace 和 marks')
+ check(obj(value)&&Object.keys(value).every(k=>['pace','marks','mediaMode'].includes(k)),'direction 仅支持 pace、marks 和 mediaMode')
  const pace=value.pace??'balanced',marks=value.marks??[]
  check(typeof pace==='string'&&(pace==='classic'||Object.hasOwn(paces,pace)),'pace 选 calm、balanced、brisk 或 classic')
  check(Array.isArray(marks)&&marks.length<=1000,'marks 为口播提示数组，最多 1000 条')
@@ -27,7 +27,9 @@ export function directions(value={}){
   check(!map.has(m.at.slice(1)),'重复的提示位置 '+m.at)
   map.set(m.at.slice(1),m.role)
  }
- return {pace,marks:map}
+ const mediaMode=value.mediaMode??'auto'
+ check(mediaMode==='auto'||mediaMode==='single','mediaMode 可选 auto 或 single')
+ return {pace,marks:map,mediaMode}
 }
 export const bounded=(x,a,b)=>Math.max(a,Math.min(b,x))
 export const round=x=>+x.toFixed(6)

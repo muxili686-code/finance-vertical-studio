@@ -30,7 +30,7 @@ export async function track(dir,opts={}){
  const lib=path.resolve(path.dirname(script),'../template/lib')
  await import(pathToFileURL(path.join(lib,'xy-data.js')).href)
  await import(pathToFileURL(path.join(lib,'xy-motion.js')).href)
- for(const f of ['reel-catalog','reel-sounds','reel-core','reel-topics','reel-media','reel-focus','reel-presenter','reel-desk'])await import(pathToFileURL(path.join(lib,f+'.js')).href)
+ for(const f of ['reel-catalog','reel-sounds','reel-core','reel-topics','reel-media','reel-focus','reel-presenter','reel-desk','reel-composition','reel-finance-film'])await import(pathToFileURL(path.join(lib,f+'.js')).href)
  const shots=opts.shots??read(P('shots.json')),time=opts.time??read(P('timeline.json')),at=timer(time)
  const job=ReelMix.schedule(shots,time.duration,at)
  const {cues}=job

@@ -39,6 +39,9 @@ h2{font-size:19px}h3{font-size:17px}h2 small{font:13px monospace;color:var(--gre
 .demo-screen video{display:block;height:min(calc(96dvh - 134px),168vw);max-width:97vw;width:auto;margin:auto;aspect-ratio:9/16;background:#060807}
 .demo-screen .demo-bar,.demo-screen .take-tabs{display:flex;align-items:center;gap:4px}
 .demo-screen .take-tabs{flex-wrap:wrap;min-width:0}
+.demo-screen .take-tabs:has(select){flex:1;flex-wrap:nowrap}
+.demo-screen .take-tabs select{flex:1;min-width:0;width:auto;border:1px solid #ffffff39;background:#182926;color:white;font:inherit;font-size:13px;padding:7px;border-radius:7px}
+@media(max-width:460px){.demo-screen .take-tabs:has(select) button{display:none}}
 .demo-screen .demo-bar{justify-content:space-between;padding:9px 10px;min-height:47px}
 .demo-screen button{padding:6px 10px;color:#c8dad3;background:none;border:none;border-radius:7px;font-size:13px;white-space:nowrap}
 .demo-screen button:hover,.demo-screen button:focus-visible{background:#ffffff20;color:white}

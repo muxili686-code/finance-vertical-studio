@@ -5,6 +5,7 @@
 本项目用于制作中文 9∶16 财经口播。用户给出素材并要求出片时，先读 [SKILL.md](SKILL.md)，使用根目录的 `agent.mjs` 或已配置的 MCP。默认保留主讲原声，导出 1080 × 1920 MP4，不需要手工剪辑、预览审批或二次配音。
 
 - Windows 可用 `.\studio.cmd` 代替 `node agent.mjs`，优先加载项目的本机运行时。先执行 `.\studio.cmd doctor`。附带素材文件夹时直接指定 `--library "资料"`。
+- 进入第二阶段多素材剪辑时读 [构图与实拍拆数](docs/composition.md)。用不同素材文件名对齐独立口播词，一镜最多组合三项。通过 `result.json` 的 `compositions` 检查入场、人物移动和降级。原文与算账需要给出核实的坐标或数据，不用示例代填。
 - 真人竖屏优先读 [真人口播](docs/presenter.md)。保留原片和原声，在口播动词处切入实拍。优先用 `rv-h-cut` 和 `rv-h-inset`，在同日起算的期限间用 `rv-h-receipt`。没有匹配材料时保留原景。不要凭场景名或文件名猜金额和企业。
 - 有财报、实物和经营数据时看 [原文与门店算账](docs/desk.md)。先查 `Finance-Templates/presenter-index.json`。`h-order`、`h-store`、`h-report`、`h-tokens` 可以替换数据复用。原文先定位再核对，佣金和其他成本不要重复扣。金额单位、假设或期间缺失时保留原话。
 - 遇到合同、交货或预付订阅时先看 [签约和回款](docs/contract.md)。用 `h-contract` 区分计划和实收，`h-cohort` 区分到期续约和新签。三点引线先调裁切和镜长再定位，抽查两段中间帧。原件两段都要核对。

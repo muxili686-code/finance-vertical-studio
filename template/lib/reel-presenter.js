@@ -53,6 +53,7 @@ R.presenterCompute=p=>{
  if(p.expand!=null)must(['label','inset'].includes(id)&&typeof p.expand==='boolean','展开实拍使用布尔值')
  const short=(...s)=>s.forEach(v=>plain(v,7))
  if(id!=='pause'&&p.title)plain(p.title,14)
+ if(R.catalog[p.scene]?.composition)return R.validateComposition(p)
  if(R.catalog[p.scene]?.desk)return R.deskCompute(p)
  const money=()=>must(!/[%％]|百分点|基点/.test(unit),'此处使用金额或数量单位。利率变化请选择百分点组件')
  for(const x of [a,b,c,d,e])if(typeof x==='number'){

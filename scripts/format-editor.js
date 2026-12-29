@@ -30,6 +30,8 @@ globalThis.attachFormatEditor=function({
  const add=$('formatAdd'),update=$('formatUpdate'),save=$('formatSave'),brief=$('formatBrief')
  const byTopic=Object.keys(formats)
  const groups=[
+  ['实拍算账',['h-cupday','h-voucher','h-cycle','h-cashperiod','h-trendpair']],
+  ['多素材口播',['h-linecost','h-transit','h-branches','h-reading','h-serviceplan']],
   ['真人口播',['h-store','h-order','h-contract','h-cohort','h-report','h-tokens']],
   ['F 系列',byTopic.filter(k=>k.startsWith('f-'))],
   ['财经与产业',byTopic.filter(k=>!k.startsWith('f-')&&!k.startsWith('h-'))]

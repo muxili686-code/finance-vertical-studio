@@ -1,0 +1,80 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-depth",
+        "title": "",
+        "data": [
+          [
+            "街景",
+            "萃取"
+          ]
+        ],
+        "says": "进一家咖啡店看这杯咖啡",
+        "cues": [
+          0.04,
+          0.455
+        ],
+        "place": "auto",
+        "edge": "paper"
+      },
+      "seconds": 5.3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-diptych",
+        "title": "",
+        "data": [
+          [
+            "采摘",
+            "原料"
+          ],
+          [
+            "萃取",
+            "成品"
+          ]
+        ],
+        "says": "从一颗豆子到一杯咖啡",
+        "cues": [
+          0.08,
+          0.46
+        ],
+        "place": "auto"
+      },
+      "seconds": 5.3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-question",
+        "title": "降价以后",
+        "data": [
+          [
+            "要卖多少杯？"
+          ]
+        ],
+        "says": "降价以后得多卖几杯"
+      },
+      "seconds": 3.6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-volume",
+        "title": "单杯贡献",
+        "data": [
+          [
+            "原价",
+            20,
+            "降价后",
+            16,
+            12
+          ]
+        ],
+        "says": "每杯贡献从八元降到四元",
+        "unit": "元",
+        "hero": true
+      },
+      "seconds": 5.4
+    }
+  ]
+}

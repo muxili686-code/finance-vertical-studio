@@ -1,0 +1,91 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-shelf",
+        "title": "",
+        "data": [
+          [
+            "水杯",
+            "随行杯",
+            39
+          ],
+          [
+            "钱包",
+            "零钱包",
+            89
+          ],
+          [
+            "手袋",
+            "手袋",
+            259
+          ]
+        ],
+        "says": "从随行杯、零钱包到手袋，三个价位",
+        "cues": [
+          0.045,
+          0.35
+        ],
+        "place": "auto",
+        "edge": "film",
+        "thirdAt": 0.652,
+        "unit": "元"
+      },
+      "seconds": 6.3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "这三款分属两条业务线，哪条增长更快？"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-race",
+        "title": "",
+        "data": [
+          [
+            "水杯",
+            "杯具",
+            80,
+            92
+          ],
+          [
+            "手袋",
+            "箱包",
+            50,
+            48
+          ]
+        ],
+        "says": "杯具从80万到92万，箱包从50万到48万",
+        "cues": [
+          0.04,
+          0.39
+        ],
+        "place": "auto",
+        "edge": "film",
+        "thirdAt": 0.693,
+        "unit": "万元",
+        "hero": true
+      },
+      "seconds": 6.2
+    },
+    {
+      "shot": {
+        "scene": "rv-h-verdict",
+        "title": "比较收入增速",
+        "data": [
+          [
+            "先看各自的基数"
+          ]
+        ],
+        "says": "两个增速，用的是各自的上期收入"
+      },
+      "seconds": 3.6
+    }
+  ]
+}

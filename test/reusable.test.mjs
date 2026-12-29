@@ -22,10 +22,10 @@ test('exported task library preflights every job, keeps editable layers and refu
  const {count}=await exportTemplates(folder)
  const read=name=>JSON.parse(fs.readFileSync(path.join(folder,name),'utf8'))
  const {items}=read('index.json')
- assert.equal(count,375)
+ assert.equal(count,430)
  const focus=read('presenter-index.json').items
- assert.equal(focus.length,69)
- assert.equal(focus.filter(x=>x.type==='recipes').length,14)
+ assert.equal(focus.length,124)
+ assert.equal(focus.filter(x=>x.type==='recipes').length,29)
  assert.ok(focus.every(x=>items.some(y=>y.file===x.file)))
  assert.match(fs.readFileSync(path.join(folder,'presenter-index.csv'),'utf8'),/rv-h-label/)
  assert.equal(new Set(items.map(x=>x.file)).size,count)
@@ -52,9 +52,9 @@ test('render server uses a high loopback port and retries a port already in use'
 const srtText='1\n00:00:00,100 --> 00:00:03,900\n营业收入80元，营业成本52元。\n\n2\n00:00:04,000 --> 00:00:07,980\n还有哪些成本需要确认？\n'
 const result=(name,data)=>R.validate({...example('rv-'+name),data})
 const all=Object.values(R.catalog)
-test('one registry covers 255 scenes, 40 layers, 65 sounds and two kinds of reusable sequences',()=>{
- assert.deepEqual([counts.scenes,counts.layers,counts.sounds,counts.recipes,counts.formats],[255,40,65,55,25])
- assert.equal(all.length,190)
+test('one registry covers 285 scenes, 40 layers, 65 sounds and two kinds of reusable sequences',()=>{
+ assert.deepEqual([counts.scenes,counts.layers,counts.sounds,counts.recipes,counts.formats],[285,40,65,70,35])
+ assert.equal(all.length,220)
  assert.equal(catalog('scenes','利润和现金流',1)[0].id,'rv-cash')
  const p=example('rv-price');p.data[0][0]=999
  assert.equal(example('rv-price').data[0][0],20)
@@ -62,7 +62,7 @@ test('one registry covers 255 scenes, 40 layers, 65 sounds and two kinds of reus
  assert.throws(()=>detail('constructor'))
  assert.throws(()=>catalog('bad'))
 })
-test('190 original renderers are deterministic, reversible and distinct in all palettes',()=>{
+test('220 original renderers are deterministic, reversible and distinct in all palettes',()=>{
  const frames=new Set()
  for(const d of all){
   assert.ok(d.label&&d.group&&d.use)

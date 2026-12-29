@@ -82,6 +82,21 @@ try{
  assert.equal(compiled.config.host.faceH,407)
  assert.equal(compiled.shots[0].scene,'rv-h-cut')
  assert.ok(Math.abs(compiled.time.duration-6)<.15)
+ // A horizontal change must survive the round-trip. Resetting it must put
+ // the Agent back into automatic positioning, including per-shot sampling.
+ const hostJob=async()=>{
+  await hostPage.click('[data-tab=shots]')
+  const [d]=await Promise.all([hostPage.waitForEvent('download'),hostPage.getByText('导出 Agent 任务',{exact:true}).click()])
+  return JSON.parse(fs.readFileSync(await d.path(),'utf8'))
+ }
+ await hostPage.locator('.tile[data-id="rv-h-float"]').click()
+ await hostPage.getByLabel('脸中心 X').fill('749')
+ const framed=await hostJob()
+ assert.deepEqual(framed.host,{cx:749,faceY:680,faceH:407})
+ assert.equal((await compile(framed,{dir})).config.host.cx,749)
+ await hostPage.locator('.tile[data-id="rv-h-float"]').click()
+ await hostPage.getByText('恢复自动取景',{exact:true}).click()
+ assert.equal((await hostJob()).host,undefined)
  assert.deepEqual(errors,[])
 }finally{await b.close()}
 const q={...job,name:'MediaCheck',size:720}

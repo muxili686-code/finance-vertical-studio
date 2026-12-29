@@ -1,0 +1,79 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-filmline",
+        "title": "",
+        "data": [
+          [
+            "工厂",
+            "交付量",
+            "一月",
+            42,
+            "二月",
+            35,
+            "三月",
+            59
+          ]
+        ],
+        "says": "交付量先回落，三月又升到五十九台",
+        "cues": [
+          0.06,
+          0.367
+        ],
+        "place": "auto",
+        "edge": "film",
+        "thirdAt": 0.686,
+        "unit": "台"
+      },
+      "seconds": 5.8
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "交付多，能不能说明手上有钱"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-burn",
+        "title": "",
+        "data": [
+          [
+            "工厂",
+            280,
+            64
+          ]
+        ],
+        "says": "每月净流出六十四万，够用四个完整月",
+        "cues": [
+          0.06,
+          0.354
+        ],
+        "place": "auto",
+        "edge": "film",
+        "thirdAt": 0.66,
+        "unit": "万元",
+        "hero": true
+      },
+      "seconds": 6.1
+    },
+    {
+      "shot": {
+        "scene": "rv-h-verdict",
+        "title": "判断资金压力",
+        "data": [
+          [
+            "还得看回款节奏"
+          ]
+        ],
+        "says": "如果回款提速，每个月的净流出也会变"
+      },
+      "seconds": 3.6
+    }
+  ]
+}

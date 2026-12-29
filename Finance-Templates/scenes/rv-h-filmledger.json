@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-filmledger",
+  "title": "",
+  "data": [
+    [
+      "仓库",
+      120,
+      75,
+      15
+    ]
+  ],
+  "says": "扣除进货和履约，每单还剩三十元",
+  "cues": [
+    0.048,
+    0.304
+  ],
+  "place": "auto",
+  "edge": "film",
+  "thirdAt": 0.69,
+  "unit": "元"
+}

@@ -1,0 +1,81 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-tickets",
+        "title": "",
+        "data": [
+          [
+            "街景",
+            "调价前",
+            32
+          ],
+          [
+            "萃取",
+            "调价后",
+            26
+          ]
+        ],
+        "says": "同一杯咖啡，从三十二元降到二十六元",
+        "cues": [
+          0.05,
+          0.399
+        ],
+        "place": "auto",
+        "edge": "paper",
+        "thirdAt": 0.695,
+        "unit": "元"
+      },
+      "seconds": 5.4
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "再看调价当天卖了多少杯"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-storeday",
+        "title": "",
+        "data": [
+          [
+            "街景",
+            "萃取",
+            320,
+            "杯",
+            26
+          ]
+        ],
+        "says": "卖出320杯，按每杯26元实收",
+        "cues": [
+          0.05,
+          0.375
+        ],
+        "place": "auto",
+        "edge": "film",
+        "thirdAt": 0.674,
+        "unit": "元",
+        "hero": true
+      },
+      "seconds": 5.8
+    },
+    {
+      "shot": {
+        "scene": "rv-h-verdict",
+        "title": "算利润之前",
+        "data": [
+          [
+            "还要扣成本"
+          ]
+        ],
+        "says": "这只是实收，成本还没扣"
+      },
+      "seconds": 3.6
+    }
+  ]
+}

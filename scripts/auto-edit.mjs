@@ -114,6 +114,43 @@ function choices(rules,assets){
   return {...r,i,implicit:!source.layout&&!source.shot,custom:!!source.shot,files:assetsOf(r.shot,assets)}
  })
 }
+// Two independent phrases can support one composition. Never pair aliases
+// of the same file, overlapping words, or an extra detail that arrives too late.
+function layeredHit(s,options,memory){
+ if(memory.mediaMode==='single'||s.d<3.25||!options[0]?.rule.implicit||
+   /不再|不是|不含|未经|如果|或许|可能|未必|假如|不代表|不一定|而非/.test(s.line))return
+ const candidates=options.filter(x=>x.rule.implicit&&x.exact&&x.length>=2&&Number.isFinite(x.at)&&
+  x.at>=s.t-.05&&x.at<=s.t+s.d-1.05&&
+  !/[\d%％]|网页|官网|年报|报告|公告|声明|文件|截图|条款|表格|原文|录屏|合同|政策/.test(x.word))
+ // Longest matching phrase wins over a nested alias such as 车间 / 生产车间.
+ candidates.sort((a,b)=>b.length-a.length||a.at-b.at||a.rule.i-b.rule.i)
+ const keep=[]
+ for(const x of candidates){
+  if(keep.some(y=>x.pos<y.pos+y.length&&y.pos<x.pos+x.length||
+   x.rule===y.rule||x.rule.files.some(f=>y.rule.files.includes(f))))continue
+  keep.push(x)
+ }
+ keep.sort((a,b)=>a.at-b.at)
+ const chosen=[]
+ for(const x of keep){
+  if(!chosen.length||x.at-chosen.at(-1).at>=.94)chosen.push(x)
+  if(chosen.length===(s.d>=4.55?3:2))break
+ }
+ if(chosen.length<2)return
+ const [a,b,c]=chosen,rel=x=>round(bounded((x.at-s.t)/s.d,.006,.945))
+ const both=/两边|两种|对比|一边|另一边|相比|分别|对照|一个是|另一个是/.test(s.line)
+ const list=/从.{1,11}到|先.{1,14}再|然后|最后/.test(s.line)
+ const timedFirst=a.at-s.t<.27
+ const kind=c?list&&timedFirst?(memory.lastLayout==='rv-h-chain'?'passes':'chain'):'mosaic':
+  both||memory.lastLayout==='rv-h-stack'?'flanks':'stack'
+ const shortName=word=>/^[\u3400-\u9fffA-Za-z]{2,4}$/u.test(word)?word:''
+ const shot={scene:'rv-h-'+kind,title:'',data:chosen.map(x=>[structuredClone(x.rule.shot.data[0][0]),shortName(x.word)]),
+  cues:kind==='chain'||kind==='passes'?[rel(b),rel(c)]:[rel(a),rel(b)],says:clipped(s.line)}
+ if(kind==='mosaic')shot.thirdAt=rel(c)
+ R.validate(shot)
+ return {asset:shot,rule:a.rule,rules:chosen.map(x=>x.rule),word:a.word,at:a.at,
+  details:chosen.map(x=>({word:x.word,at:round(x.at)}))}
+}
 function chooseMedia(s,pool,memory,index,pace){
  if(!s.safe||s.locked||s.d<1.52||!['setup','action','evidence','explain'].includes(s.role))return null
  const split=actionThenResult(s.line)
@@ -130,10 +167,11 @@ function chooseMedia(s,pool,memory,index,pace){
    const doc=/quote|browser|doc|brief|pagepan|record/.test(rule.shot.scene)
    const timed=positionOf(s.units,s.line.replace(/\s+/g,'').slice(at,at+word.replace(/\s+/g,'').length))
    const score=word.length*6+(doc&&s.role==='evidence'?7:0)+(rule.custom?1:0)-rule.used*2-(rule.shot.scene===memory.lastLayout?1.1:0)
-   options.push({rule,word,score,at:timed??s.t})
+   options.push({rule,word,score,at:timed??s.t,exact:timed!=null,pos:at,length:word.replace(/\s+/g,'').length})
   }
  }
  options.sort((a,b)=>b.score-a.score||a.at-b.at||a.rule.i-b.rule.i)
+ if(!split){const multiple=layeredHit(s,options,memory);if(multiple)return multiple}
  for(const choice of options){
   const {word,rule}=choice
   const asset=structuredClone(rule.shot)
@@ -141,7 +179,7 @@ function chooseMedia(s,pool,memory,index,pace){
   // Untagged material can alternate between a clean cut and a held print.
   // An explicitly named layout is never silently exchanged for another.
   if(!split&&rule.implicit&&(memory.lastLayout==='rv-h-cut'||s.role==='evidence')&&s.d>=2.62){
-   asset.scene='rv-h-inset';delete asset.cuts;delete asset.returnAt;asset.cues=[.09,.83]
+   asset.scene=memory.mediaMode==='single'?'rv-h-inset':'rv-h-float';delete asset.cuts;delete asset.returnAt;asset.cues=[.09,.83]
   }
   if(['rv-softwide','rv-browser','rv-f-screen','rv-f-orbit'].includes(asset.scene))asset.avatar??=true
   const wait=bounded(choice.at-s.t,0,s.d)
@@ -167,11 +205,13 @@ function chooseMedia(s,pool,memory,index,pace){
      if(points.length===n-1&&[...points,asset.returnAt].every((v,i)=>(v-(points[i-1]||0))*s.d>.6))asset.cuts=points
     }
    }
-  }else if(asset.scene==='rv-h-inset'&&!rule.custom&&wait>.18){
+  }else if((asset.scene==='rv-h-inset'||asset.scene==='rv-h-float')&&!rule.custom&&wait>.18){
    if(wait>s.d-1.18){s.deferred='引入词太晚，等下一次匹配';continue}
    asset.cues=[round(Math.min(.66,wait/s.d)),.89]
   }
   if((asset.scene==='rv-h-strip'||asset.scene==='rv-h-filepair')&&s.d<2.9){s.deferred='多份材料需要更长的阅读时间';continue}
+  const layers=R.compositionTypes[asset.scene]
+  if(layers&&s.d<layers.min){s.deferred='镜长不足以逐份看清素材，保留讲者';continue}
   asset.says=clipped(s.line)
   return {asset,rule,word,at:choice.at,split}
  }
@@ -188,6 +228,7 @@ function explanation(s,p,hit){
  if(s.role==='turn')return '停下图解，留出转折和表情'
  if(!s.safe)return '有转写疑点、否定或跨句限制，保留完整原话'
  if(hit?.split)return '只在“'+hit.word+'”这一段切实拍，后半句回到讲者'
+ if(hit?.details)return hit.details.map(x=>x.word).join('、')+'按原话逐项入画'
  if(hit)return '听到“'+hit.word+'”时配入已匹配的素材'
  if(p?.scene==='rv-h-contrast')return '原话明确区分两个概念，分拍呈现'
  if(p?.scene==='rv-h-question')return '提问与答案分开，先不透露结果'
@@ -228,14 +269,17 @@ function limitDecorations(rows,pace){
 export function direct(time,direction,{doubt=[],warnings=[],profile=null,rules=[],assets={}}={}){
  const pace=paces[direction.pace],passages=readStory(time,direction,doubt,warnings,profile)
  const pool=choices(rules,assets)
- const memory={lastMedia:-2,lastLayout:'',lastSeen:new Map()}
+ const memory={mediaMode:direction.mediaMode,lastMedia:-2,lastLayout:'',lastSeen:new Map()}
  const rows=passages.map((s,i)=>{
   let p=visual(s)
   const hit=p?null:chooseMedia(s,pool,memory,i,pace)
   if(hit){
    p=hit.asset
-   hit.rule.used++;memory.lastMedia=i;memory.lastLayout=p.scene
-   for(const key of hit.rule.files)memory.lastSeen.set(key,s.t+s.d)
+   memory.lastMedia=i;memory.lastLayout=p.scene
+   for(const rule of hit.rules||[hit.rule]){
+    rule.used++
+    for(const key of rule.files)memory.lastSeen.set(key,s.t+s.d)
+   }
   }
   return {s,p,hit,note:explanation(s,p,hit)}
  })
@@ -259,7 +303,7 @@ export function direct(time,direction,{doubt=[],warnings=[],profile=null,rules=[
   if(p.reads)row.note='各项数字按口播顺序出现，最后揭晓结果'
   const score=weight(s,p,hit)
   if(score>best){best=score;hero=i}
-  if(hit)insertions.push({n:i+1,word:hit.word,scene:p.scene,clips:R.mediaRefs(p).map(x=>x.clip)})
+  if(hit)insertions.push({n:i+1,word:hit.word,...(hit.details?{items:hit.details}:{}),scene:p.scene,clips:R.mediaRefs(p).map(x=>x.clip)})
   shots.push(p)
   const needsReview=!s.safe||!!s.caution||s.locked&&(!s.selected||s.selected.scene==='rv-h-pause')
   const effect=p.push?'推近':hit?'配图视频':p.scene==='rv-h-pause'?'原景':'图解'
@@ -267,7 +311,7 @@ export function direct(time,direction,{doubt=[],warnings=[],profile=null,rules=[
    beatIds:[...new Set(s.units.map(b=>b.id))],text:s.line,reason:row.note,rate:s.rate,rest:s.gap,acoustic:s.byVoice,
    ...(p.reads?{reads:p.reads.slice(0,-1).map(k=>round(s.t+k*s.d)),resultAt:round(s.t+p.reads.at(-1)*s.d)}:{}),
    ...(s.mark?{marked:true}:{}),...(s.replyTo?{replyTo:s.replyTo}:{}),
-   ...(hit?{match:{word:hit.word,at:round(hit.at),...(p.scene==='rv-h-cut'?{from:round(s.t+(p.cutIn??0)*s.d),to:round(s.t+(typeof p.returnAt==='number'?p.returnAt:1)*s.d)}:{})}}:{}),...(needsReview?{review:true}:{})})
+   ...(hit?{match:{word:hit.word,at:round(hit.at),...(hit.details?{items:hit.details}:{}),...(p.scene==='rv-h-cut'?{from:round(s.t+(p.cutIn??0)*s.d),to:round(s.t+(typeof p.returnAt==='number'?p.returnAt:1)*s.d)}:{})}}:{}),...(needsReview?{review:true}:{})})
  }
  if(hero!=null){
   shots[hero].hero=true

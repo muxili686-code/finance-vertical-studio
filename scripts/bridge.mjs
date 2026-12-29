@@ -18,12 +18,13 @@ const job={type:'object',description:'竖屏任务。只提供 video 时自动�
  size:{type:'integer',enum:[720,1080]},theme:{type:'string',enum:['gold','jade','blue']},brand:{type:'string'},
  direction:{type:'object',additionalProperties:false,description:'自动真人编排。默认 balanced。可按字幕编号指定转折、揭晓或留白。',properties:{
   pace:{type:'string',enum:[...Object.keys(paces),'classic']},
+  mediaMode:{type:'string',enum:['auto','single'],description:'自动组合本句不同素材，或仅自动匹配第一份。明确指定的组合始终保留。'},
   marks:{type:'array',maxItems:1000,items:{type:'object',additionalProperties:false,required:['at','role'],properties:{
    at:{type:'string',pattern:'^@b[0-9]+$'},role:{type:'string',enum:Object.keys(roles)}
   }}}
  }},
  autoFrame:{type:'boolean'},speakerFirst:{type:'boolean'},captions:{type:'boolean'},sound:{type:'string',enum:['smart','auto','off']},sfxDb:{type:'number'},
- library:{type:'string',description:'指定素材子目录或 JSON 素材库。文件名支持【回切】【横片】【网页】【长图】【全屏】【组接】【对照】【双照】【三联】【放大45-38】【摘录54.3-9.8-49】等前缀。'},broll:{type:'array',items:{type:'object'}},images:{type:'object'},clips:{type:'object'},corrections:{type:'object'},captionBreaks:{type:'object'},host:{type:'object'},shots:{type:'array',items:{type:'object'}}
+ library:{type:'string',description:'指定素材子目录或 JSON 素材库。文件名支持【回切】【横片】【网页】【长图】【全屏】【组接】【对照】【双照】【三联】【肩侧】【叠放】【两肩】【主辅】【链路】【接力】【斜切】【双景】【穿插】【叠片】【录屏】【肩后】【揭开】【放大45-38】【摘录54.3-9.8-49】等前缀。'},broll:{type:'array',items:{type:'object'}},images:{type:'object'},clips:{type:'object'},corrections:{type:'object'},captionBreaks:{type:'object'},host:{type:'object'},shots:{type:'array',items:{type:'object'}}
 }}
 const tools=[
  tool('vertical_doctor','检查本机视频导出依赖、语音模型与素材根目录。'),
@@ -87,7 +88,7 @@ export function serve(base){
   try{
    if(method==='initialize'){
     initialized=true
-    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'2.0.0'},capabilities:{tools:{listChanged:false}}})
+    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'2.1.0'},capabilities:{tools:{listChanged:false}}})
    }
    if(method==='ping')return reply({})
    if(!initialized)return error(id,-32002,'Initialize first')
