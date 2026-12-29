@@ -5,6 +5,8 @@ description: 将用户提供的中文财经、商业或产业口播视频、录�
 
 # 竖屏财经口播
 
+需要素材时读 根目录的 `docs/sourcing.md`。自动真人任务优先使用当期资料，再加 `--find-media local` 检查本机素材池。允许联网找补充素材时，命令行可用 `--find-media web`。先用 `scout` 区分通用实拍和必须核对的原件，涉及公司、人物、新闻或行情时用可用的搜索工具核对对应的公开材料，静态网页可用 `capture` 定位原文。只发送必要的公开检索词。工程的素材记录留在本机，缺失或不确定时保留真人。
+
 在含 `agent.mjs` 的项目根目录工作。读取根目录 `SKILL.md`，按其中的 Agent 工作流制作。可直接执行命令，也可使用已配置的 vertical-studio MCP。
 
 1. 在根目录运行 `node agent.mjs doctor`，查看根目录的 `docs/editing.md`。收到带原声的 9∶16 主片时，直接用 `node agent.mjs render "输入.mp4" --out "本期.mp4"`。有字幕或相关图片视频就加 `--srt "同版.srt"`、`--library "本期资料"`。只传实际具备的文件。

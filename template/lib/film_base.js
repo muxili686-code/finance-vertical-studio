@@ -58,7 +58,7 @@ async function init(o={}){
    s={...s,text:s.text.slice(offset,end).trimEnd().replace(/[，,：:]$/,'')}
   }
   if(s.text.length<=maxLen||!s.id)return s.text.replace(/[。]$/,'');
-  const parts=s.text.split(/(?<=[，？：])/).filter(Boolean),chunks=[];let cur='';
+  const parts=s.text.split(/(?<=[，？：。；！、])/).filter(Boolean),chunks=[];let cur='';
   for(const p of parts){if((cur+p).length>maxLen&&cur){chunks.push(cur);cur=p}else cur+=p}if(cur)chunks.push(cur);
   const bb=BT[s.id];let idx=0,acc=offset;for(let i=0;i<chunks.length;i++){if(t>=bb.chars[acc][1]-.05)idx=i;acc+=chunks[i].length}
   return chunks[idx].replace(/[，。：]$/,'');}

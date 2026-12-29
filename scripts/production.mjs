@@ -12,6 +12,7 @@ import {createBase,probe} from './project.mjs'
 import {positionHost} from './framing.mjs'
 import {compositions,stageCompositions,clipSeconds} from './composition.mjs'
 import {makeMasks,hasSegmenter,maskFrames,requiresMatte} from './matte.mjs'
+import {sourceMedia,sourceUsage,mediaExt} from './stock-media.mjs'
 import {readLibrary,insertMedia,usedMedia} from './materials.mjs'
 import {expand} from './formats.mjs'
 import {measureSpeech,decodeSpeech} from './cadence.mjs'
@@ -90,7 +91,7 @@ export function openJob(file){
  const name=path.parse(f).name.replace(/[^\p{L}0-9_-]/gu,'_').slice(0,44)||'episode'
  return {job:simple?{name,[simple]:f}:hydrateJob(read(f)),dir:path.dirname(f)}
 }
-const allowedJob=new Set(['schema','name','video','voice','srt','srtText','language','recipe','shots','brand','theme','host','sound','sfxDb','images','clips','size','corrections','captions','autoFrame','format','values','library','broll','speakerFirst','direction','captionBreaks'])
+const allowedJob=new Set(['schema','name','video','voice','srt','srtText','language','recipe','shots','brand','theme','host','sound','sfxDb','images','clips','size','corrections','captions','autoFrame','format','values','library','broll','speakerFirst','direction','captionBreaks','findMedia','pool'])
 function validateBase(job){
  must(isObject(job),'需要任务 JSON')
  for(const k of Object.keys(job))must(allowedJob.has(k),'未知任务字段 '+k)
@@ -108,6 +109,9 @@ function validateBase(job){
  must(job.captions==null||typeof job.captions==='boolean','captions 只接受布尔值')
  if(job.speakerFirst!=null)must(typeof job.speakerFirst==='boolean','speakerFirst 需要布尔值')
  if(job.direction!==undefined)must(!job.shots&&!job.format&&!job.recipe&&job.speakerFirst!==false,'direction 仅适用于自动真人编排，请移除指定镜头、组合或 speakerFirst:false')
+ if(job.findMedia!=null)must(['plan','local','web','off'].includes(job.findMedia),'findMedia 选 plan、local、web 或 off')
+ if(job.pool!=null)must(typeof job.pool==='string'&&job.pool,'pool 需要本地素材池 JSON 路径')
+ if(job.pool||job.findMedia&&job.findMedia!=='off')must(!job.shots&&!job.recipe&&!job.format&&job.speakerFirst!==false&&job.direction?.pace!=='classic','找素材仅用于自动真人任务')
  if(job.autoFrame!=null)must(typeof job.autoFrame==='boolean','autoFrame 只接受布尔值')
  if(job.brand!=null)plain(job.brand,25,true)
  if(job.host!=null){
@@ -217,10 +221,13 @@ export async function compile(input,options={}){
  const video=job.video&&file(job.video,videoType),voice=job.voice&&file(job.voice,voiceType)
  const media=video||voice
  const images=Object.create(null),clips=Object.create(null),insertions=[]
- const library=job.library?readLibrary(resolve(job.library,dir,options.allowRoot,/\.json$/i,true),{exclude:video}):null
+ let library=job.library?readLibrary(resolve(job.library,dir,options.allowRoot,/\.json$/i,true),{exclude:video}):null
  let parts=job.format?expand(job.format,job.values):job.recipe?recipe(job.recipe).shots:job.shots
  const prefs=directions(job.direction)
- const speaker=!!(video||job.direction)&&job.speakerFirst!==false
+ const mode=job.findMedia||(job.pool?'local':'off')
+ must(mode!=='web'||options.allowStockNetwork===true&&!options.allowRoot,'在线找素材需要显式使用命令行 --find-media web')
+ let sourcing
+ const speaker=!!(video||job.direction||mode!=='off')&&job.speakerFirst!==false
  const active=speaker&&!parts&&prefs.pace!=='classic'
  let direction=null,profile=null
  let duration=media?details(media,!!video):undefined,beats,origin='script'
@@ -257,6 +264,20 @@ export async function compile(input,options={}){
  }
  const automatic=!parts
  if(!parts){
+  const manual=[...(job.broll||[]),...(library?.broll||[])]
+  if(mode!=='off'){
+   const defaultPool=path.join(options.allowRoot||path.join(root,'inbox'),'stock.private.json')
+   const pool=mode!=='plan'&&(job.pool||fs.existsSync(defaultPool))?file(job.pool||defaultPool,/\.json$/i):null
+   const occupied=[...Object.values(library?.clips||{}),...Object.values(library?.images||{}),...Object.values(job.images||{}),...Object.values(job.clips||{})].map(x=>x?.file||x).filter(x=>typeof x==='string').map(x=>path.resolve(dir,x))
+   const stock=await sourceMedia({mode,pool,beats,video,rules:manual,occupied,marks:job.direction?.marks,exclude:uncertain,
+    resolve:name=>resolve(name,path.dirname(pool),options.allowRoot,mediaExt),
+    cache:path.join(root,'out','stock-cache'),notify:options.onProgress})
+   sourcing=stock.report
+   if(stock.lib.broll.length){
+    for(const kind of ['clips','images'])for(const key in stock.lib[kind])must(!Object.hasOwn(library?.[kind]||{},key)&&!Object.hasOwn(job[kind]||{},key),'自动素材与给定别名冲突')
+    library={broll:[...(library?.broll||[]),...stock.lib.broll],clips:{...library?.clips,...stock.lib.clips},images:{...library?.images,...stock.lib.images}}
+   }
+  }
   const rules=[...(job.broll||[]),...(library?.broll||[])]
   if(library&&!rules.length)warnings.push('素材库没有可用的匹配规则，已保留原编排。')
   if(active){
@@ -279,6 +300,7 @@ export async function compile(input,options={}){
  audit(parts)
  let shots=sequence(parts.map(normalize),time,origin==='script')
  const used=usedMedia(shots)
+ if(sourcing)sourceUsage(sourcing,used)
  const inputs=type=>{
   const data={...job[type]}
   for(const k of used[type])if(!Object.hasOwn(data,k)&&Object.hasOwn(library?.[type]||{},k))data[k]=library[type][k]
@@ -332,7 +354,7 @@ export async function compile(input,options={}){
  const config={blend:true,brand:job.brand??'',theme,accent:R.themes[theme][0],captions:job.captions!==false}
  if(video)config.host={name:'host',fps:30,w:1080,h:1920,cx:540,faceY:480,bright:1,...job.host}
  if(!media)warnings.push('此任务没有口播音源，使用场景画面和可选音效。')
- return {name:job.name||job.format||job.recipe||'episode',size:job.size??1080,time,shots,schedule,config,video,voice,origin,automatic,direction,images,clips,warnings,uncertain,insertions}
+ return {name:job.name||job.format||job.recipe||'episode',size:job.size??1080,time,shots,schedule,config,video,voice,origin,automatic,direction,images,clips,warnings,uncertain,insertions,...(sourcing?{sourcing}:{})}
 }
 function uniqueDir(name){
  fs.mkdirSync(projects,{recursive:true})
@@ -346,7 +368,7 @@ function uniqueDir(name){
 }
 export function summary(p){
  const {name,size,origin,automatic,warnings}=p
- return {name,size,origin,automatic,warnings,...(p.direction?{editing:p.direction.stats}:{}),insertions:p.insertions,uncertain:p.uncertain,duration:p.time.duration,beats:p.time.beats.length,
+ return {name,size,origin,automatic,warnings,...(p.sourcing?{sourcing:p.sourcing}:{}),...(p.direction?{editing:p.direction.stats}:{}),insertions:p.insertions,uncertain:p.uncertain,duration:p.time.duration,beats:p.time.beats.length,
   sounds:p.schedule.cues.length,shots:p.schedule.plan.map((q,i)=>({n:i+1,start:+q.t0.toFixed(3),seconds:+q.seconds.toFixed(3),scene:q.shot.scene,says:q.shot.says}))}
 }
 export function inspect(p){
@@ -415,6 +437,17 @@ export async function render(input,options={}){
  for(const [key,file] of Object.entries(p.images))fs.copyFileSync(file,P('assets/img/'+key),fs.constants.COPYFILE_EXCL)
  write(P('shots.json'),p.shots);write(P('timeline.json'),p.time);write(P('config.json'),p.config);write(P('sfx_plan.json'),[])
  write(P('speech.srt'),toSrt(p.time.beats))
+ // Keep selected public files with the edit. Clearing the search cache must
+ // not destroy a finished job's ability to reopen or render offline.
+ for(const v of p.sourcing?.selected||[]){
+  if(v.source==='local'||!v.used)continue
+  if(v.kind==='image')p.images[v.id]=P('assets/img/'+v.id)
+  else{
+   const copy=P('assets/'+v.id+'.mp4')
+   fs.copyFileSync(p.clips[v.id].file,copy,fs.constants.COPYFILE_EXCL)
+   p.clips[v.id].file=copy
+  }
+ }
  write(P('edit.agent.json'),editable(p,input,dir))
  for(const [key,v] of Object.entries(p.clips))await studio(['clip',name,key,v.file,v.start,v.seconds],log,options.onProgress)
  await studio(['agent-export',name,'v1',...(p.size===1080?['--hd']:[])],log,options.onProgress)
@@ -432,6 +465,10 @@ export async function render(input,options={}){
   write(reviewPage,makeReview({title:p.name,video:'out/'+encodeURIComponent(path.basename(video)),direction:p.direction,
    manifest:'edit.agent.json',journal:'direction.json',warnings:p.warnings}))
   Object.assign(results,{reviewPage,directionFile})
+ }
+ if(p.sourcing){
+  results.sourcingFile=P('sourcing.private.json')
+  write(results.sourcingFile,p.sourcing)
  }
  write(results.report,results)
  return results

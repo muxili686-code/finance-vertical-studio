@@ -1,6 +1,7 @@
 // Deterministic presenter-first selection. Director annotations can ask for
 // a role on a caption; all displayed claims still come from the transcript.
 import {R} from './components.mjs'
+import {stockScope,needsOriginal} from './stock-brief.mjs'
 import {mediaRule,usedMedia} from './materials.mjs'
 import {alignCalculation} from './spoken.mjs'
 import {actionThenResult,bounded,caution,paces,positionOf,readStory,roles,round,trimmed} from './story.mjs'
@@ -111,7 +112,12 @@ function choices(rules,assets){
  R.must(Array.isArray(rules)&&rules.length<=1000,'最多支持 1000 条素材规则')
  return rules.map((source,i)=>{
   const r=mediaRule(source,true)
-  return {...r,i,implicit:!source.layout&&!source.shot,custom:!!source.shot,files:assetsOf(r.shot,assets)}
+  const stock=source[stockScope]
+  if(stock){
+   const ref=r.shot.data[0][0]
+   r.shot.data[0][0]={...typeof ref==='string'?{image:ref}:ref,...stock.focus}
+  }
+  return {...r,i,stock,implicit:!source.layout&&!source.shot,custom:!!source.shot,files:assetsOf(r.shot,assets)}
  })
 }
 // Two independent phrases can support one composition. Never pair aliases
@@ -166,6 +172,7 @@ function chooseMedia(s,pool,memory,index,pace){
    if(!rule.allowAdjacent&&(index-memory.lastMedia===1||recent)){s.deferred='相邻插片或相同素材刚刚出现，回到讲者';continue}
    const doc=/quote|browser|doc|brief|pagepan|record/.test(rule.shot.scene)
    const timed=positionOf(s.units,s.line.replace(/\s+/g,'').slice(at,at+word.replace(/\s+/g,'').length))
+   if(rule.stock&&(needsOriginal(s.line)||timed==null||!rule.stock.spots.some(p=>p.word===word&&timed>=p.at-.01&&timed<p.end)))continue
    const score=word.length*6+(doc&&s.role==='evidence'?7:0)+(rule.custom?1:0)-rule.used*2-(rule.shot.scene===memory.lastLayout?1.1:0)
    options.push({rule,word,score,at:timed??s.t,exact:timed!=null,pos:at,length:word.replace(/\s+/g,'').length})
   }
@@ -178,7 +185,7 @@ function chooseMedia(s,pool,memory,index,pace){
   if(split&&(asset.scene!=='rv-h-cut'||rule.custom||asset.data.length!==1))continue
   // Untagged material can alternate between a clean cut and a held print.
   // An explicitly named layout is never silently exchanged for another.
-  if(!split&&rule.implicit&&(memory.lastLayout==='rv-h-cut'||s.role==='evidence')&&s.d>=2.62){
+  if(!split&&rule.implicit&&(memory.lastLayout==='rv-h-cut'||s.role==='evidence'||rule.stock?.aspect>1.15)&&s.d>=2.62){
    asset.scene=memory.mediaMode==='single'?'rv-h-inset':'rv-h-float';delete asset.cuts;delete asset.returnAt;asset.cues=[.09,.83]
   }
   if(['rv-softwide','rv-browser','rv-f-screen','rv-f-orbit'].includes(asset.scene))asset.avatar??=true
@@ -209,6 +216,7 @@ function chooseMedia(s,pool,memory,index,pace){
    if(wait>s.d-1.18){s.deferred='引入词太晚，等下一次匹配';continue}
    asset.cues=[round(Math.min(.66,wait/s.d)),.89]
   }
+  if(asset.scene==='rv-h-newsroom'&&asset.cues&&wait>asset.cues[1]*s.d)asset.cues[1]=round(Math.min(.78,wait/s.d))
   if((asset.scene==='rv-h-strip'||asset.scene==='rv-h-filepair')&&s.d<2.9){s.deferred='多份材料需要更长的阅读时间';continue}
   const layers=R.compositionTypes[asset.scene]
   if(layers&&s.d<layers.min){s.deferred='镜长不足以逐份看清素材，保留讲者';continue}
@@ -267,8 +275,13 @@ function limitDecorations(rows,pace){
  }
 }
 export function direct(time,direction,{doubt=[],warnings=[],profile=null,rules=[],assets={}}={}){
- const pace=paces[direction.pace],passages=readStory(time,direction,doubt,warnings,profile)
  const pool=choices(rules,assets)
+ const originals=pool.filter(q=>q.custom&&['rv-h-newsroom','rv-h-headlines','rv-h-quote','rv-h-tear'].includes(q.shot.scene))
+ const readTogether=new Set()
+ if(originals.length)for(const b of time.beats){
+  if(originals.some(q=>q.when.some(word=>wordIndex(b.text.toLowerCase().replace(/\s+/g,''),word)>=0)))readTogether.add(b.id)
+ }
+ const pace=paces[direction.pace],passages=readStory(time,direction,doubt,warnings,profile,readTogether)
  const memory={mediaMode:direction.mediaMode,lastMedia:-2,lastLayout:'',lastSeen:new Map()}
  const rows=passages.map((s,i)=>{
   let p=visual(s)
