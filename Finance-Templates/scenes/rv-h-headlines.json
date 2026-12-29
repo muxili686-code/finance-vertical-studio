@@ -1,0 +1,27 @@
+{
+  "scene": "rv-h-headlines",
+  "title": "",
+  "data": [
+    [
+      "assets/studio/docpage-sample.png",
+      0.543,
+      0.098,
+      0.49,
+      "原文"
+    ],
+    [
+      "assets/studio/docpage-sample.png",
+      0.642,
+      0.098,
+      0.53,
+      "限定"
+    ]
+  ],
+  "says": "把这两段原话放在一起看",
+  "cues": [
+    0.055,
+    0.49
+  ],
+  "place": "auto",
+  "edge": "paper"
+}

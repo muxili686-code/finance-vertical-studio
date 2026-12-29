@@ -1,0 +1,20 @@
+{
+  "scene": "rv-h-tear",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      "assets/studio/docpage-sample.png",
+      0.543,
+      0.098,
+      0.49
+    ]
+  ],
+  "says": "看生产线，再看报告中的毛利率说明",
+  "cues": [
+    0.05,
+    0.47
+  ],
+  "place": "auto",
+  "edge": "film"
+}

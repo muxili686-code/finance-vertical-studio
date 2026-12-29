@@ -2,7 +2,7 @@
 
 默认 9∶16，1080 × 1920，30 fps，H.264 MP4。主讲人用原始音轨，插片只取画面。用户无需操作剪辑软件。若要看不同组件的视觉效果，双击单文件版或从根目录打开 `vertical.html`。
 
-[真人工作流](presenter.md) 包含 46 个 H 组件，其中 19 个可换图片和视频。另有 14 套 H 组合、6 套参数化选题、3 个 F 插片版式和 6 份四镜任务。见 [原件、实拍与单笔生意](desk.md) 和 [交付、收款与订阅](contract.md)。自动编排在主讲视频上默认启用。显式给出 shots 或组合时，镜头以传入的配置为准。
+[真人工作流](presenter.md) 包含 76 个 H 组件，其中 49 个可换图片和视频。另有 29 套 H 组合、16 套真人参数化选题、3 个 F 插片版式和 6 份四镜任务。见 [原件、实拍与单笔生意](desk.md) 和 [交付、收款与订阅](contract.md)。自动编排在主讲视频上默认启用。显式给出 shots 或组合时，镜头以传入的配置为准。
 
 ## 本机准备
 
@@ -24,7 +24,7 @@ node agent.mjs setup-asr
 
 ## 一次请求的两种调用
 
-2.0 默认启用[真人自动剪辑](editing.md)。需要自动复盘时将原片或自动任务直接传给 `render` / `vertical_render`。`inspect` 和 `vertical_plan` 可以预读 `direction.log`。带 `shots` 的固定镜表不再进行自动调度。
+2.1 可在同一镜按原话组合多份素材。配合 [构图与实拍拆数](composition.md) 查看命名、换片、计算和入场时间。默认启用[真人自动剪辑](editing.md)。需要自动复盘时将原片或自动任务直接传给 `render` / `vertical_render`。`inspect` 和 `vertical_plan` 可以预读 `direction.log`。带 `shots` 的固定镜表不再进行自动调度。
 
 对常规口播，直接执行任意一行。主片需为带原声的 9∶16 视频，支持 MP4、MOV、M4V、MKV、WebM。支持横屏插片。只给 WAV、MP3、M4A、AAC、FLAC、OGG、Opus 时使用声音配图的模式。
 
@@ -53,7 +53,7 @@ node agent.mjs render "inbox/本期.agent.json" --out "out/本期成片.mp4"
 
 在本机 [联动选题工作台](../vertical.html#format=h-store) 填过的数据可作为 `format` 与 `values` 任务接入。关联主片与字幕后直接验证和渲染。改过逐镜设置时保留两份文件，见 [编辑与导出](linked.md)。
 
-读模板包的 `index.json`，按 `type`、`use`、`media` 查到文件，再将 `file` 与模板目录拼接。255 个单镜可以直接放入任务的 `shots`。40 个图层文件各自带一个留白画面，只需抽取其中的 `_layers`。55 个组合使用 `reel/1` 格式，25 个参数化选题修改 `values` 即可。先核对任务里的示例话术和数值再渲染。
+读模板包的 `index.json`，按 `type`、`use`、`media` 查到文件，再将 `file` 与模板目录拼接。285 个单镜可以直接放入任务的 `shots`。40 个图层文件各自带一个留白画面，只需抽取其中的 `_layers`。70 个组合使用 `reel/1` 格式，35 个参数化选题修改 `values` 即可。先核对任务里的示例话术和数值再渲染。
 
 ```sh
 node agent.mjs catalog formats

@@ -179,7 +179,7 @@ function render(p,u,env={}){
  const pair=p.spoken&&['cash','gross','debt'].includes(id)
  if(def.feature||def.presenter||pair){
   const view=(def.presenter||pair?R.drawPresenter:R.drawFocus)(pair?'metrics':id.slice(2),{env,p,u,r,a,b,c,n,unit,result,colors,gold,jade,dark,mid,brick,ink,pale,muted,white,hair,
-   part,first,last,after,intro,one,two,fx,clamp,ease,layer,E,text,svg,path,rect,line,arrow,dot,photo,txt,show,esc})
+   part,first,last,after,intro,one,two,fx,clamp,ease,layer,E,text,svg,path,rect,line,arrow,dot,photo,obj,txt,show,esc})
   return '<div class="rv-feature'+(def.presenter||pair?' rv-presenter':'')+'" style="position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden;font-family:Mi,Microsoft YaHei,sans-serif">'+view+'</div>'
  }
  const host=R.hostIds.has(id)
@@ -609,7 +609,7 @@ if(g.KIT&&g.KIT_VERT){
  const V=g.KIT_VERT
  for(const [scene,def] of Object.entries(R.catalog)){
   const host=R.hostIds.has(scene.slice(3))
-  const help=Object.fromEntries(['title','img','prop','clip','zoom','source','cues','avatar','theme','unit','data','base','axes','brow','hold','focus', 'direction','cuts','returnAt',...(def.presenter||['rv-cash','rv-debt','rv-gross'].includes(scene)?['spoken','reads']:[]),...(scene==='rv-h-pause'?['push']:[]),...(scene==='rv-h-cut'?['cutIn']:[]),...(['rv-h-label','rv-h-inset'].includes(scene)?['expand']:[]),...(['rv-h-receipt','rv-h-interval'].includes(scene)?['resultAt']:[]),...(scene==='rv-h-breakeven'?['priceFirst','resultAt']:[]),...(['rv-f-reel','rv-f-screen','rv-f-orbit'].includes(scene)?['presentAt','layout']:[])].map(k=>[k,k]))
+  const help=Object.fromEntries(['title','img','prop','clip','zoom','source','cues','avatar','theme','unit','data','base','axes','brow','hold','focus', 'direction','cuts','returnAt',...(def.presenter||['rv-cash','rv-debt','rv-gross'].includes(scene)?['spoken','reads']:[]),...(def.composition?['place','edge','thirdAt']:[]),...(scene==='rv-h-pause'?['push']:[]),...(scene==='rv-h-cut'?['cutIn']:[]),...(['rv-h-label','rv-h-inset'].includes(scene)?['expand']:[]),...(['rv-h-receipt','rv-h-interval'].includes(scene)?['resultAt']:[]),...(scene==='rv-h-breakeven'?['priceFirst','resultAt']:[]),...(['rv-f-reel','rv-f-screen','rv-f-orbit'].includes(scene)?['presentAt','layout']:[])].map(k=>[k,k]))
   g.KIT.scene(scene,{vert:true,minDur:scene==='rv-h-pause'?1.15:2,beats:()=>2,real:p=>!!(p.presenter||p.img||p.clip||def.media||R.mediaRefs(p).length),help,
    make(p,c){
     const ctx={t0:c.t0,d:c.d,at:c.at}
@@ -628,7 +628,7 @@ if(g.KIT&&g.KIT_VERT){
      const zoom=(p.zoom||1.25)+.025*u,face=V.HOST
      const s=1574/face.sh*zoom,top=Math.min(0,Math.max(1574-face.sh*s,1574*.31-face.faceY*s))
      const env={ctx,host:p.presenter?V.hostBox(t,zoom,0):'',faceBottom:face.faceH?top+(face.faceY+.54*face.faceH)*s:0,
-      captions:face.captions,speaker:(def.feature||def.presenter||p.spoken)&&face.on?{src:V.roomSrc(t),mask:face.foreground&&p.layout==='front'?V.roomSrc(t).replace('/host/','/foreground/').replace('.jpg','.png'):null,w:face.sw,h:face.sh,cx:face.cx0,cy:face.faceY,fh:face.faceH,bright:face.bright}:null,
+      captions:face.captions,speaker:(def.feature||def.presenter||p.spoken)&&face.on?{src:V.roomSrc(t),...face.compositions?.[Math.round(c.t0*30)],mask:face.foreground&&(p.layout==='front'||def.composition?.back&&p.place!=='below')?V.roomSrc(t).replace('/host/','/foreground/').replace('.jpg','.png'):null,w:face.sw,h:face.sh,cx:face.cx0,cy:face.faceY,fh:face.faceH,bright:face.bright}:null,
       clip:p.clip?V.V.K.F.clipSrc(p.clip,t,c.t0):null,
       lengthOf:id=>V.V.K.F.CL[id],frameAt:(id,f)=>V.V.K.F.fr(id,f+1),
       pip:(x,y,d,shape='ring')=>V.HOST.on&&p.avatar!==false?V.avatar(t,x,y,d,shape):'',

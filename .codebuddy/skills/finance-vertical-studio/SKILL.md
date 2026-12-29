@@ -9,4 +9,5 @@ description: 将用户提供的中文财经、商业或产业口播视频、录�
 
 1. 在根目录运行 `node agent.mjs doctor`，查看根目录的 `docs/editing.md`。收到带原声的 9∶16 主片时，直接用 `node agent.mjs render "输入.mp4" --out "本期.mp4"`。有字幕或相关图片视频就加 `--srt "同版.srt"`、`--library "本期资料"`。只传实际具备的文件。
 2. 需要复核时先运行 `node agent.mjs inspect "输入.mp4"` 或 `vertical_plan`，读完转写、`direction.log`、`uncertain` 和 `warnings`。按稿件用自动任务的 `direction.marks` 指定转折、揭晓和只留真人。主体、金额、单位、时间与算式都要核对。沿用原声，不加来源条、示意标签、背景音乐或配音。
-3. 需要锁定某个具体组件时才导出 `inspect --out "本期.agent.json"`，校验并渲染固定镜表。保留旧版本，检查图解、安全区、时间点和音效，交付 MP4、字幕和可复用镜表。自动任务同时交付 `reviewPage` 和 `directionFile`。用 MCP 导出时，同一连接持续检查 `vertical_status` 直到结束。
+3. 组合多份素材时先读根目录的 `docs/composition.md`，可按原话匹配文件名或指定布局。按已确认的单价、折扣、单位和期间使用实拍算账选题。核对 `compositions` 中每镜的实际摆放和起点。
+4. 需要锁定某个具体组件时才导出 `inspect --out "本期.agent.json"`，校验并渲染固定镜表。保留旧版本，检查图解、安全区、时间点和音效，交付 MP4、字幕和可复用镜表。自动任务同时交付 `reviewPage` 和 `directionFile`。用 MCP 导出时，同一连接持续检查 `vertical_status` 直到结束。

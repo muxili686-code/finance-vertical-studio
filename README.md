@@ -4,17 +4,25 @@
 
 ![门店拆账中使用的相关视频、双片对照、保本线与结论](docs/vertical.jpg)
 
-[自动剪辑与逐镜复盘](docs/editing.md) · [交付清单](docs/delivery.md) · [联动选题](docs/linked.md) · [真人模板索引](Finance-Templates/presenter-index.csv) · [全部可调用模板](Finance-Templates/index.json) · [65 个音效](docs/vertical-index.md#sounds)
+[多素材与实拍拆数](docs/composition.md) · [自动剪辑与逐镜复盘](docs/editing.md) · [交付清单](docs/delivery.md) · [联动选题](docs/linked.md) · [真人模板索引](Finance-Templates/presenter-index.csv) · [全部可调用模板](Finance-Templates/index.json) · [65 个音效](docs/vertical-index.md#sounds)
 
 ## 真人口播
 
-2.0 默认跟随原声编排。只有主片时运行 `node agent.mjs render "口播.mp4" --out "本期.mp4"`。有本期图片或视频可加 `--library "资料"`。在 `projects` 中打开 `direction.html`，逐句检查画面、计算结果和音效落点。没有主片时可用 `node agent.mjs inspect docs/direction.json` 查看[一段完整的口播排练](docs/editing.md)。
+2.1 增加 30 个真人镜头、15 个四镜组合、10 套联动选题。给 Agent 一段原片和一批资料，就能按原话把两三份素材放到同一镜。数字和原件的落点由已核对的信息决定。没有可用材料时保留真人。
+
+```powershell
+.\studio.cmd render "口播.mp4" --library "本期资料" --out "本期.mp4"
+```
+
+可从工作台跳到[一主两辅](vertical.html#scene=rv-h-mosaic)、[现场叠原文](vertical.html#scene=rv-h-tear)或[两条渠道怎么算](vertical.html#format=h-cupday)。用 `node agent.mjs catalog scenes 实拍拆数 10` 查看实拍算账组件。模板包中的样例金额只供试排。
+
+默认跟随原声编排。只有主片时运行 `node agent.mjs render "口播.mp4" --out "本期.mp4"`。有本期图片或视频可加 `--library "资料"`。在 `projects` 中打开 `direction.html`，逐句检查画面、计算结果和音效落点。没有主片时可用 `node agent.mjs inspect docs/direction.json` 查看[一段完整的口播排练](docs/editing.md)。
 
 想调节节奏可选 `--pace calm`、`--pace balanced` 或 `--pace brisk`。加 `--pace classic` 对照旧版。同一讲者的录音与时间轴保持连续，固定镜表、原有模板和联动选题仍可直接使用。
 
 [合同分期与订阅](docs/contract.md) · [门店算账与财报原件](docs/desk.md) · [H 系列用法](docs/presenter.md) · [从真人推入实拍](docs/push.json) · [直接切入](docs/parcel.json) · [真人同框](docs/field.json) · [真人工作台](vertical.html#presenter)
 
-有主讲视频时，自动编排优先让人讲完整句话。提到具体动作可切到整屏实拍，说到金额和账期时再叠加图解。46 个 H 组件和 3 个 F 插片版式可以在工作台里换片试放。正式出片仍由 Agent 一步渲染。
+有主讲视频时，自动编排优先让人讲完整句话。提到具体动作可切到整屏实拍，说到金额和账期时再叠加图解。76 个 H 组件和 3 个 F 插片版式可以在工作台里换片试放。正式出片仍由 Agent 一步渲染。
 
 讲合同、交付和收款，可以直接改 [仓库四镜](docs/contract.json)。用 [合同](Finance-Templates/formats/h-contract.json) 区分计划金额和实际日期，或用 [订阅](Finance-Templates/formats/h-cohort.json) 分开新签和续约。工作台支持三点移动批注和同一原件的两行框选。
 
@@ -22,7 +30,7 @@
 
 ## 一组数据更新整段
 
-在本机打开 [工作台](vertical.html#format=h-store)，点击「联动选题」。25 套任务都可以改数、换素材、逐镜检查，直接复制给 Agent 或另存为联动 JSON。比如把现价从 16 元改为 18 元，保持每杯变动成本 8 元、每日固定成本 2,400 元不变，保本量会从 300 杯变成 240 杯。见 [用一家咖啡店试一次](docs/linked.md)。
+在本机打开 [工作台](vertical.html#format=h-store)，点击「联动选题」。35 套任务都可以改数、换素材、逐镜检查，直接复制给 Agent 或另存为联动 JSON。比如把现价从 16 元改为 18 元，保持每杯变动成本 8 元、每日固定成本 2,400 元不变，保本量会从 300 杯变成 240 杯。见 [用一家咖啡店试一次](docs/linked.md)。
 
 ## 一条口播直接出片
 
@@ -48,16 +56,16 @@ node agent.mjs render "口播.mp4" --out "成片.mp4"
 | 任务 | 入口 |
 |---|---|
 | 让 Agent 直接操作 | [项目指令](AGENTS.md) · [技能](SKILL.md) · [CLI、Node 和 MCP](docs/agent.md) |
-| 换一组数据复用整段 | `node agent.mjs catalog formats` 查看 25 套参数化选题，`node agent.mjs example cashflow --out 新一期.json` 导出可改数据 |
-| 找一个具体场景 | [完整索引](docs/vertical-index.md) 覆盖 255 个场景、40 个叠加图层、55 个多镜组合和 65 个音效 |
-| 放图片、官网、新闻、录屏或相关视频 | [图视频手册](docs/media.md) 介绍 51 个专用组件和素材目录自动匹配。运行 `npm run demo:press` 可重建滚动网页与新闻讲解样片 |
+| 换一组数据复用整段 | `node agent.mjs catalog formats` 查看 35 套参数化选题，`node agent.mjs example cashflow --out 新一期.json` 导出可改数据 |
+| 找一个具体场景 | [完整索引](docs/vertical-index.md) 覆盖 285 个场景、40 个叠加图层、70 个多镜组合和 65 个音效 |
+| 放图片、官网、新闻、录屏或相关视频 | [图视频手册](docs/media.md) 介绍 81 个专用组件和素材目录自动匹配。运行 `npm run demo:press` 可重建滚动网页与新闻讲解样片 |
 | 可视化挑选与编辑 | 打开 [vertical.html](vertical.html)，或运行 `npm run vertical` 生成可双击的 `out/vertical-studio.html`。支持本地视频、逐镜编辑、字幕切点、挂件拖放、音效试听和导出 Agent 任务 |
 | 单独整理声音 | `npm run sounds` 生成 WAV、MP3、本地试听页、CSV 和机器可读清单 |
-| 一次导出所有模板 | 仓库包含 [375 份 JSON](Finance-Templates/)。`npm run templates` 另外导出 375 份可调用 JSON 和 CSV、JSON 两种索引。单镜、图层、组合和联动选题都可以直接导入工作台 |
+| 一次导出所有模板 | 仓库包含 [430 份 JSON](Finance-Templates/)。`npm run templates` 另外导出 430 份可调用 JSON 和 CSV、JSON 两种索引。单镜、图层、组合和联动选题都可以直接导入工作台 |
 
 [F 系列竖屏实战](docs/focus.md) 收录 24 个可单独调用的镜头，涵盖连续底表、资金传导、讲者小窗、资料划线和按句连剪。
 
-本版含 190 个 `rv-` 场景，其中包括上述 51 个图视频场景。Agent 同时可以调用 35 个 `fx-` 图解和 30 个 `xy-` 动效。基础库另有 49 个历史场景，仍由旧命令行调用，未重复统计。画面按时间求值，能逐帧重现。每次导出自动新建工程并保留字幕、镜表、按镜头分页的抽帧图和质检信息。
+本版含 220 个 `rv-` 场景，其中包括上述 81 个图视频场景。Agent 同时可以调用 35 个 `fx-` 图解和 30 个 `xy-` 动效。基础库另有 49 个历史场景，仍由旧命令行调用，未重复统计。画面按时间求值，能逐帧重现。每次导出自动新建工程并保留字幕、镜表、按镜头分页的抽帧图和质检信息。
 
 自动编排依靠本地转写和文本规则。涉及人名、金额、百分比和前提条件，请让 Agent 对照声音和原文复核。默认不额外绘制来源和“示意画面”字样，原素材里的文字、商标和水印保持原样。
 

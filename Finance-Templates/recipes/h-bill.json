@@ -1,0 +1,76 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-handset",
+        "title": "",
+        "data": [
+          [
+            "书桌",
+            "卡片"
+          ]
+        ],
+        "says": "电脑和手机上看到的服务套餐是一份",
+        "cues": [
+          0.045,
+          0.445
+        ],
+        "place": "auto",
+        "edge": "film"
+      },
+      "seconds": 5.4
+    },
+    {
+      "shot": {
+        "scene": "rv-h-prepaid",
+        "title": "预付服务费",
+        "data": [
+          [
+            1200,
+            12,
+            3
+          ]
+        ],
+        "says": "一次付了1200元，已用3个月",
+        "unit": "元",
+        "cues": [
+          0.16,
+          0.58
+        ],
+        "hero": true
+      },
+      "seconds": 5.4
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "要是另外按用量收费呢"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-usage",
+        "title": "单次调用费用",
+        "data": [
+          [
+            80000,
+            12000,
+            2.5,
+            10
+          ]
+        ],
+        "says": "假设一次输入8万，输出1.2万",
+        "unit": "元",
+        "cues": [
+          0.11,
+          0.56
+        ]
+      },
+      "seconds": 5.4
+    }
+  ]
+}

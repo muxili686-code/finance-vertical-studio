@@ -63,6 +63,8 @@ export async function exportTemplates(folder){
   '',
   '真人口播先读 presenter-index.json 或 presenter-index.csv。真人单镜以 rv-h- 开头，组合以 h- 开头。rv-h-cut 按动词切实拍，rv-h-inset 临时举起图片或视频，rv-h-pause 退回原景。三种 F 插片版式为 rv-f-screen、rv-f-orbit 和 rv-f-reel。换片示例见工作室 docs/presenter.md。经营数据按期复用时看 h-order、h-store、h-report 和 h-tokens，字段见 docs/desk.md。合同和订阅可用 h-contract、h-cohort，三点移动批注与原件两处接读见 docs/contract.md。',
   '',
+  '多份素材同屏先看 docs/composition.md。rv-h-stack 主图叠特写，rv-h-mosaic 一主两辅，rv-h-handset 横片叠竖屏，rv-h-tear 现场叠原文。实拍拆数可从 h-cupday、h-voucher、h-cycle、h-cashperiod 和 h-trendpair 开始。填写核实过的 values 即可同步改动多镜。',
+  '',
   '独立模板包可解到工作室项目旁的 Finance-Templates 目录。在工作室根目录执行以下任意一行。若模板随工作室放在根目录内，请删去路径开头的 ../ 。',
   '',
   '    node agent.mjs render "../Finance-Templates/scenes/rv-cash.json"',

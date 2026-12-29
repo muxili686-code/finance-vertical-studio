@@ -1,0 +1,88 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-studio",
+        "title": "",
+        "data": [
+          [
+            "工厂",
+            "工厂"
+          ],
+          [
+            "仓库",
+            "仓库"
+          ]
+        ],
+        "says": "工厂和仓库分别怎么看",
+        "cues": [
+          0.045,
+          0.46
+        ],
+        "place": "auto",
+        "edge": "film"
+      },
+      "seconds": 5.4
+    },
+    {
+      "shot": {
+        "scene": "rv-h-iris",
+        "title": "",
+        "data": [
+          [
+            "工厂",
+            "生产线"
+          ],
+          [
+            "仓库",
+            "仓储区"
+          ]
+        ],
+        "says": "看完生产线，再往仓库走一步",
+        "cues": [
+          0.34,
+          0.68
+        ],
+        "place": "auto"
+      },
+      "seconds": 5.4
+    },
+    {
+      "shot": {
+        "scene": "rv-h-backlog",
+        "title": "期末在手订单",
+        "data": [
+          [
+            90,
+            60,
+            10,
+            40
+          ]
+        ],
+        "says": "开头90台，新增60台，取消10台，完成40台",
+        "unit": "台",
+        "cues": [
+          0.1,
+          0.74
+        ],
+        "hero": true
+      },
+      "seconds": 6.2
+    },
+    {
+      "shot": {
+        "scene": "rv-h-contrast",
+        "title": "先分清这两件事",
+        "data": [
+          [
+            "订单",
+            "库存"
+          ]
+        ],
+        "says": "订单和库存是两件事情"
+      },
+      "seconds": 4
+    }
+  ]
+}

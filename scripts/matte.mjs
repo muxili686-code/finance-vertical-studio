@@ -13,10 +13,13 @@ export const hasSegmenter=dir=>{
  const {lib,model}=paths(dir)
  return [model,path.join(lib,'vision_bundle.mjs'),path.join(lib,'wasm/vision_wasm_internal.wasm')].every(exists)
 }
+export function requiresMatte(p){
+ return p.layout==='front'&&p.avatar!==false||!!globalThis.Reels?.catalog[p.scene]?.composition?.back&&p.place!=='below'
+}
 export function maskFrames(plan,count){
  const frames=new Set()
  for(const {shot,t0,seconds} of plan){
-  if(shot.layout!=='front'||shot.avatar===false)continue
+  if(!requiresMatte(shot))continue
   const a=t0+seconds*(shot.presentAt||0),b=t0+seconds*(Number.isFinite(shot.returnAt)?shot.returnAt:1)
   for(let i=Math.max(1,Math.floor(a*30));i<=Math.min(count,Math.ceil(b*30)+2);i++)frames.add(i)
  }

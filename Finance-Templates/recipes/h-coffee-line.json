@@ -1,0 +1,89 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-passes",
+        "title": "",
+        "data": [
+          [
+            "采摘",
+            "采摘"
+          ],
+          [
+            "烘焙",
+            "烘焙"
+          ],
+          [
+            "萃取",
+            "萃取"
+          ]
+        ],
+        "says": "采摘，烘焙，再萃取",
+        "cues": [
+          0.34,
+          0.67
+        ],
+        "place": "auto",
+        "edge": "paper"
+      },
+      "seconds": 6.6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "做成一杯，成本有哪些"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-waterfall",
+        "title": "每单售价",
+        "data": [
+          [
+            20,
+            "原料",
+            7,
+            "履约",
+            3,
+            "渠道",
+            2
+          ]
+        ],
+        "says": "每单20元，扣掉三项成本",
+        "unit": "元",
+        "cues": [
+          0.11,
+          0.69
+        ],
+        "hero": true
+      },
+      "seconds": 5.6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-detail",
+        "title": "",
+        "data": [
+          [
+            "萃取",
+            0.5,
+            0.54,
+            2.35
+          ]
+        ],
+        "says": "一杯接着一杯，才能把房租摊开",
+        "cues": [
+          0.055,
+          0.425
+        ],
+        "place": "auto",
+        "edge": "film"
+      },
+      "seconds": 4.6
+    }
+  ]
+}

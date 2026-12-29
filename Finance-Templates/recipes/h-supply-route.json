@@ -1,0 +1,76 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-chain",
+        "title": "",
+        "data": [
+          [
+            "工厂",
+            "生产"
+          ],
+          [
+            "仓库",
+            "仓储"
+          ],
+          [
+            "码头",
+            "运输"
+          ]
+        ],
+        "says": "从生产到仓储，最后才是运输",
+        "cues": [
+          0.23,
+          0.54
+        ],
+        "place": "auto",
+        "edge": "film"
+      },
+      "seconds": 6.5
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "到哪一步才能确认交付"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-fulfill",
+        "title": "这批货的进度",
+        "data": [
+          [
+            "仓库",
+            100,
+            64
+          ]
+        ],
+        "says": "约好交付100台，交了64台",
+        "unit": "台",
+        "cues": [
+          0.095,
+          0.58
+        ],
+        "hero": true
+      },
+      "seconds": 4.8
+    },
+    {
+      "shot": {
+        "scene": "rv-h-verdict",
+        "title": "核对进度",
+        "data": [
+          [
+            "先看交付条件"
+          ]
+        ],
+        "says": "合同里约定的交付条件也要核对"
+      },
+      "seconds": 3.6
+    }
+  ]
+}

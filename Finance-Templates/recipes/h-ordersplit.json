@@ -1,0 +1,82 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-channel",
+        "title": "",
+        "data": [
+          [
+            "街景",
+            "到店",
+            360
+          ],
+          [
+            "萃取",
+            "外送",
+            240
+          ]
+        ],
+        "says": "六百杯里，到店买的占六成",
+        "cues": [
+          0.07,
+          0.391
+        ],
+        "place": "auto",
+        "edge": "film",
+        "thirdAt": 0.69,
+        "unit": "杯"
+      },
+      "seconds": 5.8
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "单独挑一笔外送订单看看"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-crossbill",
+        "title": "",
+        "data": [
+          [
+            "卡片",
+            "街景",
+            40,
+            5,
+            8
+          ]
+        ],
+        "says": "标价四十，店铺减五，平台补八，买家付二十七",
+        "cues": [
+          0.05,
+          0.374
+        ],
+        "place": "auto",
+        "edge": "film",
+        "thirdAt": 0.682,
+        "unit": "元",
+        "hero": true
+      },
+      "seconds": 6.4
+    },
+    {
+      "shot": {
+        "scene": "rv-h-contrast",
+        "title": "同一张订单",
+        "data": [
+          [
+            "顾客实付",
+            "商家扣费前"
+          ]
+        ],
+        "says": "平台补的这笔钱，别再从商家收入里扣一次"
+      },
+      "seconds": 4
+    }
+  ]
+}

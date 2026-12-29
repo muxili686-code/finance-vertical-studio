@@ -20,9 +20,13 @@ Windows 下文中的 `node agent.mjs` 可全部替换为 `.\studio.cmd`。启动
 
 ## 2. 按这句话的作用挑组件
 
+- 有资料时先读 [多素材与实拍拆数](docs/composition.md)。保留主讲表情、口型和语气。两份素材可按关系用主图叠特写或两肩对照，三份可用一主两辅或工序接力。资料不够就让人继续讲。相同素材的别名只用一次。用 `direction.mediaMode` 选择自然组合或单份模式。
+- 在 `Finance-Templates/presenter-index.json` 中按场景选 `rv-h-`，按故事选 `h-`。用联动数据生成算式前核对实收、币种、期间与口径。原件高亮只对齐已确认的一行。不要用样例媒体充当实际证据。
+- 导出后查看 `compositions`、`warnings` 和抽帧。优先看左右边缘、转头和手势、原文限定词、揭晓时间与字幕。前后分层缺少蒙版或脸的位置不稳定时，确认备用构图。必要时用经核实的 `host` 数据复算。
+
 用 `node agent.mjs catalog scenes 现金流 6`、`node agent.mjs show rv-cash` 获取结构。查看 [完整索引](docs/vertical-index.md) 或 [图视频手册](docs/media.md)。拿到的示例值只用于理解数据形状。
 
-- 真人口播优先参考 [H 系列](docs/presenter.md)。项目附带模板时可先检索 `Finance-Templates/presenter-index.json` 的 69 个真人模板，再按其中的 `file` 读取配置。没有预设镜表时带视频的任务默认启用。开头让观众看懂物件或表情，动作按原话连切，结论切回真人。整屏实拍用 `rv-h-cut`，真人与一张图或一段视频同框用 `rv-h-inset`。有固定平面才用 `rv-h-label`，逐帧核对贴合。想从讲者胸前的一小段实拍连续推入全屏时，给 `rv-h-label` 或 `rv-h-inset` 设 `expand:true`，见 [四镜推近版](docs/push.json)。`rv-h-receipt` 和 `rv-h-interval` 只适用于同日起算的两个期限，第三个落点 `resultAt` 留给差额。资料不足时用 `rv-h-pause`。
+- 真人口播优先参考 [H 系列](docs/presenter.md)。项目附带模板时可先检索 `Finance-Templates/presenter-index.json` 的 124 个真人模板，再按其中的 `file` 读取配置。没有预设镜表时带视频的任务默认启用。开头让观众看懂物件或表情，动作按原话连切，结论切回真人。整屏实拍用 `rv-h-cut`，真人与一张图或一段视频同框用 `rv-h-inset`。有固定平面才用 `rv-h-label`，逐帧核对贴合。想从讲者胸前的一小段实拍连续推入全屏时，给 `rv-h-label` 或 `rv-h-inset` 设 `expand:true`，见 [四镜推近版](docs/push.json)。`rv-h-receipt` 和 `rv-h-interval` 只适用于同日起算的两个期限，第三个落点 `resultAt` 留给差额。资料不足时用 `rv-h-pause`。
 - 看 [原件与单笔生意](docs/desk.md)。两张图随人讲用 `rv-h-contact`，三道工序接力用 `rv-h-strip`，同一帧局部放大用 `rv-h-loupe`。财报原件用 `rv-h-proof`、`rv-h-quote` 或 `rv-h-filepair`。用全文核实摘录，不能截掉否定和条件词。门店、订单、财报、AI 计价可分别从 `h-store`、`h-order`、`h-report`、`h-tokens` 的 `values` 修改。自动推算仅用口播里已明确的数。扣除比例佣金后再分项拆账要从原价算，保本销量向上取整。
 - 需要跨镜表格和资料布局时参考 [F 系列](docs/focus.md)。找跨镜底表用 `rv-f-ledger`、`rv-f-trend`、`rv-f-matrix`，资金用 `rv-f-flow`、`rv-f-lock`、`rv-f-term`。相关素材用 `rv-f-reel` 按句连剪，官网原件用 `rv-f-doc` 和 `rv-f-brief`。先确认原文位置和真实数据，缺资料时回讲者。普通 F 资料镜头的字幕在 y=1163 附近。插片字幕随构图变化，图层避开字幕与讲者。
 - 开头让讲者说清冲突。用 `rv-hook`、`rv-ask` 或一个短插片。没有需要强调的内容时使用 `rv-rest`。

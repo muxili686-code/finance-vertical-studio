@@ -55,6 +55,7 @@ R.drawPresenter=(id,e)=>{
    txt(caption,80,1311,408,54,white,'left',650)+txt(value,490,1287,444,85,accent,'right',830),k,15)
  const clip=(v,y,h,shift=0,opts={})=>E(0,y,W,h,photo(v,0,0,W,h,v?.clip?1:1+.04*Math.max(0,u-shift),false,{start:shift,...opts}),'overflow:hidden;background:#14181c')
  const frame=env.transparent?'':host()
+ if(R.catalog[p.scene]?.composition)return R.drawComposition(id,e,frame)
  if(R.catalog[p.scene]?.desk)return R.drawDesk(id,e,frame)
  if(['cut','receipt','inset','label','interval'].includes(id))return R.drawStory(id,e,frame)
  const capShade=rect(0,935,W,985,'linear-gradient(transparent,#080b0e10 23%,#0a0d127d 64%,#06080a53)')

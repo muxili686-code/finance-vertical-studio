@@ -14,6 +14,11 @@ import '../template/lib/reel-focus-view.js'
 import '../template/lib/reel-presenter.js'
 import '../template/lib/reel-desk.js'
 import '../template/lib/reel-desk-view.js'
+import '../template/lib/reel-composition.js'
+import '../template/lib/reel-finance-film.js'
+import '../template/lib/reel-finance-film-view.js'
+import '../template/lib/reel-composition-view.js'
+import '../template/lib/reel-collage-view.js'
 import '../template/lib/reel-presenter-view.js'
 import '../template/lib/reel-recipes.js'
 import '../template/lib/reel.js'
@@ -24,7 +29,7 @@ const scenes={}
 for(const [id,d] of Object.entries(R.catalog)){
  const {label,group,use,columns,example,seconds,sounds}=d
  const host=R.hostIds.has(id.slice(3))
- scenes[id]={id,label,group,use,host,seconds,...(d.feature||d.presenter)?{portrait:true}:{},...d.media?{media:d.media}:{},columns:columns.map(k=>({
+ scenes[id]={id,label,group,use,host,seconds,...(d.feature||d.presenter)?{portrait:true}:{},...d.media?{media:d.media}:{},...(d.composition?{composition:d.composition}:{}),columns:columns.map(k=>({
   name:k.replace(/^[#%*]/,''),type:({'#':'number','%':'media','*':'prop'})[k[0]]||'text'
  })),rows:R.variable[id.slice(3)]||[example.data.length,example.data.length],sounds:sounds.map(R.soundId),example}
 }
@@ -87,7 +92,7 @@ export function overview(){
   'node agent.mjs render speech.mp4 [--srt speech.srt] [--out done.mp4]',
   'node agent.mjs inspect speech.mp4 [--pace calm|balanced|brisk|classic] [--out draft.json]',
   'node agent.mjs catalog scenes 利润 8','node agent.mjs show rv-price',
-  'node agent.mjs catalog scenes 视频','node agent.mjs render speech.mp4 --library 素材目录','node agent.mjs library 素材目录 --out materials.json',
+  'node agent.mjs catalog scenes 视频','node agent.mjs render speech.mp4 --library 素材目录 [--media-mode auto|single]','node agent.mjs library 素材目录 --out materials.json',
   'node agent.mjs render speech.mp4 --library materials.json','node agent.mjs catalog formats','node agent.mjs show cashflow formats','node agent.mjs example earnings','node agent.mjs validate job.json',
   'node agent.mjs render job.json [--size 720|1080] [--out video.mp4]',
   'node agent.mjs doctor','node agent.mjs setup-asr','node agent.mjs mcp-config'

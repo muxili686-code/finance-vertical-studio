@@ -24,6 +24,12 @@ function candidate(q,row,events){
  if(scene==='rv-h-question')return mark(onset,ink,-23,31,'提问时轻划关键词')
  if(scene==='rv-h-figure')return mark(onset,ticks,-19,66,'跟着读数出现')
  if(scene==='rv-h-contrast')return mark(last?.t,ink,-21,68,'第二项出现时强调区别')
+ if(row.match&&R.compositionTypes[scene]){
+  const when=p.cues?.[1]??.46
+  const single=scene==='rv-h-float'
+  const load=/newsroom|headlines|tear/.test(scene)?ink:/chain|detail|twin|routepic/.test(scene)?dot:paper
+  return mark(single?onset:q.t0+q.seconds*when,load,-23,41,single?'单幅入场轻带过':'后一份材料入场，只强调一次')
+ }
  if(row.match){
   if(scene==='rv-h-cut'||role==='action')return
   return mark(first?.t,paper,-22,36,'原件入画时轻翻页')

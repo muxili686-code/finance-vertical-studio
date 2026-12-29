@@ -1,0 +1,85 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-float",
+        "title": "",
+        "data": [
+          [
+            "仓库"
+          ]
+        ],
+        "says": "货在五月二十四号出库",
+        "cues": [
+          0.07,
+          0.84
+        ],
+        "place": "auto",
+        "edge": "film"
+      },
+      "seconds": 4.3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-turntime",
+        "title": "",
+        "data": [
+          [
+            "仓库",
+            "发货",
+            "2026-05-24"
+          ],
+          [
+            "书桌",
+            "到账",
+            "2026-06-08"
+          ]
+        ],
+        "says": "五月二十四号发货，六月八号才到账",
+        "cues": [
+          0.06,
+          0.38
+        ],
+        "place": "auto",
+        "edge": "paper",
+        "thirdAt": 0.67,
+        "hero": true
+      },
+      "seconds": 5.9
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "算算这一笔还剩多少"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-filmledger",
+        "title": "",
+        "data": [
+          [
+            "仓库",
+            120,
+            75,
+            15
+          ]
+        ],
+        "says": "扣除进货和履约，每单还剩三十元",
+        "cues": [
+          0.048,
+          0.304
+        ],
+        "place": "auto",
+        "edge": "film",
+        "thirdAt": 0.69,
+        "unit": "元"
+      },
+      "seconds": 6.2
+    }
+  ]
+}

@@ -295,6 +295,74 @@ put('h-subscriber','H · 续约和预付服务',[
  ['h-prepaid',{says:'假设其中一家预付1200元，服务期12个月'}],
  ['h-pause',{says:'这里按月均摊，只比较服务价格'}]
 ])
+// Each recipe has a primary visual and an explicit return to the argument.
+put('h-at-port','H · 货物离港和回款',[
+ ['h-wings',{data:[['工厂','生产'],['码头','出港']],says:'生产完成，货也出了港'}],
+ ['h-twin',{hero:true}],['h-receipt'],['h-contrast',{data:[['货物出港','货款到账']],says:'货物出港不等于货款到账'}]
+])
+put('h-retail','H · 一只包能留下多少钱',[
+ ['h-showcase'],['h-stack',{data:[['皮包','外观'],['钱包','配件']],says:'顾客还会比较配件'}],
+ ['h-unit',{title:'每件贡献',data:[[480,320]],hero:true,says:'每件卖480元，变动成本320元'}],
+ ['h-pause',{says:'房租还没有扣掉'}]
+])
+put('h-coffee-line','H · 从咖啡豆到一杯咖啡',[
+ ['h-passes'],['h-pause',{says:'做成一杯，成本有哪些'}],['h-waterfall',{hero:true}],
+ ['h-detail',{says:'一杯接着一杯，才能把房租摊开'}]
+])
+put('h-compare-notes','H · 摘要和限制条件',[
+ ['h-newsroom'],['h-pause',{says:'只看摘要还不够'}],
+ ['h-headlines',{hero:true}],['h-verdict',{title:'读公告',data:[['别漏掉限定词']],says:'原文里的限定词也得一起读'}]
+])
+put('h-bill','H · 服务套餐与实际用量',[
+ ['h-handset',{says:'电脑和手机上看到的服务套餐是一份'}],
+ ['h-prepaid',{hero:true}],['h-pause',{says:'要是另外按用量收费呢'}],['h-usage',{says:'假设一次输入8万，输出1.2万'}]
+])
+put('h-supply-route','H · 一笔订单的三道工序',[
+ ['h-chain'],['h-pause',{says:'到哪一步才能确认交付'}],
+ ['h-fulfill',{hero:true}],['h-verdict',{title:'核对进度',data:[['先看交付条件']],says:'合同里约定的交付条件也要核对'}]
+])
+put('h-floor','H · 产能与库存分开看',[
+ ['h-studio',{data:[['工厂','工厂'],['仓库','仓库']],says:'工厂和仓库分别怎么看'}],
+ ['h-iris'],['h-backlog',{hero:true}],
+ ['h-contrast',{data:[['订单','库存']],says:'订单和库存是两件事情'}]
+])
+put('h-briefing','H · 一页报表与生产现场',[
+ ['h-float',{data:[['工厂']],says:'先到生产现场看一眼'}],['h-tear',{hero:true}],
+ ['h-pause',{says:'这个表里说的是百分点'}],
+ ['h-rate',{says:'再举个例子，毛利率从20%升到23%'}]
+])
+put('h-harbor','H · 港口周转与仓储',[
+ ['h-fieldnotes'],['h-routepic',{hero:true}],
+ ['h-pause',{says:'货走得快，款收得快吗'}],['h-term',{says:'假设同日起算，30天还款，90天收款'}]
+])
+put('h-network','H · 门店和上游的定价',[
+ ['h-depth',{data:[['街景','萃取']],says:'进一家咖啡店看这杯咖啡'}],['h-diptych'],
+ ['h-question',{title:'降价以后',data:[['要卖多少杯？']]}],['h-volume',{hero:true}]
+])
+// The speaker names the inputs before presenting a calculated conclusion.
+put('h-tagchange','H · 调价后的单店实收',[
+ ['h-tickets'],['h-pause',{says:'再看调价当天卖了多少杯'}],
+ ['h-storeday',{data:[['街景','萃取',320,'杯',26]],hero:true,says:'卖出320杯，按每杯26元实收'}],
+ ['h-verdict',{title:'算利润之前',data:[['还要扣成本']],says:'这只是实收，成本还没扣'}]
+])
+put('h-ordersplit','H · 两个渠道和一张小票',[
+ ['h-channel'],['h-pause',{says:'单独挑一笔外送订单看看'}],
+ ['h-crossbill',{hero:true}],['h-contrast',{title:'同一张订单',data:[['顾客实付','商家扣费前']],says:'平台补的这笔钱，别再从商家收入里扣一次'}]
+])
+put('h-freightday','H · 从出库到钱到账',[
+ ['h-float',{data:[['仓库']],says:'货在五月二十四号出库'}],
+ ['h-turntime',{hero:true}],['h-pause',{says:'算算这一笔还剩多少'}],
+ ['h-filmledger']
+])
+put('h-production','H · 交付增加和现金消耗',[
+ ['h-filmline'],['h-pause',{says:'交付多，能不能说明手上有钱'}],
+ ['h-burn',{hero:true}],['h-verdict',{title:'判断资金压力',data:[['还得看回款节奏']],says:'如果回款提速，每个月的净流出也会变'}]
+])
+put('h-catalogue','H · 价格带和两类业务',[
+ ['h-shelf'],['h-pause',{says:'这三款分属两条业务线，哪条增长更快？'}],
+ ['h-race',{data:[['水杯','杯具',80,92],['手袋','箱包',50,48]],hero:true,says:'杯具从80万到92万，箱包从50万到48万'}],
+ ['h-verdict',{title:'比较收入增速',data:[['先看各自的基数']],says:'两个增速，用的是各自的上期收入'}]
+])
 function prepare(key){
  R.must(R.has(recipes,key),'请使用以下组合名称 '+Object.keys(recipes).join(' / '))
  return structuredClone(recipes[key].shots).map(shot=>({shot,seconds:R.catalog[shot.scene].seconds}))

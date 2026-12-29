@@ -1,0 +1,73 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-float",
+        "title": "",
+        "data": [
+          [
+            "工厂"
+          ]
+        ],
+        "says": "先到生产现场看一眼",
+        "cues": [
+          0.07,
+          0.84
+        ],
+        "place": "auto",
+        "edge": "film"
+      },
+      "seconds": 4.3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-tear",
+        "title": "",
+        "data": [
+          [
+            "工厂",
+            "assets/studio/docpage-sample.png",
+            0.543,
+            0.098,
+            0.49
+          ]
+        ],
+        "says": "看生产线，再看报告中的毛利率说明",
+        "cues": [
+          0.05,
+          0.47
+        ],
+        "place": "auto",
+        "edge": "film",
+        "hero": true
+      },
+      "seconds": 5.5
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "这个表里说的是百分点"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-rate",
+        "title": "毛利率",
+        "data": [
+          [
+            "上季度",
+            20,
+            "本季度",
+            23
+          ]
+        ],
+        "says": "再举个例子，毛利率从20%升到23%"
+      },
+      "seconds": 4.8
+    }
+  ]
+}

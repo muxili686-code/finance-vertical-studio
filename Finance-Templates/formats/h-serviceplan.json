@@ -1,0 +1,18 @@
+{
+  "schema": "vertical/1",
+  "name": "h-serviceplan",
+  "format": "h-serviceplan",
+  "values": {
+    "官网素材": "assets/studio/webshot-sample.png",
+    "手机素材": "卡片",
+    "服务": "AI 会员",
+    "预付总额": 1200,
+    "金额单位": "元",
+    "总月数": 12,
+    "已用月数": 3,
+    "本期到期": 100,
+    "其中续约": 82,
+    "本期新签": 30,
+    "客户单位": "家"
+  }
+}

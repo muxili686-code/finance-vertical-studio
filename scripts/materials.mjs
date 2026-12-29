@@ -6,8 +6,10 @@ import {R,lookup} from './components.mjs'
 const {must,plain}=R
 const still=/\.(?:png|webp|jpe?g)$/i,video=/\.(?:mov|mp4|m4v|mkv|webm)$/i
 const object=o=>!!o&&typeof o==='object'&&!Array.isArray(o)
-const grouped={'对照':'rv-h-wipe','双照':'rv-h-contact','三联':'rv-h-strip'}
-const layouts={'随讲':'rv-h-inset','实拍':'rv-h-cut','展开':'rv-h-reveal','回切':'rv-hostcut','横片':'rv-softwide','网页':'rv-browser','长图':'rv-pagepan','全屏':'rv-roll','上片':'rv-f-screen','圆窗':'rv-f-orbit'}
+export const grouped={'对照':'rv-h-wipe','双照':'rv-h-contact','三联':'rv-h-strip',
+ '叠放':'rv-h-stack','两肩':'rv-h-flanks','主辅':'rv-h-mosaic','斜切':'rv-h-diptych','叠片':'rv-h-fieldnotes',
+ '双景':'rv-h-studio','穿插':'rv-h-depth','链路':'rv-h-chain','接力':'rv-h-passes','揭开':'rv-h-iris','肩后':'rv-h-wings','录屏':'rv-h-handset'}
+const layouts={'肩侧':'rv-h-float','随讲':'rv-h-inset','实拍':'rv-h-cut','展开':'rv-h-reveal','回切':'rv-hostcut','横片':'rv-softwide','网页':'rv-browser','长图':'rv-pagepan','全屏':'rv-roll','上片':'rv-f-screen','圆窗':'rv-f-orbit'}
 export function buildLibrary(folder,{exclude,allowEmpty=false}={}){
  const entries=fs.readdirSync(folder,{withFileTypes:true}).filter(f=>f.isFile()&&(still.test(f.name)||video.test(f.name))
   &&(!exclude||path.relative(exclude,path.join(folder,f.name))!==''))
@@ -74,10 +76,12 @@ export function buildLibrary(folder,{exclude,allowEmpty=false}={}){
  }
  for(const [key,{rule,items,mark}] of groups){
   if(Object.hasOwn(grouped,mark)){
-   const need=mark==='三联'?3:2
+   const def=R.catalog[grouped[mark]]
+   const need=def.composition?.slots??(mark==='三联'?3:2)
    must(items.size===need&&Array.from({length:need},(_,i)=>items.has(i+1)).every(Boolean),'【'+mark+'】需要同一主题，从 01 开始的 '+need+' 个素材 '+key)
    const rows=Array.from({length:need},(_,i)=>items.get(i+1))
-   const shot={scene:grouped[mark],title:'',data:need===3?rows:[[...rows.flat(),...mark==='对照'?[.5]:[]]]}
+   const shot=def.composition?{scene:grouped[mark],title:'',data:def.columns.includes('短注')?rows:[rows.map(([x])=>x)],cues:[...def.example.cues]}:
+    {scene:grouped[mark],title:'',data:need===3?rows:[[...rows.flat(),...mark==='对照'?[.5]:[]]]}
    R.validate(shot)
    broll.push({...rule,shot})
    continue
@@ -116,11 +120,12 @@ export function mediaRule(s,anchor=false){
   must(['start','until','seconds','says'].every(k=>!Object.hasOwn(shot,k)),'broll 中的镜头沿用本片口播和切点，请删去时间和 says')
  }else{
   const scene=s.layout||(anchor?'rv-h-cut':'rv-roll')
-  must(Object.values(layouts).includes(scene),'请选择实拍、全屏、横片、回切、随讲、展开、网页、长图、上片或圆窗，多素材可填写 shot')
+  must(Object.values(layouts).includes(scene),'请选择肩侧、实拍、全屏、横片、回切、随讲、展开、网页、长图、上片或圆窗，多素材可填写 shot')
   const item=s.clip!=null?{clip:s.clip}:s.image
   shot={scene,title:'',data:[scene==='rv-browser'?[item,'']:scene==='rv-pagepan'?[item,0,1,'']:[item]]}
   if(scene==='rv-h-reveal')shot.cues=[.12,.76]
   if(scene==='rv-h-inset')shot.cues=[.085,.81]
+  if(scene==='rv-h-float')shot.cues=[.06,.82]
   if(scene==='rv-h-cut')Object.assign(shot,{cuts:[],returnAt:.81})
   if(scene==='rv-hostcut')Object.assign(shot,{img:'街景',cues:[.19,.76]})
  }

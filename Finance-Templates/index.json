@@ -2066,6 +2066,401 @@
       "shots": 1
     },
     {
+      "file": "scenes/rv-h-float.json",
+      "type": "scenes",
+      "id": "rv-h-float",
+      "label": "肩侧单幅",
+      "group": "H · 多素材构图",
+      "use": "给横片留一条完整的宽幅，竖片优先放在肩侧的空处。可用来带出一处现场或一件商品。",
+      "seconds": 4.3,
+      "shots": 1,
+      "media": [
+        "素材"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-stack.json",
+      "type": "scenes",
+      "id": "rv-h-stack",
+      "label": "主画面叠特写",
+      "group": "H · 多素材构图",
+      "use": "一张较大的现场照配一段局部视频。第二份素材越过主图外沿，第一份的标题和中心仍可见。",
+      "seconds": 5.3,
+      "shots": 1,
+      "media": [
+        "素材"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-flanks.json",
+      "type": "scenes",
+      "id": "rv-h-flanks",
+      "label": "两肩对照",
+      "group": "H · 多素材构图",
+      "use": "画面两侧各留一幅，按话头错落出现。空间不足时退到下颌以下的双幅对照。",
+      "seconds": 5.2,
+      "shots": 1,
+      "media": [
+        "素材"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-mosaic.json",
+      "type": "scenes",
+      "id": "rv-h-mosaic",
+      "label": "一主两辅",
+      "group": "H · 多素材构图",
+      "use": "主画面保留足够面积，两个细节沿同一边线依次补齐。适合一处现场和两道工序。",
+      "seconds": 6.2,
+      "shots": 1,
+      "media": [
+        "素材"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-detail.json",
+      "type": "scenes",
+      "id": "rv-h-detail",
+      "label": "同步放大细节",
+      "group": "H · 多素材构图",
+      "use": "主画面与放大窗来自同一帧。小框、细引线和放大窗指向同一区域，坐标相对主画面。",
+      "seconds": 4.6,
+      "shots": 1,
+      "media": [
+        "画面"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-tear.json",
+      "type": "scenes",
+      "id": "rv-h-tear",
+      "label": "画面叠原文",
+      "group": "H · 多素材构图",
+      "use": "在讲者下方先给实拍，再覆盖原文剪条和一笔划线。先核对原文，坐标指向完整限定语。",
+      "seconds": 5.5,
+      "shots": 1,
+      "media": [
+        "实拍",
+        "原件"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-diptych.json",
+      "type": "scenes",
+      "id": "rv-h-diptych",
+      "label": "斜切双画面",
+      "group": "H · 多素材构图",
+      "use": "两段实拍上下斜切，第二段从分界处展开。保留两幅画的中心，适合竖屏上对照两个环节。",
+      "seconds": 5.3,
+      "shots": 1,
+      "media": [
+        "素材"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-fieldnotes.json",
+      "type": "scenes",
+      "id": "rv-h-fieldnotes",
+      "label": "实拍叠两幅",
+      "group": "H · 多素材构图",
+      "use": "先让现场占满屏幕，再把两份补充资料以相片形式错层放上来。字幕始终留在下方。",
+      "seconds": 6.2,
+      "shots": 1,
+      "media": [
+        "素材"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-studio.json",
+      "type": "scenes",
+      "id": "rv-h-studio",
+      "label": "真人前景双景",
+      "group": "H · 多素材构图",
+      "use": "让两段视频在真人轮廓后分区展开。没有分割模型时自动换成肩侧双幅。",
+      "seconds": 5.4,
+      "shots": 1,
+      "media": [
+        "素材"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-depth.json",
+      "type": "scenes",
+      "id": "rv-h-depth",
+      "label": "实景与前景物件",
+      "group": "H · 多素材构图",
+      "use": "环境铺在真人身后，前面再托出商品或另一处细节。没有人物蒙版时改为主图叠特写。",
+      "seconds": 5.3,
+      "shots": 1,
+      "media": [
+        "环境",
+        "近物"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-headlines.json",
+      "type": "scenes",
+      "id": "rv-h-headlines",
+      "label": "双份原文接读",
+      "group": "H · 多素材构图",
+      "use": "从完整页面抽出第一行，第二页再沿同一基线展开。上下各保留一个短注，两个原件可分别更换。",
+      "seconds": 6.4,
+      "shots": 1,
+      "media": [
+        "原件"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-twin.json",
+      "type": "scenes",
+      "id": "rv-h-twin",
+      "label": "同帧双特写",
+      "group": "H · 多素材构图",
+      "use": "两处细节都取自大画面的同一帧。主图留在上方，按讲述先后抽出两个局部。坐标相对上方的成像框。",
+      "seconds": 5.8,
+      "shots": 1,
+      "media": [
+        "实拍"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-showcase.json",
+      "type": "scenes",
+      "id": "rv-h-showcase",
+      "label": "店景托商品",
+      "group": "H · 多素材构图",
+      "use": "在讲者前方铺一段门店或展台实拍，再将透明商品图浮在画面外缘。商品位可填内置道具或本地透明图片。",
+      "seconds": 5,
+      "shots": 1,
+      "media": [
+        "现场"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-chain.json",
+      "type": "scenes",
+      "id": "rv-h-chain",
+      "label": "三环实拍链",
+      "group": "H · 多素材构图",
+      "use": "三个实拍圆景沿一笔曲线顺次点亮。用于工序、流通路径和渠道讲解，各环节留四字短注。",
+      "seconds": 6.5,
+      "shots": 1,
+      "media": [
+        "素材"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-passes.json",
+      "type": "scenes",
+      "id": "rv-h-passes",
+      "label": "胶片三段接力",
+      "group": "H · 多素材构图",
+      "use": "前一段缩窄并定格在一侧，新画面接管宽幅。三段动作依次开播，最后仍能看到前两步。",
+      "seconds": 6.6,
+      "shots": 1,
+      "media": [
+        "素材"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-iris.json",
+      "type": "scenes",
+      "id": "rv-h-iris",
+      "label": "圆形揭画对比",
+      "group": "H · 多素材构图",
+      "use": "第二层实拍从圆形视窗打开，沿同一个圆心扩至满屏。可从左侧或右侧揭开。",
+      "seconds": 5.4,
+      "shots": 1,
+      "media": [
+        "素材"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-wings.json",
+      "type": "scenes",
+      "id": "rv-h-wings",
+      "label": "真人身后双幅",
+      "group": "H · 多素材构图",
+      "use": "保留现场背景，两幅素材从讲者肩后向外打开。手势仍在图片前，无人像分割时改用双幅对照。",
+      "seconds": 5.6,
+      "shots": 1,
+      "media": [
+        "素材"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-newsroom.json",
+      "type": "scenes",
+      "id": "rv-h-newsroom",
+      "label": "原件做背景",
+      "group": "H · 多素材构图",
+      "use": "原件成为通栏背景，关键行放在讲者上方，再单独划线。没有蒙版时将原文条移至下颌以下。",
+      "seconds": 5.4,
+      "shots": 1,
+      "media": [
+        "原件"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-routepic.json",
+      "type": "scenes",
+      "id": "rv-h-routepic",
+      "label": "图上两点连线",
+      "group": "H · 多素材构图",
+      "use": "在已经摆好的底图上定位两点，沿弧线交代方向。适合地图、航拍、产品图。原图中两点须由使用者确认。",
+      "seconds": 5.2,
+      "shots": 1,
+      "media": [
+        "底图"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-handset.json",
+      "type": "scenes",
+      "id": "rv-h-handset",
+      "label": "横片叠竖屏",
+      "group": "H · 多素材构图",
+      "use": "先放官网或环境横片，再贴入独立的竖屏录屏。保持手机内容完整，适合产品演示和套餐对照。",
+      "seconds": 5.4,
+      "shots": 1,
+      "media": [
+        "宽幅",
+        "竖屏"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-tickets.json",
+      "type": "scenes",
+      "id": "rv-h-tickets",
+      "label": "同款换价签",
+      "group": "H · 实拍拆数",
+      "use": "同一规格、同一币种。两张价签随画面打开，最后给出第二个价格减第一个价格的差额。",
+      "seconds": 5.4,
+      "shots": 1,
+      "media": [
+        "实拍"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-channel.json",
+      "type": "scenes",
+      "id": "rv-h-channel",
+      "label": "两条渠道各占多少",
+      "group": "H · 实拍拆数",
+      "use": "两项不重叠且加起来就是全量。两段画面下的同一根色条按数量分段，末拍显示两边占比。",
+      "seconds": 5.8,
+      "shots": 1,
+      "media": [
+        "实拍"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-filmledger.json",
+      "type": "scenes",
+      "id": "rv-h-filmledger",
+      "label": "现场叠一张小账单",
+      "group": "H · 实拍拆数",
+      "use": "同一笔订单的实收减进货、履约。收据从现场边缘抽出，余额可以为负。未列的成本仍需另扣。",
+      "seconds": 6.2,
+      "shots": 1,
+      "media": [
+        "实拍"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-filmline.json",
+      "type": "scenes",
+      "id": "rv-h-filmline",
+      "label": "实拍上的三期折线",
+      "group": "H · 实拍拆数",
+      "use": "等间隔的三个实际观测点，沿同一线性标尺展开。每个点写明数值，允许负数，最后一点到第三拍再亮。",
+      "seconds": 5.8,
+      "shots": 1,
+      "media": [
+        "实拍"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-turntime.json",
+      "type": "scenes",
+      "id": "rv-h-turntime",
+      "label": "发出到收款的日历",
+      "group": "H · 实拍拆数",
+      "use": "相邻两笔日历记录配实拍，按自然日之差计算经过天数。不计起始日，可跨年或闰日。",
+      "seconds": 5.9,
+      "shots": 1,
+      "media": [
+        "现场"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-shelf.json",
+      "type": "scenes",
+      "id": "rv-h-shelf",
+      "label": "三件商品逐一看价",
+      "group": "H · 实拍拆数",
+      "use": "把三件商品的照片或短视频依次摆上柜台，价格按原先的顺序出现。可在检查器查看最高与最低价之差。",
+      "seconds": 6.3,
+      "shots": 1,
+      "media": [
+        "商品"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-burn.json",
+      "type": "scenes",
+      "id": "rv-h-burn",
+      "label": "这笔现金能用几个月",
+      "group": "H · 实拍拆数",
+      "use": "假定每月净流出不变，只计能覆盖的完整月数。用滚动日历揭晓月数，并保留用完这些月后的现金余额。",
+      "seconds": 6.1,
+      "shots": 1,
+      "media": [
+        "实拍"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-race.json",
+      "type": "scenes",
+      "id": "rv-h-race",
+      "label": "两条业务比增速",
+      "group": "H · 实拍拆数",
+      "use": "同一指标的两组可比时期。两行实拍旁写出基数和本期，增速在相同的零轴上展开，正负方向有别。",
+      "seconds": 6.2,
+      "shots": 1,
+      "media": [
+        "现场"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-crossbill.json",
+      "type": "scenes",
+      "id": "rv-h-crossbill",
+      "label": "优惠券谁来出钱",
+      "group": "H · 实拍拆数",
+      "use": "假设平台全额补给商家。先揭买家实付，再揭商家扣平台费前可收金额，补贴不能重复扣。",
+      "seconds": 6.4,
+      "shots": 1,
+      "media": [
+        "买家",
+        "门店"
+      ]
+    },
+    {
+      "file": "scenes/rv-h-storeday.json",
+      "type": "scenes",
+      "id": "rv-h-storeday",
+      "label": "销量乘单价看实收",
+      "group": "H · 实拍拆数",
+      "use": "同一款商品、每件实际收款相同。把销量和单价放在两段实拍上，最后给出总实收。",
+      "seconds": 5.8,
+      "shots": 1,
+      "media": [
+        "现场",
+        "商品"
+      ]
+    },
+    {
       "file": "scenes/fx-chapter.json",
       "type": "scenes",
       "id": "fx-chapter",
@@ -3630,6 +4025,225 @@
       ]
     },
     {
+      "file": "formats/h-linecost.json",
+      "type": "formats",
+      "id": "h-linecost",
+      "label": "真人 · 三道工序和保本量",
+      "group": "财经口播",
+      "use": "换三段实拍和同一期间的金额。每单位贡献和保本销量使用同一组售价、成本及单位。",
+      "seconds": 19.6,
+      "shots": 4,
+      "fields": [
+        "原料素材",
+        "加工素材",
+        "成品素材",
+        "原料环节",
+        "加工环节",
+        "成品环节",
+        "售价",
+        "单位变动成本",
+        "固定成本",
+        "期间",
+        "金额单位",
+        "数量单位"
+      ]
+    },
+    {
+      "file": "formats/h-transit.json",
+      "type": "formats",
+      "id": "h-transit",
+      "label": "真人 · 从交付到回款",
+      "group": "财经口播",
+      "use": "按口播替换上游、仓储和交付实拍。约定量和交付量按同一口径，两个期限须同日起算。",
+      "seconds": 19.7,
+      "shots": 4,
+      "fields": [
+        "上游素材",
+        "库存素材",
+        "运输素材",
+        "约定量",
+        "已交付",
+        "单位",
+        "还款日数",
+        "收款日数"
+      ]
+    },
+    {
+      "file": "formats/h-branches.json",
+      "type": "formats",
+      "id": "h-branches",
+      "label": "真人 · 两处现场和进度",
+      "group": "财经口播",
+      "use": "两组实拍使用同一指标和截止日，分别对照各自的完成量及计划。",
+      "seconds": 17.8,
+      "shots": 4,
+      "fields": [
+        "甲方素材",
+        "乙方素材",
+        "甲方简称",
+        "乙方简称",
+        "甲已完成",
+        "甲计划",
+        "乙已完成",
+        "乙计划",
+        "单位"
+      ]
+    },
+    {
+      "file": "formats/h-reading.json",
+      "type": "formats",
+      "id": "h-reading",
+      "label": "真人 · 原文与补充条件",
+      "group": "财经口播",
+      "use": "先将现场与原件放在一起，再读第二处限定。原件、行位置与划线范围会同步到各镜。",
+      "seconds": 18.5,
+      "shots": 4,
+      "fields": [
+        "现场素材",
+        "原文素材",
+        "补充素材",
+        "原文行",
+        "左端",
+        "右端",
+        "补充行",
+        "补充左端",
+        "补充右端",
+        "第一处",
+        "第二处",
+        "主题"
+      ]
+    },
+    {
+      "file": "formats/h-serviceplan.json",
+      "type": "formats",
+      "id": "h-serviceplan",
+      "label": "真人 · 订阅页面和续费",
+      "group": "财经口播",
+      "use": "先看桌面端和手机端，再拆一份服务的月均成本及同批客户的续约率。",
+      "seconds": 19.1,
+      "shots": 4,
+      "fields": [
+        "官网素材",
+        "手机素材",
+        "服务",
+        "预付总额",
+        "金额单位",
+        "总月数",
+        "已用月数",
+        "本期到期",
+        "其中续约",
+        "本期新签",
+        "客户单位"
+      ]
+    },
+    {
+      "file": "formats/h-cupday.json",
+      "type": "formats",
+      "id": "h-cupday",
+      "label": "真人 · 两个渠道的日实收",
+      "group": "财经口播",
+      "use": "同款同实收价，两个互斥渠道构成当天全部销量。改动任一渠道后会重算合计与总实收。",
+      "seconds": 18.2,
+      "shots": 4,
+      "fields": [
+        "门店素材",
+        "外送素材",
+        "单品素材",
+        "渠道甲",
+        "渠道乙",
+        "甲销量",
+        "乙销量",
+        "量词",
+        "实收单价",
+        "金额单位"
+      ]
+    },
+    {
+      "file": "formats/h-voucher.json",
+      "type": "formats",
+      "id": "h-voucher",
+      "label": "真人 · 优惠券和商家到账",
+      "group": "财经口播",
+      "use": "把商家优惠和平台全额补贴分开。假设平台按商家优惠后的金额计佣，到账后再扣进货和履约。",
+      "seconds": 20.3,
+      "shots": 4,
+      "fields": [
+        "买家素材",
+        "门店素材",
+        "商品素材",
+        "标价",
+        "商家优惠",
+        "平台补贴",
+        "扣点百分数",
+        "进货",
+        "履约",
+        "金额单位"
+      ]
+    },
+    {
+      "file": "formats/h-cycle.json",
+      "type": "formats",
+      "id": "h-cycle",
+      "label": "真人 · 三个日期和两段等候",
+      "group": "财经口播",
+      "use": "同一批货的三个日期相互联动。两个相邻时间段都按自然日之差计算。",
+      "seconds": 21.1,
+      "shots": 4,
+      "fields": [
+        "签约素材",
+        "发货素材",
+        "回款素材",
+        "签约日",
+        "发货日",
+        "到账日"
+      ]
+    },
+    {
+      "file": "formats/h-cashperiod.json",
+      "type": "formats",
+      "id": "h-cashperiod",
+      "label": "真人 · 月收支和可用月数",
+      "group": "财经口播",
+      "use": "同一计量单位。月付款必须大于月收款。按两者之差推算持续净流出情形下能覆盖的完整月数。",
+      "seconds": 18.2,
+      "shots": 4,
+      "fields": [
+        "现场素材",
+        "业务素材",
+        "可用现金",
+        "月收款",
+        "月付款",
+        "金额单位"
+      ]
+    },
+    {
+      "file": "formats/h-trendpair.json",
+      "type": "formats",
+      "id": "h-trendpair",
+      "label": "真人 · 两条业务的三期变化",
+      "group": "财经口播",
+      "use": "同一指标、相同单位与等长期间。分别放出三期折线，再用最后两期比较各自的增长率。",
+      "seconds": 20.8,
+      "shots": 4,
+      "fields": [
+        "甲素材",
+        "乙素材",
+        "甲业务",
+        "乙业务",
+        "指标",
+        "第一期",
+        "第二期",
+        "第三期",
+        "甲一期",
+        "甲二期",
+        "甲三期",
+        "乙一期",
+        "乙二期",
+        "乙三期",
+        "单位"
+      ]
+    },
+    {
       "file": "recipes/coffee.json",
       "type": "recipes",
       "id": "coffee",
@@ -4177,6 +4791,156 @@
       "group": "镜头组合",
       "use": "rv-h-question → rv-h-renewal → rv-h-prepaid → rv-h-pause",
       "seconds": 17.3,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-at-port.json",
+      "type": "recipes",
+      "id": "h-at-port",
+      "label": "H · 货物离港和回款",
+      "group": "镜头组合",
+      "use": "rv-h-wings → rv-h-twin → rv-h-receipt → rv-h-contrast",
+      "seconds": 21.1,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-retail.json",
+      "type": "recipes",
+      "id": "h-retail",
+      "label": "H · 一只包能留下多少钱",
+      "group": "镜头组合",
+      "use": "rv-h-showcase → rv-h-stack → rv-h-unit → rv-h-pause",
+      "seconds": 17.5,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-coffee-line.json",
+      "type": "recipes",
+      "id": "h-coffee-line",
+      "label": "H · 从咖啡豆到一杯咖啡",
+      "group": "镜头组合",
+      "use": "rv-h-passes → rv-h-pause → rv-h-waterfall → rv-h-detail",
+      "seconds": 19.8,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-compare-notes.json",
+      "type": "recipes",
+      "id": "h-compare-notes",
+      "label": "H · 摘要和限制条件",
+      "group": "镜头组合",
+      "use": "rv-h-newsroom → rv-h-pause → rv-h-headlines → rv-h-verdict",
+      "seconds": 18.4,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-bill.json",
+      "type": "recipes",
+      "id": "h-bill",
+      "label": "H · 服务套餐与实际用量",
+      "group": "镜头组合",
+      "use": "rv-h-handset → rv-h-prepaid → rv-h-pause → rv-h-usage",
+      "seconds": 19.2,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-supply-route.json",
+      "type": "recipes",
+      "id": "h-supply-route",
+      "label": "H · 一笔订单的三道工序",
+      "group": "镜头组合",
+      "use": "rv-h-chain → rv-h-pause → rv-h-fulfill → rv-h-verdict",
+      "seconds": 17.9,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-floor.json",
+      "type": "recipes",
+      "id": "h-floor",
+      "label": "H · 产能与库存分开看",
+      "group": "镜头组合",
+      "use": "rv-h-studio → rv-h-iris → rv-h-backlog → rv-h-contrast",
+      "seconds": 21,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-briefing.json",
+      "type": "recipes",
+      "id": "h-briefing",
+      "label": "H · 一页报表与生产现场",
+      "group": "镜头组合",
+      "use": "rv-h-float → rv-h-tear → rv-h-pause → rv-h-rate",
+      "seconds": 17.6,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-harbor.json",
+      "type": "recipes",
+      "id": "h-harbor",
+      "label": "H · 港口周转与仓储",
+      "group": "镜头组合",
+      "use": "rv-h-fieldnotes → rv-h-routepic → rv-h-pause → rv-h-term",
+      "seconds": 19.8,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-network.json",
+      "type": "recipes",
+      "id": "h-network",
+      "label": "H · 门店和上游的定价",
+      "group": "镜头组合",
+      "use": "rv-h-depth → rv-h-diptych → rv-h-question → rv-h-volume",
+      "seconds": 19.6,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-tagchange.json",
+      "type": "recipes",
+      "id": "h-tagchange",
+      "label": "H · 调价后的单店实收",
+      "group": "镜头组合",
+      "use": "rv-h-tickets → rv-h-pause → rv-h-storeday → rv-h-verdict",
+      "seconds": 17.8,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-ordersplit.json",
+      "type": "recipes",
+      "id": "h-ordersplit",
+      "label": "H · 两个渠道和一张小票",
+      "group": "镜头组合",
+      "use": "rv-h-channel → rv-h-pause → rv-h-crossbill → rv-h-contrast",
+      "seconds": 19.2,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-freightday.json",
+      "type": "recipes",
+      "id": "h-freightday",
+      "label": "H · 从出库到钱到账",
+      "group": "镜头组合",
+      "use": "rv-h-float → rv-h-turntime → rv-h-pause → rv-h-filmledger",
+      "seconds": 19.4,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-production.json",
+      "type": "recipes",
+      "id": "h-production",
+      "label": "H · 交付增加和现金消耗",
+      "group": "镜头组合",
+      "use": "rv-h-filmline → rv-h-pause → rv-h-burn → rv-h-verdict",
+      "seconds": 18.5,
+      "shots": 4
+    },
+    {
+      "file": "recipes/h-catalogue.json",
+      "type": "recipes",
+      "id": "h-catalogue",
+      "label": "H · 价格带和两类业务",
+      "group": "镜头组合",
+      "use": "rv-h-shelf → rv-h-pause → rv-h-race → rv-h-verdict",
+      "seconds": 19.1,
       "shots": 4
     }
   ]

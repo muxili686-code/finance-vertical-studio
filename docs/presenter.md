@@ -53,12 +53,17 @@ Windows 版优先使用项目自带的运行时。先检查环境，再任选一
 
 自动编排能把分成几句的“假设第 30 天还款，第 90 天才回款，中间差了 60 天”合并成一镜，按各自话音显示。只有两笔期限和明确说出的间隔吻合时才生成这张单据。口述不一致时保留原声与人像，并在报告中提示复听。例子会在纸面标题保留“假设”。已有字幕可加 `--srt "口播.srt"`。
 
-## 怎样选 46 个 H 组件
+## 怎样选 76 个 H 组件
 
 随包的 `Finance-Templates/presenter-index.csv` 适合挑选真人模板，`presenter-index.json` 可由 Agent 读取。源码项目可使用 `npm run templates` 生成。按 `rv-h-` 加下列 ID 调用。用 `.\studio.cmd show rv-h-label` 查看字段和 JSON。完整约束见[组件索引](vertical-index.md)。
 
 | 用途 | ID | 剪法 |
 |---|---|---|
+| 图与实拍同屏 | float、stack、flanks、mosaic、detail、handset | 给一个动作、两个角度或一主两辅留位置 |
+| 相机前后分层 | wings、studio、depth、newsroom、showcase | 区分背景、真人和前景物件，原件核对在上方 |
+| 证据和局部 | tear、headlines、twin、routepic | 按原件行或画面坐标点出限定词和关键部位 |
+| 流程与场景切换 | chain、passes、fieldnotes、diptych、iris | 三段顺次展开或两段切换，讲完归还画面 |
+| 实拍拆数 | tickets、channel、filmledger、filmline、turntime、shelf、burn、race、crossbill、storeday | [按字段核实后计算](composition.md)，结果跟最后一拍 |
 | 表达与观点 | `pause`、`question`、`contrast`、`verdict` | 原景留白、提问、辨析或收束。结论讲完让文字退场 |
 | 读数与比较 | `figure`、`change`、`rate` | 保留单位和限制词。毛利率从 20% 到 23% 的差是 3 个百分点 |
 | 收付款与期限 | `cash`、`term`、`receipt`、`interval` | 收付款金额分别填非负数。后三种只用于同日起算的两笔期限，先说的项目放前面 |
