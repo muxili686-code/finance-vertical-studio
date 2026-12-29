@@ -89,8 +89,8 @@ function render(el,p,u,mini=false){
  let content=view(p,u,mini)
  if(!mini){
   content+=R.overlays(p._layers,u,p.theme)
-  const speaker=catalog[p.scene].presenter||isDuo(p)
-  const subtitle=speaker?ReelCaptions.phraseAt(p.says,u):[...p.says].slice(0,16).join('')
+  const speaker=catalog[p.scene].presenter||p.spoken||isDuo(p)
+  const subtitle=R.showsCaption(p,p.says)?'':speaker?ReelCaptions.phraseAt(p.says,u):[...p.says].slice(0,16).join('')
   content+='<div class="caption">'+html(subtitle)+'</div>'
   if($('guide').checked)content+='<div style="position:absolute;inset:96px 86px 610px 58px;outline:3px dashed #74e6c9;z-index:89"></div><div style="position:absolute;left:0;right:0;top:'+(content.includes('rv-duo lower')?1103:content.includes('rv-duo corner')?1348:content.includes('rv-duo front')?1430:speaker?1474:catalog[p.scene].feature?1154:1318)+'px;height:'+(catalog[p.scene].presenter||catalog[p.scene].feature?107:180)+'px;background:#96eac826"></div><div style="position:absolute;top:1574px;width:100%;text-align:center;border-top:3px dashed #ffd77a;color:#ffd77a;padding-top:104px;font-size:41px">平台信息预留区</div>'
  }
@@ -602,17 +602,18 @@ function editor(){
    changed();drawPanel()
   },{items:[['default',sticker?'直接给实拍':'收回到真人'],['push',sticker?'从真人推入实拍':'推满全屏']]}))
  }
- if((d.presenter&&!d.fullFrame&&p.scene!=='rv-h-interval'&&(p.scene!=='rv-h-label'||p.expand))||isDuo(p))portraitControls()
+ if(p.spoken||(d.presenter&&!d.fullFrame&&p.scene!=='rv-h-interval'&&(p.scene!=='rv-h-label'||p.expand))||isDuo(p))portraitControls()
  panel.append(field('口播提示',p.says,set(p,'says')))
  if(p.scene==='rv-h-breakeven'){
   panel.append(field('讲解顺序',p.priceFirst?'price':'fixed',v=>{
+   if(p.reads)delete p.reads
    p.priceFirst=v==='price'
    if(p.priceFirst)p.resultAt=+Math.max(.805,(p.cues?.[1]??.61)+.42*(1-(p.cues?.[1]??.61))).toFixed(4)
    else delete p.resultAt
    changed();drawPanel()
   },{items:[['fixed','固定成本 → 单件贡献 → 保本量'],['price','售价 → 变动成本 → 固定成本 → 保本量']]}))
  }
- if(['rv-h-receipt','rv-h-interval'].includes(p.scene)||p.scene==='rv-h-breakeven'&&p.priceFirst)panel.append(field('第三拍 · 展示结果 / %',Math.round((p.resultAt??.715)*100),x=>{p.resultAt=x/100;changed()},{type:'number'}))
+ if(!p.reads&&(['rv-h-receipt','rv-h-interval'].includes(p.scene)||p.scene==='rv-h-breakeven'&&p.priceFirst))panel.append(field('第三拍 · 展示结果 / %',Math.round((p.resultAt??.715)*100),x=>{p.resultAt=x/100;changed()},{type:'number'}))
  if('title' in p&&(!d.desk||d.example.title)&&!['rv-h-cut','rv-h-label','rv-h-inset','rv-h-interval'].includes(p.scene))panel.append(field(isDuo(p)?'备用标题 · 关闭字幕时显示':'主标题',p.title,set(p,'title')))
  const timing=row(field('镜长 / 秒',seconds,x=>{seconds=x;changed()},{type:'number',step:.1}))
  if(!p.scene.startsWith('xy-'))timing.append(field('配色',p.theme||'gold',set(p,'theme'),{items:[['gold','暖金'],['jade','松石'],['blue','冰蓝']]}))
@@ -672,9 +673,30 @@ function editor(){
     return slot<0?addStill(file,p,'img'):addStill(file,p.data[0],slot)
    }))
   }
-  const timing=row()
-  for(let i=0;i<2;i++)timing.append(field(i?'第二拍 / %':'第一拍 / %',Math.round((p.cues||[.15,.61])[i]*100),x=>{p.cues??=[.15,.61];p.cues[i]=x/100;changed()},{type:'number'}))
-  panel.append(timing)
+  if(p.reads){
+   for(let i=0;i<p.reads.length;i+=2){
+    const timing=row()
+    for(const j of [i,i+1])if(j<p.reads.length){
+     const label=(j===p.reads.length-1?'结果':'读数 '+(j+1))+' / %'
+     timing.append(field(label,+(p.reads[j]*100).toFixed(4),x=>{
+      const before=p.reads[j],value=+(x/100).toFixed(6)
+      R.must(value>=0&&value<1&&value>(p.reads[j-1]??-1)&&value<(p.reads[j+1]??1),'请按讲解先后设置时间')
+      p.reads[j]=value
+      p.cues=p.scene==='rv-h-breakeven'?p.reads.slice(1,3):p.reads.slice(0,2)
+      if(p.resultAt!=null)p.resultAt=p.reads.at(-1)
+      for(const sound of p._audio||[])if(Math.abs(sound[1]-before)<.00001)sound[1]=value
+      changed()
+     },{type:'number'}))
+    }
+    panel.append(timing)
+   }
+  }else if(p.scene==='rv-h-pause'){
+   panel.append(field('缓推幅度 / %',+((p.push||0)*100).toFixed(2),x=>{p.push=x/100;changed()},{type:'number'}))
+  }else{
+   const timing=row()
+   for(let i=0;i<2;i++)timing.append(field(i?'第二拍 / %':'第一拍 / %',Math.round((p.cues||[.15,.61])[i]*100),x=>{p.cues??=[.15,.61];p.cues[i]=x/100;changed()},{type:'number'}))
+   panel.append(timing)
+  }
  }else{
   if(p.summary)panel.append(field('说明',p.summary,set(p,'summary')))
 
@@ -1017,7 +1039,7 @@ async function play(all=false){
    const beat=timeline.beats.find(b=>b.start<=t&&b.end>t)
    if(caption){
     const full=beat?.text||''
-    caption.textContent=(catalog[q.shot.scene].presenter||isDuo(q.shot))&&beat?
+    caption.textContent=R.showsCaption(q.shot,full)?'':(catalog[q.shot.scene].presenter||q.shot.spoken||isDuo(q.shot))&&beat?
      ReelCaptions.phraseAt(full,(t-beat.start)/(beat.end-beat.start)):full.slice(0,16)
    }
   }

@@ -7,6 +7,6 @@ description: 将用户提供的中文财经、商业或产业口播视频、录�
 
 在含 `agent.mjs` 的项目根目录工作。读取根目录 `SKILL.md`，按其中的 Agent 工作流制作。可直接执行命令，也可使用已配置的 vertical-studio MCP。
 
-1. 跑 `node agent.mjs doctor`。用户只给一个竖版口播文件时，用 `node agent.mjs inspect "输入.mp4" --out "本期.agent.json"` 得到可编辑镜表。已有 SRT 就加 `--srt "输入.srt"`。有素材库就加 `--library "materials.json"`。
-2. 自行复核转写，按口播语义检索组件，优先使用照片、录屏和相关视频。保留真人原声，不添加来源条、示意标签或背景音乐。
-3. 用 `node agent.mjs validate "本期.agent.json"` 检查，再用 `node agent.mjs render "本期.agent.json" --out "本期.mp4"` 直接交片。已有同名文件时换新文件名。检查输出报告和画面，交付 MP4 和可复用镜表。
+1. 在根目录运行 `node agent.mjs doctor`，查看根目录的 `docs/editing.md`。收到带原声的 9∶16 主片时，直接用 `node agent.mjs render "输入.mp4" --out "本期.mp4"`。有字幕或相关图片视频就加 `--srt "同版.srt"`、`--library "本期资料"`。只传实际具备的文件。
+2. 需要复核时先运行 `node agent.mjs inspect "输入.mp4"` 或 `vertical_plan`，读完转写、`direction.log`、`uncertain` 和 `warnings`。按稿件用自动任务的 `direction.marks` 指定转折、揭晓和只留真人。主体、金额、单位、时间与算式都要核对。沿用原声，不加来源条、示意标签、背景音乐或配音。
+3. 需要锁定某个具体组件时才导出 `inspect --out "本期.agent.json"`，校验并渲染固定镜表。保留旧版本，检查图解、安全区、时间点和音效，交付 MP4、字幕和可复用镜表。自动任务同时交付 `reviewPage` 和 `directionFile`。用 MCP 导出时，同一连接持续检查 `vertical_status` 直到结束。

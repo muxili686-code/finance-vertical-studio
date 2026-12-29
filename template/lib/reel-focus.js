@@ -79,7 +79,9 @@ R.focusCuts=(p,ctx)=>{
  must((p.presentAt??0)<end,'讲者入画需要早于回切')
  const spec=p.cuts??[]
  must(Array.isArray(spec)&&(!spec.length||spec.length===n-1),'cuts 需比素材数量少一个，或留空均分')
- const edges=[0,...(spec.length?spec.map(time):p.data.slice(1).map((_,i)=>(i+1)*end/n)),end]
+ const start=p.cutIn??0
+ must(Number.isFinite(start)&&start>=0&&start<end,'实拍切入应早于回切')
+ const edges=[start,...(spec.length?spec.map(time):p.data.slice(1).map((_,i)=>start+(i+1)*(end-start)/n)),end]
  must(edges.every((x,i)=>Number.isFinite(x)&&(!i||x>edges[i-1])),'连剪时刻须递增且早于回切，锚点需要有效字幕')
  return edges
 }

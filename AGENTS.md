@@ -1,5 +1,7 @@
 # Finance Vertical Studio
 
+自动真人任务先读 [剪辑规则与复盘](docs/editing.md)。直接按原片或自动任务渲染，默认均衡节奏。需要保住某句时，在自动任务中用 `direction.marks` 标记 `hold`。有方向提示时保留任务对象传给渲染。固定镜表只用于手改具体镜头。
+
 本项目用于制作中文 9∶16 财经口播。用户给出素材并要求出片时，先读 [SKILL.md](SKILL.md)，使用根目录的 `agent.mjs` 或已配置的 MCP。默认保留主讲原声，导出 1080 × 1920 MP4，不需要手工剪辑、预览审批或二次配音。
 
 - Windows 可用 `.\studio.cmd` 代替 `node agent.mjs`，优先加载项目的本机运行时。先执行 `.\studio.cmd doctor`。附带素材文件夹时直接指定 `--library "资料"`。

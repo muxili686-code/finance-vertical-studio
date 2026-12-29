@@ -26,13 +26,16 @@ R.drawPresenter=(id,e)=>{
  const shadow='text-shadow:0 4px 18px #0009,0 1px 3px #0009;'
  const raw=env.ctx?.d??R.catalog[p.scene].seconds
  const slide=(at,d=.36)=>ease((u-at)*raw/d)
- const land=(at,d=.38)=>slide(Math.max(.002,at-Math.min(.69*d/raw,at*.84)),d)
+ const land=(at,d=.38)=>p.spoken?slide(at,Math.min(d,.21)):slide(Math.max(.002,at-Math.min(.69*d/raw,at*.84)),d)
  const f=land(one),g=land(two),intro=slide(0,.3)
+ const answer=(d=.3)=>p.reads?land(p.reads.at(-1),d):slide(two,d)
  const level=(s,k,y=0,x=0)=>k<=0?'':k>=1?s:E(0,0,W,H,s,'opacity:'+limit(k,1000)+';transform:translate('+(x*(1-k))+'px,'+(y*(1-k))+'px);')
  const shade=(start=665,mid=1120)=>rect(0,0,W,H,'linear-gradient(180deg,transparent '+start+'px,rgba(11,13,18,.54) '+mid+'px,rgba(8,11,15,.69) 1510px,rgba(10,12,16,.33))')
  function host(){
   if(!sp)return photo('书桌',0,0,W,H,1.06)+rect(0,0,W,H,'#11141f51',0,'backdrop-filter:blur(7px);')
-  const q=R.presenterFrame(sp,p.zoom)
+  const z=clamp(u*Math.max(1,raw/2.15))
+  const push=p.push?1.25*p.push*(z*z*(3-2*z)):0
+  const q=R.presenterFrame(sp,(p.zoom||1.25)+push)
   const src=esc(sp.src)
   const bleed=q.fill?'<img alt="" src="'+src+'" style="position:absolute;top:-48px;left:-48px;width:1176px;height:2016px;object-fit:cover;filter:blur(27px) brightness(.68)">':''
   const mask=q.fill?(q.w<1079.9?'-webkit-mask-image:linear-gradient(#000 86%,transparent),linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);-webkit-mask-composite:source-in;':'mask-image:linear-gradient(#000 84%,transparent);'):''
@@ -54,8 +57,8 @@ R.drawPresenter=(id,e)=>{
  const frame=env.transparent?'':host()
  if(R.catalog[p.scene]?.desk)return R.drawDesk(id,e,frame)
  if(['cut','receipt','inset','label','interval'].includes(id))return R.drawStory(id,e,frame)
- const capShade=rect(0,1360,W,560,'linear-gradient(transparent,#080b0eb3 27%,#0a0d1280 61%,#06080a42)')
- let base=id==='pause'?capShade:shade(),out=''
+ const capShade=rect(0,935,W,985,'linear-gradient(transparent,#080b0e10 23%,#0a0d127d 64%,#06080a53)')
+ let base=id==='pause'?capShade:p.spoken?rect(0,0,W,H,'linear-gradient(transparent 35%,#0e111831 47%,#0b0e168c 59%,#0b0e1697 72%,#0a0c1165)'):shade(),out=''
  switch(id){
  case 'pause':break
  case 'question': case 'verdict':{
@@ -63,14 +66,14 @@ R.drawPresenter=(id,e)=>{
   const tw=Math.min(857,[...a].length*109)
   const line1=txt(p.title,73,1004,847,73,white,'left',740)
   const line2=txt(a,67,1106,872,113,accent,'left',900)
-  const k=land(Math.min(.44,one+.12))
+  const k=land(p.spoken?one:Math.min(.44,one+.12))
   out=level(line1,intro,24)+level(line2,k,38)+rule(80,1277,tw,g)
   if(end){const fade=clamp((1-u)*raw/.28);out=level(out,fade,-17);base=level(base,fade)+level(capShade,1-fade)}
   break
  }
  case 'figure':{
   out=level(tag(p.title,85,996),intro,18)+level(txt(a,68,1057,865,186,accent,'left',870),f,34)+
-    level(b===p.title?'':txt(b,85,1302,810,48,dim,'left',670),g,10)
+    level(b===p.title||p.spoken&&p.title.includes(b)?'':txt(b,85,1302,810,48,dim,'left',670),g,10)
   break
  }
  case 'contrast':{
@@ -79,13 +82,25 @@ R.drawPresenter=(id,e)=>{
     level(slash+mid(b,598,1144,360,85,accent),g,27)
   break
  }
+ case 'metrics':{
+  const gross=p.scene==='rv-gross',debt=p.scene==='rv-debt'
+  const terms=debt?['总资产','总负债']:gross?['营业收入','营业成本']:['净利润','经营现金流']
+  const amount=(label,value,x,k)=>level(txt(label,x,1002,382,50,dim,'left',670)+
+    txt(N(value)+unit,x-2,1060,402,98,white,'left',820),k,22)
+  const done=answer()
+  const ruleY=1234
+  out=amount(terms[0],a,75,f)+amount(terms[1],b,527,g)+
+   level(rect(77,ruleY,838*done,3,accent)+txt(result[0],76,1284,459,48,dim)+
+    txt(result[1],539,1260,382,83,accent,'right',850),done,13)
+  break
+ }
  case 'change': case 'rate':{
   const suffix=id==='rate'?'%':unit
   const num=(label,x,value,active,k)=>level(txt(label,x,1027,371,43,active?accent:dim,'left',650)+
     txt(N(value)+suffix,x-3,1082,377,122,active?accent:white,'left',850),k,16)
   const arrow=svg(path('M469 1168 H552 m-31 -27 l31 27 -31 27',white,8,g))
   out=level(tag(p.title,79,930),intro,20)+num(a,81,b,false,f)+level(arrow,g)+num(c,582,d,true,g)+
-    resultRow(result[0],result[1],slide(two,.32))
+    resultRow(result[0],result[1],answer(.32))
   break
  }
  case 'cash':{
@@ -94,7 +109,7 @@ R.drawPresenter=(id,e)=>{
   const receipt=(s,val,y,k)=>level(plain(s,114,y,281,49,ink,'left',630)+plain(val,401,y-13,478,68,ink,'right'),k,18)
   out=level(slip+plain(p.title,114,968,753,45,'#625b48')+receipt(a,'+'+N(b)+unit,1045,f)+receipt(c,'−'+N(d)+unit,1137,g)+
     svg(path('M112 1232H890','#6e6653',2,1,'10 9'))+
-    level(plain(result[0],114,1280,270,50)+rect(440,1333,449,24,accent)+plain(result[1],381,1256,503,82,ink,'right',870),slide(two,.3),19),intro,90)
+    level(plain(result[0],114,1280,270,50)+rect(440,1333,449,24,accent)+plain(result[1],381,1256,503,82,ink,'right',870),answer(),19),intro,90)
   break
  }
  case 'term':{
@@ -105,27 +120,34 @@ R.drawPresenter=(id,e)=>{
    return level(mid(s+' · '+N(n)+'天',x0,y,414,50,color,760)+line(110,y+90,892,y+90,'#ffffff60',5)+
       line(110,y+90,x,y+90,color,8,k)+dot(x,y+90,color,14),k,8)
   }
-  out=level(tag(p.title,77,942),intro,15)+mark(a,b,1021,white,f)+mark(c,d,1145,accent,g)+resultRow(result[0],b===d?'0天':'相隔 '+result[1],slide(two,.3))
+  out=level(tag(p.title,77,942),intro,15)+mark(a,b,1021,white,f)+mark(c,d,1145,accent,g)+resultRow(result[0],b===d?'0天':'相隔 '+result[1],answer())
   break
  }
  case 'unit':{
   const amount=(s,n,x,k)=>level(mid(s,x,1075,347,45,dim,660)+mid(N(n)+unit,x,1134,347,95),k,19)
   out=level(tag(p.title,78,958),intro,15)+amount('单价',a,76,f)+level(mid('−',430,1119,145,104,accent),g)+
-   amount('变动成本',b,577,g)+resultRow(result[0],result[1],slide(two,.3))
+   amount('变动成本',b,577,g)+resultRow(result[0],result[1],answer())
   break
  }
  case 'volume':{
   const val1=b-v,val2=d-v,max=Math.max(.0001,Math.abs(val1),Math.abs(val2))
-  const rail=(label,num,y,col,k)=>level(txt(label,79,y,222,46)+' '+rect(309,y+21,344,22,'#f6eeed44',5)+
-      rect(309,y+21,344*k*Math.abs(num)/max,22,num<0?'#ff977a':col,5)+txt(N(num)+unit,662,y-16,265,68,col,'right',820),k,12)
-  out=level(tag(p.title,76,946),intro,17)+rail(a,val1,1057,white,f)+rail(c,val2,1166,accent,g)+resultRow(result[0],result[1],slide(two,.32))
+  const rail=(label,num,y,col,k,den=max)=>level(txt(label,79,y,222,46)+' '+rect(309,y+21,344,22,'#f6eeed44',5)+
+      rect(309,y+21,344*k*Math.abs(num)/den,22,num<0?'#ff977a':col,5)+txt(N(num)+unit,662,y-16,265,68,col,'right',820),k,12)
+  if(p.reads){
+   const cost=land(p.reads[2]),k=answer(.28)
+   const start=tag('售价',76,946)+rail(a,b,1057,white,f,Math.max(b,d))+rail(c,d,1166,accent,g,Math.max(b,d))
+   const done=tag(p.title+'  ·  成本 '+N(v)+unit,76,946)+
+    rail(a,val1,1057,white,1)+rail(c,val2,1166,accent,1)
+   out=level(start,(1-cost)*intro,-13)+level(done,cost,15)+resultRow(result[0],result[1],k)
+  }else out=level(tag(p.title,76,946),intro,17)+rail(a,val1,1057,white,f)+rail(c,val2,1166,accent,g)+resultRow(result[0],result[1],answer(.32))
   break
  }
  case 'share':{
-  const label=N(b)+unit+' / '+N(d)+unit
+  const label=p.reads?N(d)+unit+' 中':N(b)+unit+' / '+N(d)+unit
   const bars=Array.from({length:30},(_,i)=>rect(80+28*i,1298,21,68,'#ffffff56',3)+rect(80+28*i,1298,21*clamp(30*b/d*g-i),68,accent,3)).join('')
-  out=level(tag(p.title,79,968),intro,16)+level(txt(label,80,1068,470,56)+txt(c,80,1146,407,43,dim,'left',630),f,27)+
-    level(txt(result[1],484,1046,443,121,accent,'right',860),g,18)+level(bars,f,9)
+  out=level(tag(p.title,79,968),intro,16)+level(txt(label,80,1068,470,56),f,27)+
+    level(txt(p.reads?'其中 '+N(b)+unit:c,80,1146,407,43,dim,'left',630),p.reads?g:f,27)+
+    level(txt(result[1],484,1046,443,121,accent,'right',860),p.reads?answer():g,18)+level(bars,p.reads?g:f,9)
   break
  }
  case 'route':{
@@ -212,6 +234,7 @@ R.drawStory=(id,e,frame)=>{
  }
  if(id==='cut'){
   const stop=R.focusCuts(p,env.ctx)
+  if(env.speaker&&u<stop[0])return stage(env.transparent?'':clean+capShade,'lead')
   if(env.speaker&&u>=stop.at(-1)&&stop.at(-1)<1)return stage(env.transparent?'':clean+capShade,'return')
   const idx=cap(stop.findLastIndex(x=>x<=u),0,r.length-1)
   const media=r[idx][0],at=stop[idx]

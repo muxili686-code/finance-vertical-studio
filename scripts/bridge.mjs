@@ -6,6 +6,7 @@ import {fork} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {catalog,counts,detail} from './components.mjs'
 import {doctor} from './production.mjs'
+import {roles,paces} from './story.mjs'
 
 const tool=(name,description,properties={},required=[],readOnly=true)=>({
  name,description,inputSchema:{type:'object',properties,required,additionalProperties:false},
@@ -15,16 +16,22 @@ const type={type:'string',enum:Object.keys(counts)}
 const job={type:'object',description:'竖屏任务。只提供 video 时自动转写和编排。路径相对素材根目录，可选 srt、shots、voice、name、brand、size、images、clips、library、broll、corrections。',properties:{
  video:{type:'string'},voice:{type:'string'},srt:{type:'string'},srtText:{type:'string'},name:{type:'string'},recipe:{type:'string'},format:{type:'string'},values:{type:'object'},
  size:{type:'integer',enum:[720,1080]},theme:{type:'string',enum:['gold','jade','blue']},brand:{type:'string'},
+ direction:{type:'object',additionalProperties:false,description:'自动真人编排。默认 balanced。可按字幕编号指定转折、揭晓或留白。',properties:{
+  pace:{type:'string',enum:[...Object.keys(paces),'classic']},
+  marks:{type:'array',maxItems:1000,items:{type:'object',additionalProperties:false,required:['at','role'],properties:{
+   at:{type:'string',pattern:'^@b[0-9]+$'},role:{type:'string',enum:Object.keys(roles)}
+  }}}
+ }},
  autoFrame:{type:'boolean'},speakerFirst:{type:'boolean'},captions:{type:'boolean'},sound:{type:'string',enum:['smart','auto','off']},sfxDb:{type:'number'},
- library:{type:'string',description:'指定素材子目录或 JSON 素材库。文件名支持【回切】【横片】【网页】【长图】【全屏】【组接】【对照】【双照】【三联】【放大45-38】【摘录54.3-9.8-49】等前缀。'},broll:{type:'array',items:{type:'object'}},images:{type:'object'},clips:{type:'object'},corrections:{type:'object'},host:{type:'object'},shots:{type:'array',items:{type:'object'}}
+ library:{type:'string',description:'指定素材子目录或 JSON 素材库。文件名支持【回切】【横片】【网页】【长图】【全屏】【组接】【对照】【双照】【三联】【放大45-38】【摘录54.3-9.8-49】等前缀。'},broll:{type:'array',items:{type:'object'}},images:{type:'object'},clips:{type:'object'},corrections:{type:'object'},captionBreaks:{type:'object'},host:{type:'object'},shots:{type:'array',items:{type:'object'}}
 }}
 const tools=[
  tool('vertical_doctor','检查本机视频导出依赖、语音模型与素材根目录。'),
  tool('vertical_search','按叙事用途搜索财经组合 formats、场景、挂件、音效、镜头组合、图片或物件。',{type,q:{type:'string'},limit:{type:'integer',minimum:1,maximum:500}}),
  tool('vertical_describe','返回组件字段、数据格式、示例及音效。图片和道具应自行匹配。',{id:{type:'string'},type},['id']),
- tool('vertical_plan','检查任务，按口播原文返回时间点、可选场景、镜头方案和待复核转写。不会生成视频。',{job},['job']),
+ tool('vertical_plan','检查任务，按口播原文返回时间点、可选场景、镜头理由、角色、音效落点和待复核转写。不会生成视频。',{job},['job']),
  tool('vertical_render','用本地素材自动出片。立即返回 task，随后一直用 vertical_status 检查到完成，读取成片路径和质检结果。',{job},['job'],false),
- tool('vertical_status','查询已启动的导出。done 时返回 MP4、本地字幕、镜表、联系表和媒体检查结果。',{task:{type:'string'}},['task'])
+ tool('vertical_status','查询已启动的导出。done 时返回 MP4、本地字幕、镜表、联系表、自动编排复盘页和媒体检查结果。',{task:{type:'string'}},['task'])
 ]
 const versions=['2025-11-25','2025-06-18','2025-03-26','2024-11-05']
 export function serve(base){
@@ -80,7 +87,7 @@ export function serve(base){
   try{
    if(method==='initialize'){
     initialized=true
-    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'1.8.0'},capabilities:{tools:{listChanged:false}}})
+    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'2.0.0'},capabilities:{tools:{listChanged:false}}})
    }
    if(method==='ping')return reply({})
    if(!initialized)return error(id,-32002,'Initialize first')

@@ -18,7 +18,7 @@ async function main(argv){
  for(let i=0;i<argv.length;i++){
   if(!argv[i].startsWith('--')){args.push(argv[i]);continue}
   const k=argv[i].slice(2)
-  if(!['out','size','root','srt','name','sound','theme','brand','language','sfx-db','library'].includes(k)||!argv[i+1]||argv[i+1].startsWith('--'))throw Error('请检查参数 --'+k)
+  if(!['out','size','root','srt','name','sound','theme','brand','language','sfx-db','library','pace'].includes(k)||!argv[i+1]||argv[i+1].startsWith('--'))throw Error('请检查参数 --'+k)
   opts[k]=argv[++i]
  }
  const [action,key,q,n]=args
@@ -50,6 +50,7 @@ async function main(argv){
   if(!key)throw Error('请给出视频、音频、SRT 或 JSON 任务文件路径')
   const {job,dir}=openJob(key)
   for(const k of ['name','theme','brand','language','sound'])if(opts[k])job[k]=opts[k]
+  if(opts.pace)job.direction={...job.direction,pace:opts.pace}
   if(opts.size)job.size=Number(opts.size)
   if(opts['sfx-db'])job.sfxDb=Number(opts['sfx-db'])
   if(opts.srt)job.srt=path.resolve(opts.srt)

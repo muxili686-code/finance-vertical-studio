@@ -44,12 +44,27 @@ async function init(o={}){
  for(const i of T.inserts||[])for(const p of i.parts)SUBS.push({start:p.start,end:p.end,text:p.sub,id:null});
  SUBS.sort((a,b)=>a.start-b.start);for(let i=0;i<SUBS.length-1;i++)SUBS[i].end=Math.min(SUBS[i].end,SUBS[i+1].start);
  function subText(s,t){
+  // A question, a pause and an answer can share a single imported SRT row.
+  // Only reveal the part belonging to the current shot. The underlying
+  // transcript and ASR clock stay intact for cue references and editing.
+  const breaks=T.captionBreaks?.[s.id]
+  let offset=0
+  if(breaks){
+   let end=s.text.length
+   for(const [index,at] of breaks){
+    if(t<at){end=index;break}
+    offset=index
+   }
+   s={...s,text:s.text.slice(offset,end).trimEnd().replace(/[，,：:]$/,'')}
+  }
   if(s.text.length<=maxLen||!s.id)return s.text.replace(/[。]$/,'');
   const parts=s.text.split(/(?<=[，？：])/).filter(Boolean),chunks=[];let cur='';
   for(const p of parts){if((cur+p).length>maxLen&&cur){chunks.push(cur);cur=p}else cur+=p}if(cur)chunks.push(cur);
-  const bb=BT[s.id];let idx=0,acc=0;for(let i=0;i<chunks.length;i++){if(t>=bb.chars[acc][1]-.05)idx=i;acc+=chunks[i].length}
+  const bb=BT[s.id];let idx=0,acc=offset;for(let i=0;i<chunks.length;i++){if(t>=bb.chars[acc][1]-.05)idx=i;acc+=chunks[i].length}
   return chunks[idx].replace(/[，。：]$/,'');}
- const subAt=t=>{const s=SUBS.find(x=>t>=x.start&&t<x.end);return s?{text:s.text,html:`<div class="sub">${lat(subText(s,t))}</div>`}:null;};
+ const subAt=t=>{const s=SUBS.find(x=>t>=x.start&&t<x.end);
+  if(s?.id&&T.graphicCaptions?.[s.id]?.some(([a,b])=>t>=a&&t<b))return null;
+  return s?{text:s.text,html:`<div class="sub">${lat(subText(s,t))}</div>`}:null;};
 
  // 镜头登记：shot(起, 止, t=>这一帧的 HTML)
  const shots=[];const shot=(t0,t1,f)=>{shots.push({t0,t1,f});return f;};

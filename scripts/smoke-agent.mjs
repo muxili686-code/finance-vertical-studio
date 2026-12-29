@@ -3,6 +3,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import assert from 'node:assert/strict'
+import {pathToFileURL} from 'node:url'
+import {chromium} from 'playwright'
 import {compile,render,doctor} from '../agent.mjs'
 import {root} from './production.mjs'
 import {ff,probe} from './project.mjs'
@@ -31,9 +33,35 @@ assert.deepEqual(speakerResult.shots.map(s=>s.scene),['rv-h-change','rv-h-rate']
 assert.ok(speakerResult.sounds>0)
 assert.equal(speakerResult.qc.black.length+speakerResult.qc.edges.length,0)
 assert.equal(probe(speakerResult.mp4).streams.filter(s=>s.codec_type==='audio').length,1)
+assert.equal(speakerResult.editing.pace,'balanced')
+assert.equal(speakerResult.editing.accents,speakerResult.sounds)
+const recorded=JSON.parse(fs.readFileSync(speakerResult.directionFile,'utf8'))
+assert.deepEqual(recorded.log.map(row=>row.scene),speakerResult.shots.map(s=>s.scene))
+const browser=await chromium.launch().catch(()=>chromium.launch({channel:'msedge'}))
+try{
+ const page=await browser.newPage({viewport:{width:1240,height:820}})
+ const errors=[]
+ page.on('pageerror',err=>errors.push(err.message))
+ page.setDefaultTimeout(12000)
+ await page.goto(pathToFileURL(speakerResult.reviewPage).href)
+ await page.waitForFunction(()=>document.querySelector('video')?.readyState>=2)
+ await page.locator('#next').click()
+ await page.waitForFunction(()=>document.querySelector('video').currentTime>=3)
+ assert.equal(await page.locator('#position').textContent(),'2 / 2')
+ assert.equal(await page.locator('.line[aria-current=true] .words').textContent(),'毛利率从20%升到23%。')
+ await page.locator('#back').click()
+ await page.waitForFunction(()=>document.querySelector('video').currentTime<.1)
+ assert.equal(await page.locator('#versions').isVisible(),false)
+ for(const width of [1240,390,345]){
+  await page.setViewportSize({width,height:812})
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth))
+ }
+ assert.deepEqual(errors,[])
+}finally{await browser.close()}
 const resumed=await compile(JSON.parse(fs.readFileSync(speakerResult.manifest)),{dir:speakerResult.dir})
 assert.deepEqual(resumed.shots.map(s=>s.scene),['rv-h-change','rv-h-rate'])
 assert.deepEqual(resumed.shots.map(s=>s.data),auto.shots.map(s=>s.data))
+assert.deepEqual(resumed.schedule.cues,auto.schedule.cues)
 const out=P('成片.mp4')
 const result=await render(job,{dir,out})
 assert.deepEqual([result.qc.width,result.qc.height,result.qc.fps],[720,1280,'30/1'])

@@ -24,6 +24,8 @@ node agent.mjs setup-asr
 
 ## 一次请求的两种调用
 
+2.0 默认启用[真人自动剪辑](editing.md)。需要自动复盘时将原片或自动任务直接传给 `render` / `vertical_render`。`inspect` 和 `vertical_plan` 可以预读 `direction.log`。带 `shots` 的固定镜表不再进行自动调度。
+
 对常规口播，直接执行任意一行。主片需为带原声的 9∶16 视频，支持 MP4、MOV、M4V、MKV、WebM。支持横屏插片。只给 WAV、MP3、M4A、AAC、FLAC、OGG、Opus 时使用声音配图的模式。
 
 ```sh
@@ -106,6 +108,7 @@ node agent.mjs render examples/capacity-film.json --out "out/产线瓶颈.mp4"
 | `data` | 新组件可用有序行数组，也可用中文列名对象。多行用对象数组。保持同一口径和单位，按 `show` 查看行数和字段要求 |
 | `cues` | 新组件的两拍递增位置，填镜内比例或字幕词锚点。词锚点按字幕内部的估计位置对齐，重复词优先拆成短句 |
 | `layers` / `_layers` | 同一字段的两种拼法，位置按 1080 × 1920 像素填写。图层底边不超过 1310。常用 `tag`、`ring`、`under`、`metric` 和 `warning` |
+| `direction` | 真人自动任务可选 `pace` 和 `marks`。均衡是默认值。详见[逐镜复盘](editing.md) |
 | `sound` / `sfxDb` | smart 会压低重复点缀，auto 跟随全部默认点，off 全部关掉。带主讲默认再降 5 dB，可在 −40 至 +6 dB 间改写 |
 | `sfx` / `_audio` | 单镜自定声音表，每行按 ID、落点、增益 dB 填写。空数组整镜关闭，删掉字段恢复默认。可编辑稿已包含全片音量调整，保留其中 `sfxDb:0` 可避免重复衰减 |
 

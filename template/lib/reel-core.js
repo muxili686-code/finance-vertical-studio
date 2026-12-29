@@ -97,6 +97,10 @@ function compute(p){
  }
  return g.Reels.extraCompute?.(p)??null
 }
+// The last reading point reveals the result. All prior points are operands.
+const readings={'h-change':2,'h-cash':2,'h-rate':2,'h-term':2,'h-receipt':2,'h-share':2,'h-volume':3,'h-unit':2,
+ 'h-coverage':2,'h-target':2,'h-commission':2,'h-prepaid':3,'h-breakeven':3,'h-renewal':3,'h-backlog':4,'h-interest':3,'h-installments':3,
+ cash:2,gross:2,debt:2}
 function validate(p){
  const def=catalog[p.scene]
  must(def&&has(catalog,p.scene),'未知竖屏组件 '+p.scene)
@@ -111,6 +115,16 @@ function validate(p){
  if(p.clip!=null)must(['window','field'].includes(id)&&typeof p.clip==='string'&&/^[a-zA-Z0-9_-]+$/.test(p.clip),'clip 只能填本地实拍目录名')
  if(p.theme!=null)must(has(themes,p.theme),'主题可选 gold / jade / blue')
  if(p.avatar!=null)must(typeof p.avatar==='boolean','avatar 需要 true 或 false')
+ if(p.push!=null)must(id==='h-pause'&&finite(p.push)&&p.push>=0&&p.push<=.09,'推近幅度只适用于真人留白，范围 0–0.09')
+ if(p.cutIn!=null)must(id==='h-cut'&&finite(p.cutIn)&&p.cutIn>=0&&p.cutIn<1,'实拍切入需要镜内时间比例')
+ if(p.spoken!=null)must((def.presenter||has(readings,id))&&typeof p.spoken==='boolean','spoken 仅用于真人镜头并使用布尔值')
+ if(p.reads!=null){
+  must(p.spoken&&has(readings,id)&&Array.isArray(p.reads)&&p.reads.length===readings[id]+1&&
+   p.reads.every((t,i)=>finite(t)&&t>=0&&t<1&&(!i||t>p.reads[i-1])),'reads 应按原话填入各项读数和结果的递增时间比例')
+  const first=id==='h-breakeven'?1:0
+  must(p.cues?.[0]===p.reads[first]&&p.cues[1]===p.reads[first+1],'reads 和 cues 的读数位置必须一致')
+  if(id==='h-breakeven'||id==='h-receipt')must(p.resultAt===p.reads.at(-1),'请对齐最后一项读数和结果时间')
+ }
  if(p.zoom!=null)must(finite(p.zoom)&&p.zoom>=1.25&&p.zoom<=2.5,'口播 zoom 范围 1.25 到 2.5')
  const [lo,hi]=variable[id]||[ex.data.length,ex.data.length]
  must(Array.isArray(p.data)&&p.data.length>=lo&&p.data.length<=hi,'数据行数应为 '+(lo===hi?hi:lo+'–'+hi))
@@ -155,6 +169,7 @@ function events(p,ctx){
   }
   if(p.scene==='rv-h-breakeven'&&p.priceFirst)times[1]=g.Reels.resultTime(p,ctx)
   if(p.scene==='rv-f-reel'||p.scene==='rv-h-cut')g.Reels.focusCuts(p,ctx)
+  if(p.reads)times[1]=p.reads.at(-1)
   list??=catalog[p.scene].sounds.map((s,i)=>[soundId(s),times[i],i?-1:-3])
  }
  list??=[]
@@ -191,5 +206,18 @@ function layerSettings(list=[],ctx){
   return {kind,value,x:left,y,w,h,from:start,to:end}
  })
 }
-g.Reels={catalog,photos,props,calendarDate,hostIds,layers,variable,bank,sounds,themes,plain,local,has,must,fmt,pct,signed,sum,validate,compute,cues,events,soundId,layerSettings}
+const readable=s=>s.replace(/[\s，。！？；：、？,!?;:]/gu,'').replace(/≠/g,'不等于')
+function displayed(p){
+ if(!p.spoken||!p.data?.length)return ''
+ const [a,b]=p.data[0]
+ if(p.scene==='rv-h-contrast')return a+'不等于'+b
+ if(['rv-h-question','rv-h-verdict'].includes(p.scene))return p.title+a
+ if(p.scene==='rv-h-figure'&&(b===p.title||p.title.includes(b)))return p.title+a
+ return ''
+}
+function showsCaption(p,text){
+ const shown=displayed(p)
+ return !!shown&&readable(shown)===readable(text)
+}
+g.Reels={showsCaption,catalog,photos,props,calendarDate,hostIds,layers,variable,bank,sounds,themes,plain,local,has,must,fmt,pct,signed,sum,validate,compute,cues,events,soundId,layerSettings}
 })(globalThis)

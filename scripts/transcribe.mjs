@@ -105,6 +105,7 @@ function toCues(result,t0,t1,beats){
   for(;j<text.length;j++){
    const c=text[j],next=text[j+1]
    if(/[。！？!?；]/.test(c)||j-i>=7&&/[，,、]/.test(c)||j-i>=5&&timed[j+1]?.[1]-timed[j][1]>.42){j++;break}
+   if(j-i>=5&&/^(?:但是|可是|不过|然而|但)?(?:你猜怎么着|问题来了|万万没想到|先别急)/.test(text.slice(j,j+10)))break
    if(j-i>=14){
     if(next&&/[\d.]/.test(c)&&/[\d.]/.test(next)){
      while(j>i+6&&/[\d.]/.test(text[j]))j--
@@ -134,7 +135,7 @@ function toCues(result,t0,t1,beats){
   beats.push(q);latest=end
  }
 }
-export async function transcribe(file,duration,{language='zh',allowDownload=true,uncertain=[]}={}){
+export async function transcribe(file,duration,{language='zh',allowDownload=true,uncertain=[],onAudio}={}){
  if(!/^(auto|zh|en|ja|ko|yue)$/.test(language))throw Error('转写语言可选 auto/zh/en/ja/ko/yue')
  if(!asrReady().native)throw Error('请运行 npm ci --include=optional 安装本地转写引擎，或传入 SRT')
  if(!allowDownload&&!modelFiles())throw Error('转写模型未安装，请运行 node agent.mjs setup-asr')
@@ -144,6 +145,7 @@ export async function transcribe(file,duration,{language='zh',allowDownload=true
  const raw=spawnSync('ffmpeg',['-nostdin','-v','error','-i',file,'-map','0:a:0','-t',String(duration),'-ar',String(sr),'-ac','1','-af','highpass=f=65','-f','f32le','pipe:1'],{maxBuffer:264*1024*1024,windowsHide:true})
  if(raw.status!==0)throw raw.error||Error(raw.stderr.toString())
  const samples=new Float32Array(raw.stdout.buffer,raw.stdout.byteOffset,Math.floor(raw.stdout.length/4))
+ onAudio?.(samples,sr)
  const beats=[]
  for(const [start,end] of windows(samples)){
   const read=skip=>{
@@ -159,7 +161,7 @@ export async function transcribe(file,duration,{language='zh',allowDownload=true
   let a=read(0),b=safe?read(1920):a
   if(a.text!==b.text){
    const c=read(960)
-   uncertain.push({at:+(start/sr).toFixed(3),choices:[...new Set([a.text,b.text,c.text])]})
+   uncertain.push({at:+(start/sr).toFixed(3),until:+Math.min(duration,end/sr).toFixed(3),choices:[...new Set([a.text,b.text,c.text])]})
    if(c.text===b.text||!a.text)a=b.text?b:c
   }
   toCues(a,start/sr,Math.min(duration,end/sr),beats)
