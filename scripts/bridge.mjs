@@ -100,7 +100,7 @@ export function serve(base){
   try{
    if(method==='initialize'){
     initialized=true
-    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'2.4.0'},capabilities:{tools:{listChanged:false}}})
+    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'2.4.1'},capabilities:{tools:{listChanged:false}}})
    }
    if(method==='ping')return reply({})
    if(!initialized)return error(id,-32002,'Initialize first')

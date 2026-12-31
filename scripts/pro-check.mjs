@@ -18,6 +18,8 @@ const first=await sheet({...read('examples/reading.json'),director:'pro',brand:'
 const answer=first.audit.timing.find(q=>q.text==='440元')
 assert.ok(first.ready&&first.audit.frames>100&&first.audit.captionFrames)
 assert.ok(answer.at>=19.299&&answer.first>=19.3&&answer.first<19.6,JSON.stringify(answer))
+const term=first.audit.timing.find(q=>q.kind==='title'&&q.text==='8周')
+assert.ok(term&&term.first>=17.65&&term.first<17.8,JSON.stringify(first.audit.timing))
 assert.deepEqual(first.audit.findings,[])
 const f=await sheet({...read('examples/pro.json'),name:mark+'ledger'})
 assert.ok(f.ready&&f.audit.timing.some(q=>q.text==='35%'&&q.first>=4.65))

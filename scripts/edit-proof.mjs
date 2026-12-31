@@ -37,7 +37,8 @@ export async function editProof(p){
    const b=T.beats[j]
    beats.push([b.text,b.start,b.end,b.chars,T.captionBreaks?.[b.id],T.captionPages?.[b.id],T.captionGates?.[b.id],T.graphicCaptions?.[b.id]])
   }
-  rows.push({clock:digest([t0,end]),shot:digest(visible),effects:digest(_audio||[]),text:digest(beats),
+  const lead=T.titleGates?.[Math.round(t0*T.fps)]
+  rows.push({clock:digest([t0,end]),shot:digest(visible),effects:digest(_audio||[]),text:digest(lead?[beats,lead]:beats),
    footage:digest(assets),column,frame:digest(compositions?.[Math.round(t0*30)]||null)})
  }
  return {schema:'shot-proof/1',rows}
