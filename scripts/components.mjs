@@ -91,6 +91,9 @@ export function overview(){
  return {schema:'vertical/1',counts,themes:Object.keys(R.themes),commands:[
   'node agent.mjs render speech.mp4 [--srt speech.srt] [--out done.mp4]',
   'node agent.mjs inspect speech.mp4 [--pace calm|balanced|brisk|classic] [--out draft.json]',
+  'node agent.mjs inspect speech.mp4 --srt speech.srt --outline plan.private.md',
+  'node agent.mjs sheet speech.mp4 --srt speech.srt [--library 素材目录]',
+  'node agent.mjs compare projects/上轮工程 projects/本轮工程',
   'node agent.mjs catalog scenes 利润 8','node agent.mjs show rv-price',
   'node agent.mjs capture <https-url> --when 口播词 --mark 网页原文 --out evidence.json',
   'node agent.mjs scout speech.mp4','node agent.mjs render speech.mp4 --find-media local [--pool stock.private.json]','node agent.mjs render speech.mp4 --find-media web',

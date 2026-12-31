@@ -176,7 +176,7 @@ function render(p,u,env={}){
  const grid=Array.from({length:7},(_,i)=>line(0,370+i*128,1080,370+i*128,'#ffffff07',2)).join('')
  const shade=rect(0,0,1080,1574,'linear-gradient(180deg,#05101555,transparent 35%,#071117ad 51%,#061015f7 83%,#061015)')
  const backdrop=(key=p.img)=>photo(key,0,0,1080,1574,1.06+u*.055)
- const pair=p.spoken&&['cash','gross','debt'].includes(id)
+ const pair=p.spoken&&!def.presenter&&R.supportsSpeech(p.scene)
  if(def.feature||def.presenter||pair){
   const view=(def.presenter||pair?R.drawPresenter:R.drawFocus)(pair?'metrics':id.slice(2),{env,p,u,r,a,b,c,n,unit,result,colors,gold,jade,dark,mid,brick,ink,pale,muted,white,hair,
    part,first,last,after,intro,one,two,fx,clamp,ease,layer,E,text,svg,path,rect,line,arrow,dot,photo,obj,txt,show,esc})
@@ -609,7 +609,7 @@ if(g.KIT&&g.KIT_VERT){
  const V=g.KIT_VERT
  for(const [scene,def] of Object.entries(R.catalog)){
   const host=R.hostIds.has(scene.slice(3))
-  const help=Object.fromEntries(['title','img','prop','clip','zoom','source','cues','avatar','theme','unit','data','base','axes','brow','hold','focus', 'direction','cuts','returnAt',...(def.presenter||['rv-cash','rv-debt','rv-gross'].includes(scene)?['spoken','reads']:[]),...(def.composition?['place','edge','thirdAt']:[]),...(scene==='rv-h-pause'?['push']:[]),...(scene==='rv-h-cut'?['cutIn']:[]),...(['rv-h-label','rv-h-inset'].includes(scene)?['expand']:[]),...(['rv-h-receipt','rv-h-interval'].includes(scene)?['resultAt']:[]),...(scene==='rv-h-breakeven'?['priceFirst','resultAt']:[]),...(['rv-f-reel','rv-f-screen','rv-f-orbit'].includes(scene)?['presentAt','layout']:[])].map(k=>[k,k]))
+  const help=Object.fromEntries(['title','img','prop','clip','zoom','source','cues','avatar','theme','unit','data','base','axes','brow','hold','focus', 'direction','cuts','returnAt',...(R.supportsSpeech(scene)?['spoken','reads']:[]),...(def.composition?['place','edge','thirdAt']:[]),...(scene==='rv-h-pause'?['push']:[]),...(scene==='rv-h-cut'?['cutIn']:[]),...(['rv-h-label','rv-h-inset'].includes(scene)?['expand']:[]),...(['rv-h-receipt','rv-h-interval'].includes(scene)?['resultAt']:[]),...(scene==='rv-h-breakeven'?['priceFirst','resultAt']:[]),...(['rv-f-reel','rv-f-screen','rv-f-orbit'].includes(scene)?['presentAt','layout']:[])].map(k=>[k,k]))
   g.KIT.scene(scene,{vert:true,minDur:scene==='rv-h-pause'?1.15:2,beats:()=>2,real:p=>!!(p.presenter||p.img||p.clip||def.media||R.mediaRefs(p).length),help,
    make(p,c){
     const ctx={t0:c.t0,d:c.d,at:c.at}

@@ -84,6 +84,14 @@ R.drawPresenter=(id,e)=>{
   break
  }
  case 'metrics':{
+  // A quoted pair has two onsets and no inferred difference or total.
+  if(p.scene==='rv-numberpair'){
+   const column=([label,value],x,k,color)=>level(txt(label,x,1040,393,46,dim,'left',650)+
+    txt(value,x-2,1104,402,94,color,'left',820),k,18)
+   out=level(tag(p.title,79,935),intro,16)+column(r[0],79,f,white)+
+    level(rect(506,1044,2,176,'#ffffff55'),g)+column(r[1],546,g,accent)
+   break
+  }
   const gross=p.scene==='rv-gross',debt=p.scene==='rv-debt'
   const terms=debt?['总资产','总负债']:gross?['营业收入','营业成本']:['净利润','经营现金流']
   const amount=(label,value,x,k)=>level(txt(label,x,1002,382,50,dim,'left',670)+

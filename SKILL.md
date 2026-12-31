@@ -1,53 +1,36 @@
 ---
 name: finance-vertical-studio
-description: Create and export Chinese 9:16 financial explainers from speaker videos, local voice recordings, subtitles, data, website captures, photos and cutaway footage. Use for agent-led assembly, scene selection, effects and delivery of a finished MP4.
+description: 在本地为中文竖屏财经口播读稿排镜、挑选图表与实拍、生成逐镜联系表、对比修改并导出带原声的 MP4。适用于提供粗剪、字幕、录音、数据或已有镜表的制作和审片任务。
 ---
 
-# 财经口播直接出片
+# 财经口播制作
 
-从含 `agent.mjs` 的根目录运行。输入文件由用户指定。未知的素材不要擅自替换或上传。保持原声和时间线，不剪掉可能改变原意的停顿。用户只要成片时，自己完成检查和返修，直接交新的 1080 × 1920 MP4。
+从含 `agent.mjs` 的项目根目录运行。第一步看用户这次要**分析、看图、修订还是成片**。已有成片只做反馈时无需重渲染。Windows 可用 `.\studio.cmd` 代替 `node agent.mjs`。
 
-Windows 下文中的 `node agent.mjs` 可全部替换为 `.\studio.cmd`。启动器优先选择项目内的 `.runtime\node.exe`。先运行 doctor，环境已就绪时直接工作。
+## 1. 接手与读稿
 
-## 1. 建立镜表
+1. 检查素材版本、授权范围和已有输出。换 Agent 时读[交接模板](docs/handoff.md)。运行 `node agent.mjs doctor`，需要安装或使用 MCP 时看[安装与接口](docs/agent.md)。同版 SRT 可跳过语音模型。
+2. 默认保留主机位完整原声和时间轴。主片需含音轨并为 9∶16。若横屏、有侧机位、无声或已烧字幕，先判断输入是否适用，不擅自裁切、混入其他机位或叠两层字幕。
+3. 通读整份讲稿，用 `node agent.mjs inspect "粗剪.mp4" --srt "同版.srt" --outline "本期.private.md"` 或 `vertical_plan` 读[逐句排镜](docs/editing.md)。先找到问题和结论，再看案例、条件、证据和落数时间。检查 `uncertain`、`warnings`、`editing.review` 和 `editing.revisit`。SRT 行内时间是估计值。
+4. 一句跨多条字幕时保住主体、期间和单位。区分累计与单期、百分点与百分比、利润与现金。对照原声核实专名和数字。没有依据的差额、曲线和配图都不补。
 
-需要素材时读 [检索与原件](docs/sourcing.md)。自动真人任务优先使用当期资料，再加 `--find-media local` 检查本机素材池。允许联网找补充素材时，命令行可用 `--find-media web`。先用 `scout` 区分通用实拍和必须核对的原件，涉及公司、人物、新闻或行情时用可用的搜索工具核对对应的公开材料，静态网页可用 `capture` 定位原文。只发送必要的公开检索词。工程的素材记录留在本机，缺失或不确定时保留真人。
+## 2. 决定每镜要表达什么
 
-自动真人任务先读 [剪辑规则与复盘](docs/editing.md)。直接按原片或自动任务渲染，默认均衡节奏。需要保住某句时，在自动任务中用 `direction.marks` 标记 `hold`。有方向提示时保留任务对象传给渲染。固定镜表只用于手改具体镜头。
+- [按文案选镜](docs/shot-guide.md)按表达任务列出组件和常见误用。`node agent.mjs catalog scenes 回款 6` 找候选，`node agent.mjs show rv-h-receipt` 看字段。示例数值和道具不带入本期。
+- [精剪规范](docs/house-style.md)用于图文复合、栏目黑底和标识、单人像、字幕、字体、滚数、素材去重和声音要求。区分栏目目标与程序默认。指定纯口播时在读稿、出图和渲染中保持 `--sound off`。
+- 优先用当期资料。指定 `--library "资料"`，按需用 `scout` 和 `--find-media local`。联网仅在允许时使用。人名、公司、事件和行情要核实原件，见[找素材](docs/sourcing.md)。一镜多份素材、人物避让和降级读[多素材构图](docs/composition.md)。
+- 自动任务用 `direction.marks` 改语义、`hold` 留真人。精调指定组件用 `inspect --out 本期.agent.json`，逐镜改 `shots`，再 `validate`。固定镜表和联动任务不加 `direction`。按期换数据保留 [`format` 与 `values`](docs/linked.md)。
 
-- `node agent.mjs doctor` 检查本机。缺环境时读 [安装与接口](docs/agent.md)。有字幕可跳过模型下载。仅无字幕视频需要本机识别。找不到 SRT 时先尝试本地识别。
-- 极简入口为 `node agent.mjs render "口播.mp4" --out "成片.mp4"`。有附加材料时直接带上对应参数。需要核对字幕、标记转折或调整选镜时先用 inspect，阅读 direction.log。
-- `node agent.mjs inspect "口播.mp4" --out "本期.agent.json"`。可带 `--srt "同版.srt"`、`--library "资料"` 或 `--library "materials.json"`。用户给出相关素材目录时直接指定即可。若需自定匹配词和选段，先运行 `node agent.mjs library "资料" --out "materials.json"`。只索引用户指定的资料目录，排除主片。
-- 保存输出中的 `uncertain`，回听争议位置。核对专有名词、时间、金额、币种、单位、正负号、同比和百分点。草稿的 `srtText` 与镜头中的文字、数字要一起改，播讲原意优先。画面已烧字幕时设 `captions:false`。实在听不清的金额不做放大或推算，交付时说明时间点。
+## 3. 交付到用户指定阶段
 
-## 2. 按这句话的作用挑组件
+| 用户要什么 | 执行与检查 |
+| --- | --- |
+| 只看排镜 | 交付 `inspect --outline` 的原话、时间、构图理由与待核项 |
+| 先看图 | `node agent.mjs sheet 本期.json`。打开 `brief`、全部 `sheet` 页和 `manifest`，交付项目概况与联系表。尚未生成成片 |
+| 继续改 | 另存新版本，保留上一轮。`node agent.mjs compare projects/上轮 projects/本轮` 对齐两轮切点，看拆镜和调整 |
+| 确认后出片 | 取确认版本返回的 `manifest`，执行 `node agent.mjs render "镜表路径" --size 1080 --out "新版本.mp4"`。不要套用会重新排镜的参数 |
+| 直接出片 | 按原任务保留字幕、节奏、声音与素材选项，自行核对后直接渲染 1080p。无需先生成 720p |
 
-- 有资料时先读 [多素材与实拍拆数](docs/composition.md)。保留主讲表情、口型和语气。两份素材可按关系用主图叠特写或两肩对照，三份可用一主两辅或工序接力。资料不够就让人继续讲。相同素材的别名只用一次。用 `direction.mediaMode` 选择自然组合或单份模式。
-- 在 `Finance-Templates/presenter-index.json` 中按场景选 `rv-h-`，按故事选 `h-`。用联动数据生成算式前核对实收、币种、期间与口径。原件高亮只对齐已确认的一行。不要用样例媒体充当实际证据。
-- 导出后查看 `compositions`、`warnings` 和抽帧。优先看左右边缘、转头和手势、原文限定词、揭晓时间与字幕。前后分层缺少蒙版或脸的位置不稳定时，确认备用构图。必要时用经核实的 `host` 数据复算。
+MCP 的 `vertical_sheet` 和 `vertical_render` 都返回任务标识。用同一连接的 `vertical_status` 查到 `done` 或 `failed`。检查 `result.kind` 和实际文件，不能只报任务号。
 
-用 `node agent.mjs catalog scenes 现金流 6`、`node agent.mjs show rv-cash` 获取结构。查看 [完整索引](docs/vertical-index.md) 或 [图视频手册](docs/media.md)。拿到的示例值只用于理解数据形状。
-
-- 真人口播优先参考 [H 系列](docs/presenter.md)。项目附带模板时可先检索 `Finance-Templates/presenter-index.json` 的 124 个真人模板，再按其中的 `file` 读取配置。没有预设镜表时带视频的任务默认启用。开头让观众看懂物件或表情，动作按原话连切，结论切回真人。整屏实拍用 `rv-h-cut`，真人与一张图或一段视频同框用 `rv-h-inset`。有固定平面才用 `rv-h-label`，逐帧核对贴合。想从讲者胸前的一小段实拍连续推入全屏时，给 `rv-h-label` 或 `rv-h-inset` 设 `expand:true`，见 [四镜推近版](docs/push.json)。`rv-h-receipt` 和 `rv-h-interval` 只适用于同日起算的两个期限，第三个落点 `resultAt` 留给差额。资料不足时用 `rv-h-pause`。
-- 看 [原件与单笔生意](docs/desk.md)。两张图随人讲用 `rv-h-contact`，三道工序接力用 `rv-h-strip`，同一帧局部放大用 `rv-h-loupe`。财报原件用 `rv-h-proof`、`rv-h-quote` 或 `rv-h-filepair`。用全文核实摘录，不能截掉否定和条件词。门店、订单、财报、AI 计价可分别从 `h-store`、`h-order`、`h-report`、`h-tokens` 的 `values` 修改。自动推算仅用口播里已明确的数。扣除比例佣金后再分项拆账要从原价算，保本销量向上取整。
-- 需要跨镜表格和资料布局时参考 [F 系列](docs/focus.md)。找跨镜底表用 `rv-f-ledger`、`rv-f-trend`、`rv-f-matrix`，资金用 `rv-f-flow`、`rv-f-lock`、`rv-f-term`。相关素材用 `rv-f-reel` 按句连剪，官网原件用 `rv-f-doc` 和 `rv-f-brief`。先确认原文位置和真实数据，缺资料时回讲者。普通 F 资料镜头的字幕在 y=1163 附近。插片字幕随构图变化，图层避开字幕与讲者。
-- 开头让讲者说清冲突。用 `rv-hook`、`rv-ask` 或一个短插片。没有需要强调的内容时使用 `rv-rest`。
-- 用户给出「联动选题」文件时读 [联动选题](docs/linked.md)。核实 `values`、金额与统计期间，补充主片、可选字幕、素材映射后验证。不要让 `shots` 与 `format` 同时出现。交付时同时保留参数文件和逐镜工程。
-- 合同或订阅节目参考 [交付与续约](docs/contract.md)。`rv-h-track` 在最终 9∶16 画幅上给出三个定位点，`rv-h-clause` 在同一张原件上圈选两处。计划金额与实际到账分开讲，`rv-h-milestones` 只填经过核实的日期，`rv-h-renewal` 只按同一批到期客户计算。改 `h-contract` 和 `h-cohort` 的 values 可联动多镜。
-- 讲实体和动作时用同类视频、照片或屏幕录制。对齐动词，讲完切回讲者。用 `rv-hostcut` 做一镜内的真人往返，用 `rv-dissolve` 连接两个动作，用 `rv-dualscreen` 对照两个对象。确认资料与原话一致，普通关联画面只能说明概念。不要把无关公司的镜头说成当事公司的现场。
-- 讲公告时先看全文位置，再用 `rv-webfocus` 或 `rv-pagepan` 定位关键条款。图片和录屏在本地使用，避免出现私人标签页、账号或通知。成片不另加来源条、水印、网址和“示意画面”字样。保留底片原有内容。
-- 数字齐全再上 `rv-price`、`rv-even`、`rv-cash`、`rv-surprise` 等图解。确保分母、期间和单位一致，区分情景假设与已经发生的结果。信息不足时先用原声、原文和短词。给全片最关键的一镜写 `hero:true`。
-- 自动镜表可编辑 `until`，最后一镜省略。用 `@b03:毛利率` 对齐强调动作。已生成的 `_audio` 是固定音效表。换镜时删除它以重算，或用 `sfx:[]` 静音。已有 `_audio` 和 `sfx` 不能同时填。真人留白和铺叙通常不放音效。
-
-## 3. 渲染、检查、交付
-
-```sh
-node agent.mjs validate "本期.agent.json"
-node agent.mjs render "本期.agent.json" --out "成片.mp4"
-```
-
-检查 JSON 的 `ok`、`mp4`、`qc`、`warnings` 和全部 `sheet`。看首尾、换景、口型、小窗取景、单位和字幕，听人声与音效落点。若出现明显遮挡、黑帧、重复语音或错误数字，修改后导出新文件。保留原片和已有版本。向用户交付 MP4 路径、字幕、工程里的 `edit.agent.json` 以及仍有疑点的时间点。工程外的原始素材也应保留。只在用户另有要求时对外发布。
-
-有自动复盘记录时，检查 `editing.review` 中的镜头，确认数字和揭晓时间，交付 `reviewPage` 与 `directionFile`。自动任务可按原始 JSON 调整节奏后重跑。显式 `shots` 会固定镜表。
-
-使用 MCP 时，通过 `vertical_plan` 读转写和 `chosen`，通过 `vertical_render` 启动渲染，再用同一连接的 `vertical_status` 查询到结束。不要只交任务号。
+按[审片与交付清单](docs/delivery.md)查全部页、数字揭晓、字幕、人像、品牌和音轨。需要完整回看且有视频理解工具时逐段覆盖全长，记录覆盖范围。只有抽帧时如实说明。保留旧版和私有素材，交付不包含自动发布。

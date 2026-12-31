@@ -25,7 +25,7 @@
 | `--find-media web` | 在可用的本地池之外，显式允许本次命令检索公开图库 |
 | `--find-media off` | 跳过检索。原有 `--library` 和人工镜表仍可用 |
 
-只在自动真人任务使用。保留原来的默认离线行为。JSON 本身不能开启在线检索。MCP 的 `vertical_plan`、`vertical_render` 可在 job 中设置 `findMedia` 为 `plan` 或 `local`，可配合 `pool`、`library` 和 `direction.mediaMode`。所有本地文件要在允许的素材目录内。MCP 不会访问在线图库，需由宿主 Agent 在获准后使用外部搜索工具或带 web 开关的命令行。
+只在自动真人任务使用。保留原来的默认离线行为。JSON 本身不能开启在线检索。MCP 的 `vertical_plan`、`vertical_sheet`、`vertical_render` 可在 job 中设置 `findMedia` 为 `plan` 或 `local`，可配合 `pool`、`library` 和 `direction.mediaMode`。所有本地文件要在允许的素材目录内。MCP 不会访问在线图库，需由宿主 Agent 在获准后使用外部搜索工具或带 web 开关的命令行。
 
 ## 只维护一次的素材池
 

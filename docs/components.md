@@ -1,5 +1,7 @@
 # 组件选择与参数
 
+> 旧版画廊的参数示例。当前 Agent 可直接使用[竖屏组件索引](vertical-index.md)和[按文案选镜](shot-guide.md)。
+
 > 这份文档介绍旧工程。新版直接出片请看 [Agent 手册](agent.md)、[图视频用法](media.md) 和 [竖屏组件索引](vertical-index.md)。
 
 ## 31 个动态场景

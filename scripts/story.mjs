@@ -4,6 +4,7 @@ import {R} from './components.mjs'
 import {presenterSections,onCamera} from './presenter.mjs'
 import {grounded} from './intent.mjs'
 import {breathBoundary,speakingRate} from './cadence.mjs'
+import {readSentences} from './sentences.mjs'
 
 export const paces={
  calm:{span:5.6,min:1.95,leave:2,space:2.35,reuse:10.5,cap:2},
@@ -232,6 +233,8 @@ function spanRole(slice,locked){
 function breakScore(prev,b){
  const left=prev.role,right=b.role
  if(left==='turn'||right==='turn')return 6
+ if(b.link)return -3.5
+ if(b.newIdea)return 4.5
  if(left==='question'&&right!=='question')return 4.8
  if(right==='close'||right==='answer'||right==='question')return 3.2
  if(left!==right&&[left,right].some(x=>['action','evidence','number'].includes(x)))return 2.75
@@ -282,6 +285,7 @@ export function readStory(time,direction,doubt=[],warnings=[],profile=null,readT
  const {duration}=time,pace=paces[direction.pace]
  const units=unitsOf(time,doubt,direction.marks,profile,readTogether)
  check(units.length>0,'字幕为空')
+ readSentences(units)
  const blocks=protectedSpans(units,duration,doubt,warnings)
  const sections=[]
  let start=0

@@ -5,7 +5,8 @@ import path from 'node:path'
 import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 import {chromium} from 'playwright'
-import {compile,render,doctor} from '../agent.mjs'
+import {compile,render,sheet,doctor} from '../agent.mjs'
+import {compareSheets} from './compare-sheets.mjs'
 import {root} from './production.mjs'
 import {ff,probe} from './project.mjs'
 const ready=await doctor()
@@ -28,7 +29,20 @@ const autoJob={name:'SpeakerSmoke',size:720,video:from,srtText:'1\n00:00:00,000 
 const auto=await compile(autoJob,{dir})
 assert.deepEqual(auto.shots.map(s=>s.scene),['rv-h-change','rv-h-rate'])
 assert.ok(!(await compile({...autoJob,speakerFirst:false},{dir})).shots.some(s=>s.scene.startsWith('rv-h-')))
+const proof=await sheet(autoJob,{dir})
+assert.equal(proof.kind,'sheet')
+assert.ok(!proof.mp4&&!proof.qc&&!proof.reviewPage)
+assert.ok([proof.outline,proof.brief,proof.manifest,...proof.sheet].every(file=>fs.existsSync(file)))
+assert.ok(!fs.readdirSync(path.join(proof.dir,'out')).some(f=>f.endsWith('.mp4')))
+const frozen=await compile(JSON.parse(fs.readFileSync(proof.manifest)),{dir:proof.dir})
+assert.deepEqual(frozen.shots,auto.shots)
+assert.deepEqual(frozen.schedule.cues,auto.schedule.cues)
 const speakerResult=await render(autoJob,{dir,out:P('自动出片.mp4')})
+const comparison=await compareSheets(proof.dir,speakerResult.dir)
+assert.equal(comparison.unaligned,0)
+assert.equal(comparison.comparisons.length,1)
+assert.equal(probe(comparison.comparisons[0]).streams[0].width,1992)
+assert.equal(speakerResult.kind,'render')
 assert.deepEqual(speakerResult.shots.map(s=>s.scene),['rv-h-change','rv-h-rate'])
 assert.ok(speakerResult.sounds>0)
 assert.equal(speakerResult.qc.black.length+speakerResult.qc.edges.length,0)
@@ -64,6 +78,7 @@ assert.deepEqual(resumed.shots.map(s=>s.data),auto.shots.map(s=>s.data))
 assert.deepEqual(resumed.schedule.cues,auto.schedule.cues)
 const out=P('成片.mp4')
 const result=await render(job,{dir,out})
+assert.ok(fs.existsSync(result.brief)&&!result.outline)
 assert.deepEqual([result.qc.width,result.qc.height,result.qc.fps],[720,1280,'30/1'])
 assert.equal(result.shots.length,3)
 assert.ok(result.sounds>0)
