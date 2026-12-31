@@ -117,6 +117,7 @@ if (has('--sheet')) {
   const {b, p, errs, warns} = await page();
   const shots = await p.evaluate(() => window.KIT_REPORT?.shots ?? (window.FB?.shots ?? []).map((s, i) => ({i, t0: s.t0, t1: s.t1, scene: '', says: ''})));
   const sp = await b.newPage({viewport: {width: VERT ? 990 : 1720, height: 600}});
+  const layout = [];
   // Keep long programmes below Chromium image-size limits and bound peak memory.
   for(let pageIndex=0;pageIndex*24<shots.length;pageIndex++){
     const batch=shots.slice(pageIndex*24,(pageIndex+1)*24);
@@ -129,8 +130,12 @@ if (has('--sheet')) {
     const rows = batch.map(s => `<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid #333"><div style="width:230px;font-size:15px;line-height:1.45"><b style="font-size:20px;color:#fff">${s.i + 1} ${esc(s.scene)}</b><br>${s.t0.toFixed(1)}–${s.t1.toFixed(1)} 秒<br>${esc(s.says)}</div>` +
       cells.filter(c => c.i === s.i).map(c => `<div style="position:relative"><img src="${c.src}" style="width:${VERT ? 240 : 480}px;height:${VERT ? 427 : 270}px;display:block"><span style="position:absolute;left:6px;top:4px;font-size:13px;background:#000a;padding:1px 6px">${c.k} ${c.t.toFixed(2)}</span></div>`).join('') + '</div>').join('');
     await sp.setContent(`<html><body style="margin:0;background:#111;color:#ccc;font-family:'Microsoft YaHei',sans-serif">${rows}</body></html>`, {waitUntil: 'load'});
+    // Keep actual row bounds so a later comparison also works for wrapped text.
+    const bounds = await sp.evaluate(() => Array.from(document.body.children, row => ({top: row.offsetTop, height: row.offsetHeight})));
+    batch.forEach((s,i) => layout.push({start:s.t0,end:s.t1,scene:s.scene,page:pageIndex,...bounds[i]}));
     await sp.screenshot({path: path.join(out, pageIndex===0?'sheet.png':'sheet-'+String(pageIndex+1).padStart(3,'0')+'.png'), fullPage: true});
   }
+  if (VERT && !errs.length) await fs.writeFile(path.join(out,'sheet-layout.json'), JSON.stringify(layout,null,2)+'\n');
   await b.close(); server.close();
   if (errs.length) console.log('页面报错（先修再看图）：\n- ' + [...new Set(errs)].slice(0, 8).join('\n- '));
   if (warns.length) console.log([...new Set(warns)].join('\n'));

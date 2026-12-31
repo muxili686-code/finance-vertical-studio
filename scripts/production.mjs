@@ -20,6 +20,7 @@ import {directions} from './story.mjs'
 import {direct} from './auto-edit.mjs'
 import {graphicCaptions} from './graphic-captions.mjs'
 import {makeReview} from './review.mjs'
+import {outline,projectBrief} from './outline.mjs'
 import {planAccents,recordAccents} from './accents.mjs'
 
 export const root=fileURLToPath(new URL('../',import.meta.url))
@@ -399,8 +400,16 @@ function studio(args,log,notify){
   child.once('close',code=>code===0?resolve():reject(Error('渲染失败，日志在 '+log+'\n'+tail)))
  })
 }
-// Every invocation reserves a new project, including retries. Never mutate a prior cut.
 export async function render(input,options={}){
+ return buildProject(input,options,false)
+}
+export async function sheet(input,options={}){
+ must(options.out==null,'sheet 在新工程中生成联系表，无需指定 --out')
+ return buildProject(input,options,true)
+}
+// Both paths use the same footage, framing and shot timings. The review
+// path stops before encoding, audio mixing and final media checks.
+async function buildProject(input,options,reviewOnly){
  const out=options.out?path.resolve(options.out):null
  if(out)must(/\.mp4$/i.test(out)&&!fs.existsSync(out),'输出须为新的 MP4 路径')
  const p=await compile(input,options)
@@ -450,26 +459,33 @@ export async function render(input,options={}){
  }
  write(P('edit.agent.json'),editable(p,input,dir))
  for(const [key,v] of Object.entries(p.clips))await studio(['clip',name,key,v.file,v.start,v.seconds],log,options.onProgress)
- await studio(['agent-export',name,'v1',...(p.size===1080?['--hd']:[])],log,options.onProgress)
- const video=P('out/'+name+'-v1-'+p.size+'p.mp4'),qc=read(video+'.qc.json')
+ await studio(reviewOnly?['agent-sheet',name]:['agent-export',name,'v1',...(p.size===1080?['--hd']:[])],log,options.onProgress)
+ const video=reviewOnly?null:P('out/'+name+'-v1-'+p.size+'p.mp4')
  if(out){fs.mkdirSync(path.dirname(out),{recursive:true});fs.copyFileSync(video,out,fs.constants.COPYFILE_EXCL)}
  const sheet=fs.readdirSync(P('out')).filter(f=>/^sheet(?:-\d+)?\.png$/.test(f)).sort((a,b)=>a==='sheet.png'?-1:b==='sheet.png'?1:a.localeCompare(b)).map(f=>P('out/'+f))
  const check=read(P('out/check.json'))
  p.warnings=[...new Set([...p.warnings,...(check.warns||[])])]
  const summaryData=summary(p)
- const results={ok:true,framing,project:name,mp4:out||video,dir,report:P('result.json'),srt:P('speech.srt'),sheet,manifest:P('edit.agent.json'),
-  ...summaryData,...(layoutReport.length?{compositions:layoutReport}:{}),qc}
+ must(sheet.length>0,'未生成联系表，请检查工程日志 '+log)
+ const results={ok:true,kind:reviewOnly?'sheet':'render',framing,project:name,dir,report:P('result.json'),srt:P('speech.srt'),sheet,manifest:P('edit.agent.json'),
+  ...summaryData,...(layoutReport.length?{compositions:layoutReport}:{}),...(video?{mp4:out||video,qc:read(video+'.qc.json')}:{})}
  if(p.direction){
-  const reviewPage=P('direction.html'),directionFile=P('direction.json')
-  write(directionFile,p.direction)
-  write(reviewPage,makeReview({title:p.name,video:'out/'+encodeURIComponent(path.basename(video)),direction:p.direction,
-   manifest:'edit.agent.json',journal:'direction.json',warnings:p.warnings}))
-  Object.assign(results,{reviewPage,directionFile})
+  results.directionFile=P('direction.json')
+  write(results.directionFile,p.direction)
+  results.outline=P('outline.private.md')
+  write(results.outline,outline(p))
+  if(video){
+   results.reviewPage=P('direction.html')
+   write(results.reviewPage,makeReview({title:p.name,video:'out/'+encodeURIComponent(path.basename(video)),direction:p.direction,
+    manifest:'edit.agent.json',journal:'direction.json',warnings:p.warnings}))
+  }
  }
  if(p.sourcing){
   results.sourcingFile=P('sourcing.private.json')
   write(results.sourcingFile,p.sourcing)
  }
+ results.brief=P('brief.private.md')
+ write(results.brief,projectBrief(p,results))
  write(results.report,results)
  return results
 }

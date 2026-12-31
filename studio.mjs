@@ -204,6 +204,7 @@ switch(action){
  case 'series':init(true);render('--check');render('--sheet');break
  case 'init':init(false);break
  case 'check':render('--check');render('--sheet');break
+ case 'agent-sheet':render('--check');render('--sheet','--h',432);break
  case 'still':render('--stills',args[0]||'0');break
  case 'mix':{
   const out=P('out/mix-audition-'+Date.now()+'.wav')

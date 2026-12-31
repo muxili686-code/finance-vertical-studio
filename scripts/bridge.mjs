@@ -33,15 +33,16 @@ const tools=[
  tool('vertical_search','按叙事用途搜索财经组合 formats、场景、挂件、音效、镜头组合、图片或物件。',{type,q:{type:'string'},limit:{type:'integer',minimum:1,maximum:500}}),
  tool('vertical_describe','返回组件字段、数据格式、示例及音效。图片和道具应自行匹配。',{id:{type:'string'},type},['id']),
  tool('vertical_plan','检查任务，按口播原文返回时间点、可选场景、镜头理由、角色、音效落点和待复核转写。不会生成视频。',{job},['job']),
+ tool('vertical_sheet','生成本地逐镜三帧联系表、项目概况和固定镜表。用 vertical_status 查询进度，本步骤不导出 MP4。',{job},['job'],false),
  tool('vertical_render','用本地素材自动出片。立即返回 task，随后一直用 vertical_status 检查到完成，读取成片路径和质检结果。',{job},['job'],false),
- tool('vertical_status','查询已启动的导出。done 时返回 MP4、本地字幕、镜表、联系表、自动编排复盘页和媒体检查结果。',{task:{type:'string'}},['task'])
+ tool('vertical_status','查询同一连接内的审片或渲染任务。done 时读取 result.kind、brief、sheet 和 manifest，渲染任务另有 mp4 和 qc。',{task:{type:'string'}},['task'])
 ]
 const versions=['2025-11-25','2025-06-18','2025-03-26','2024-11-05']
 export function serve(base){
  const dir=fs.realpathSync(base)
  if(!fs.statSync(dir).isDirectory())throw Error('需要本地素材目录')
  const jobs=new Map()
- function start(data,render){
+ function start(data,action){
   if(!data||Array.isArray(data)||typeof data!=='object')throw Error('请给出 job 对象')
   if([...jobs.values()].some(x=>x.state==='running'))throw Error('请先等待当前任务完成')
   while(jobs.size>=32)jobs.delete(jobs.keys().next().value)
@@ -61,8 +62,8 @@ export function serve(base){
     resolve(item)
    })
   })
-  child.send({dir,render,data})
-  if(render)return {task,state:item.state}
+  child.send({dir,action,data})
+  if(action!=='plan')return {task,state:item.state}
   return ready.then(r=>{if(r.error)throw Error(r.error);return r.result})
  }
  async function call(name,x){
@@ -70,8 +71,9 @@ export function serve(base){
   case 'vertical_doctor':return {...await doctor(),mediaRoot:dir}
   case 'vertical_search':return {counts,results:catalog(x.type||'scenes',x.q||'',x.limit??12)}
   case 'vertical_describe':return detail(x.id,x.type)
-  case 'vertical_plan':return start(x.job,false)
-  case 'vertical_render':return start(x.job,true)
+  case 'vertical_plan':return start(x.job,'plan')
+  case 'vertical_sheet':return start(x.job,'sheet')
+  case 'vertical_render':return start(x.job,'render')
   case 'vertical_status':if(!jobs.has(x.task))throw Error('找不到本次连接的任务');return jobs.get(x.task)
   default:throw Error('未知工具')
   }
