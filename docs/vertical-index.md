@@ -1,10 +1,10 @@
 # 竖屏组件索引
 
-这个索引从渲染器生成。直接给 Agent 一个文件时，先读 [出片流程](agent.md) 与 [真人工作流](presenter.md)。先看[多素材构图与实拍拆数](composition.md)。要换录像或图片，见 [图视频用法](media.md)。门店和 AI 计价、原文摘录见 [真人算账与原件](desk.md)。交货实拍、合同分期与订阅见 [签约到回款](contract.md)。
+[制作手册](README.md) · [按文案选镜](shot-guide.md) · [精剪规范](house-style.md) · [可运行的模板](../Finance-Templates/README.md)
 
 用 `node agent.mjs show ID 类别` 取可执行示例，类别写在各节标题末尾。镜头里的“素材”可以是照片名、图片路径或视频对象。可变的行数写在字段前。
 
-[财经组合](#formats) · [图视频](#media) · [全部场景](#scenes) · [叠加图层](#layers) · [镜头组合](#recipes) · [音效](#sounds) · [内置图](#photos)
+[财经组合](#formats) · [图视频](#media) · [全部场景](#scenes) · [叠加图层](#layers) · [镜头组合](#recipes) · [音效](#sounds) · [内置图](#photos) · [透明物件](#props)
 
 <a id="formats"></a>
 

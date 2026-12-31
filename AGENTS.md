@@ -1,17 +1,17 @@
 # Finance Vertical Studio
 
-自动真人任务先读 [剪辑规则与复盘](docs/editing.md)。收到粗剪和同版字幕时，先用 `inspect --outline 本期.private.md` 或 `vertical_plan` 通读全稿，逐句检查提问、案例、条件、数字和揭晓。看 `direction.log[].sentences`、`editing.review` 和 `editing.revisit`，结合原话和本期资料决定每一镜。需要保住某句时用 `direction.marks` 标记 `hold`。保留自动任务和提示一起渲染。需要手改时另存固定镜表并校验。
+本项目处理中文 9∶16 财经口播。命令从包含 `agent.mjs` 的仓库根目录运行。任务范围以用户最新要求为准。
 
-需要素材时读 [检索与原件](docs/sourcing.md)。自动真人任务优先使用当期资料，再加 `--find-media local` 检查本机素材池。允许联网找补充素材时，命令行可用 `--find-media web`。先用 `scout` 区分通用实拍和必须核对的原件，涉及公司、人物、新闻或行情时用可用的搜索工具核对对应的公开材料，静态网页可用 `capture` 定位原文。只发送必要的公开检索词。工程的素材记录留在本机，缺失或不确定时保留真人。
+## 制作与审片
 
-本项目用于制作中文 9∶16 财经口播。用户给出素材并要求出片时，先读 [SKILL.md](SKILL.md)，使用根目录的 `agent.mjs` 或已配置的 MCP。默认保留主讲原声，导出 1080 × 1920 MP4，不需要手工剪辑、预览审批或二次配音。
+- 从[制作技能](SKILL.md)进入。接手上轮时先看用户认可的版本和[交接记录](docs/handoff.md)。只要求看反馈或排镜时，停在对应阶段。
+- 有粗剪和同版 SRT 时，先通读原话，再看 `direction.log[].sentences`、`editing.review` 和 `editing.revisit`。按讲稿选择图解或素材。全是 `rv-h-pause` 时复核画面机会，避免给每句都套大字。
+- 只看文字用 `inspect`，看三帧联系表用 `sheet`，确认后可从返回的 `manifest` 直接 `render`。要求直接出片时由 Agent 自检后交 1080p。只有用户要求分轮确认时才等待确认。
+- 任务采用栏目精剪风格时读[精剪规范](docs/house-style.md)，按[审片与交付](docs/delivery.md)核查。将技术检测、实际观看和未验证项分开报告。
+- 视频、字幕、转写、私有素材和工作文件保留在本机。文件名仅用于检索，金额、事件与结论回到原稿和资料核实。只在用户授权范围内联网、发消息或发布。
 
-- Windows 可用 `.\studio.cmd` 代替 `node agent.mjs`，优先加载项目的本机运行时。先执行 `.\studio.cmd doctor`。附带素材文件夹时直接指定 `--library "资料"`。
-- 进入第二阶段多素材剪辑时读 [构图与实拍拆数](docs/composition.md)。用不同素材文件名对齐独立口播词，一镜最多组合三项。通过 `result.json` 的 `compositions` 检查入场、人物移动和降级。原文与算账需要给出核实的坐标或数据，不用示例代填。
-- 真人竖屏优先读 [真人口播](docs/presenter.md)。保留原片和原声，在口播动词处切入实拍。优先用 `rv-h-cut` 和 `rv-h-inset`，在同日起算的期限间用 `rv-h-receipt`。没有匹配材料时保留原景。不要凭场景名或文件名猜金额和企业。
-- 有财报、实物和经营数据时看 [原文与门店算账](docs/desk.md)。先查 `Finance-Templates/presenter-index.json`。`h-order`、`h-store`、`h-report`、`h-tokens` 可以替换数据复用。原文先定位再核对，佣金和其他成本不要重复扣。金额单位、假设或期间缺失时保留原话。
-- 遇到合同、交货或预付订阅时先看 [签约和回款](docs/contract.md)。用 `h-contract` 区分计划和实收，`h-cohort` 区分到期续约和新签。三点引线先调裁切和镜长再定位，抽查两段中间帧。原件两段都要核对。
-- 收到联动 JSON 时，优先保留 `format` 与 `values`，关联本期原片、字幕与素材。用同一任务核对所有联动数字。需要逐镜调整时另存展开的任务，保留可编辑的原始参数文件。见 [联动选题](docs/linked.md)。
-- 用 [组件索引](docs/vertical-index.md)、[F 系列竖屏镜头](docs/focus.md) 和 [图视频手册](docs/media.md) 选择表现方法。依据原话和材料填数据。不得把样例金额、企业或公告当成事实。不额外添加来源文字和“示意画面”角标。
-- 真人原片、截图、转写、工作文件和模型留在本机。保留已完成的成片，重试自动分配新工程。交付不包含外部发布。
-- 开发时以 `template/lib/reel-*.js` 的注册表为准。变更后跑 `npm run catalog`、`npm test`、`npm run test:ui`、`npm run test:render` 和 `npm run test:media`。用 `npm run templates:check` 核对 `Finance-Templates` 里的可执行模板和两套索引。不要提交私有素材、模型、运行时、项目目录或测试输出。
+## 修改仓库
+
+- 命令行入口 `agent.mjs`，主流程 `scripts/production.mjs`，MCP 入口 `scripts/bridge.mjs`。视觉组件由 `template/lib/` 注册。修改前先看[开发说明](CONTRIBUTING.md)。
+- 改注册表或模板时更新生成器和输出，不手改索引。保留已有导出、原片、工作台与旧版命令的兼容性。
+- 开发验证包括 `npm run catalog`、`npm run templates:check`、`npm test`、`npm run test:ui`、`npm run test:render`、`npm run test:media`。使用仓库示例和合成素材。不要提交私有路径、模型、运行时、工程或测试输出。

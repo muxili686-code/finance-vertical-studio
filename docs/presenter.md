@@ -4,6 +4,8 @@
 
 ## 直接交给 Agent
 
+有粗剪与同版字幕时先按[逐句排镜](editing.md)读稿。需要确认画面时用 `sheet` 先出[三帧联系表](delivery.md)。精剪项目按[栏目规范](house-style.md)选择同框、实景和短注。下方命令是直接渲染的用法。
+
 默认 [真人自动剪辑](editing.md) 会先分清提问、证据和揭晓，在原有间隙跟随停顿。只想改某一处时用 `direction.marks` 指定字幕编号与作用。固定组合与镜表不自动重排。
 
 在含 `agent.mjs` 的目录打开 Codex、WorkBuddy 或 Antigravity，附上口播和可选资料。可以直接说

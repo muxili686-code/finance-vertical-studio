@@ -1,8 +1,10 @@
-# 真人口播自动剪辑
+# 逐句排镜与自动剪辑
 
-2.1 接入 [多素材构图与实拍拆数](composition.md)。有两三个独立素材与口播词相符时，均衡、舒缓和紧凑节奏下可选叠放、双幅、三环或一主两辅。把 `direction.mediaMode` 设为 `single` 关闭自然组合，命名组合和明确指定的镜头仍会保留。导出后查看 `result.json` 的 `compositions`，自动任务也能在 `direction.html` 里看构图说明和时间。
+[制作手册](README.md) · [选组件](shot-guide.md) · [三帧联系表](delivery.md)
 
-给出一条带原声音轨的 9∶16 视频，默认按均衡节奏导出。只指定本期材料目录，避免把别期的新闻、数据或人物混进来。没有素材目录时省略 `--library`。
+有多份资料时读[多素材构图与实拍拆数](composition.md)。有两三个独立素材与口播词相符时，均衡、舒缓和紧凑节奏下可选叠放、双幅、三环或一主两辅。把 `direction.mediaMode` 设为 `single` 关闭自然组合，命名组合和明确指定的镜头仍会保留。导出后查看 `result.json` 的 `compositions`，自动任务也能在 `direction.html` 里看构图说明和时间。
+
+给出一条带原声音轨的 9∶16 视频，默认按均衡节奏导出。先看画面时用 `sheet` 替代 `render` 并去掉 `--out`。只指定本期材料目录，避免把别期的新闻、数据或人物混进来。没有素材目录时省略 `--library`。
 
 ```powershell
 .\studio.cmd render "口播.mp4" --out "本期.mp4"
@@ -90,7 +92,7 @@ node agent.mjs inspect docs/direction.json
 | 只留原景和原声，禁止加插片、数字和推镜 | `hold` |
 
 - `calm` 给长句、财报和拆账留出更多时间。`balanced` 用于日常讲解。`brisk` 倾向更短的镜头。`classic` 可与旧版对照，不接受角色提示。相同语料有时会得到相同结构，尤其是完整算式。
-- 真人视频默认开启。纯 SRT 或音频需要显式传 `--pace balanced` 或 `direction` 才会按真人版排练。缺少主讲画面时只可检验结构与时序。已有 `shots`、`recipe`、`format` 或 `speakerFirst:false` 的任务仍走原流程，不能再加 `direction`。
+- 真人视频默认开启。纯 SRT 或音频可显式传 `--pace balanced` 或 `direction` 按真人版排练。只有 SRT 时，`inspect --outline` 也会自动启用真人排练。缺少主讲画面时只可检验结构与时序。已有 `shots`、`recipe`、`format` 或 `speakerFirst:false` 的任务仍走原流程，不能再加 `direction`。
 - 命令行运行 `node agent.mjs render 本期.json`。MCP 把同一个对象放入 `job`，用 `vertical_render` 发起，再用同一会话的 `vertical_status` 查到 `done`。需要先核对时用 `vertical_plan`，查看 `direction.log`、`uncertain` 和 `warnings`。只改节奏或提示要改自动任务并重算。直接把 `chosen` 拷到 `shots` 会固定镜头和声音。
 - 文件名和匹配词只用于调度，不从中推断公司、金额、结论或事件现场。原创资料与实拍的命名见[真人工作流](presenter.md)。同一文件用不同别名也会检查重复。确实需要连续出现时，可在该条素材规则中指定 `allowAdjacent:true` 和 `maxUses`。
 
@@ -108,6 +110,7 @@ node agent.mjs inspect docs/direction.json
 
 | 文件 | 用途 |
 | --- | --- |
+| `brief.private.md` 与 `outline.private.md` | `sheet` 和 `render` 都会生成项目概况，逐句表仅自动导演任务生成 |
 | `out/*.mp4` | 成片，指定 `--out` 时另存一份 |
 | `speech.srt`、`edit.agent.json` | 完整字幕和固定镜表。保留对应的主片、图视频文件与相对路径 |
 | `direction.html` | 自动编排的离线逐镜播放器，点击行或用方向键跳转。随工程一起移动，保留同级 `out` 目录 |
