@@ -13,10 +13,10 @@ Windows 下文中的 `node agent.mjs` 可全部替换为 `.\studio.cmd`。启动
 
 需要素材时读 [检索与原件](docs/sourcing.md)。自动真人任务优先使用当期资料，再加 `--find-media local` 检查本机素材池。允许联网找补充素材时，命令行可用 `--find-media web`。先用 `scout` 区分通用实拍和必须核对的原件，涉及公司、人物、新闻或行情时用可用的搜索工具核对对应的公开材料，静态网页可用 `capture` 定位原文。只发送必要的公开检索词。工程的素材记录留在本机，缺失或不确定时保留真人。
 
-自动真人任务先读 [剪辑规则与复盘](docs/editing.md)。直接按原片或自动任务渲染，默认均衡节奏。需要保住某句时，在自动任务中用 `direction.marks` 标记 `hold`。有方向提示时保留任务对象传给渲染。固定镜表只用于手改具体镜头。
+自动真人任务先读 [剪辑规则与复盘](docs/editing.md)。收到粗剪和同版字幕时，先用 `inspect --outline 本期.private.md` 或 `vertical_plan` 通读全稿，逐句检查提问、案例、条件、数字和揭晓。看 `direction.log[].sentences`、`editing.review` 和 `editing.revisit`，结合原话和本期资料决定每一镜。需要保住某句时用 `direction.marks` 标记 `hold`。保留自动任务和提示一起渲染。需要手改时另存固定镜表并校验。
 
 - `node agent.mjs doctor` 检查本机。缺环境时读 [安装与接口](docs/agent.md)。有字幕可跳过模型下载。仅无字幕视频需要本机识别。找不到 SRT 时先尝试本地识别。
-- 极简入口为 `node agent.mjs render "口播.mp4" --out "成片.mp4"`。有附加材料时直接带上对应参数。需要核对字幕、标记转折或调整选镜时先用 inspect，阅读 direction.log。
+- 只有主片时可用 `node agent.mjs render "口播.mp4" --out "成片.mp4"`。有附加材料时直接带上对应参数。需要核对字幕、标记转折或调整选镜时先用 inspect，阅读 direction.log。
 - `node agent.mjs inspect "口播.mp4" --out "本期.agent.json"`。可带 `--srt "同版.srt"`、`--library "资料"` 或 `--library "materials.json"`。用户给出相关素材目录时直接指定即可。若需自定匹配词和选段，先运行 `node agent.mjs library "资料" --out "materials.json"`。只索引用户指定的资料目录，排除主片。
 - 保存输出中的 `uncertain`，回听争议位置。核对专有名词、时间、金额、币种、单位、正负号、同比和百分点。草稿的 `srtText` 与镜头中的文字、数字要一起改，播讲原意优先。画面已烧字幕时设 `captions:false`。实在听不清的金额不做放大或推算，交付时说明时间点。
 

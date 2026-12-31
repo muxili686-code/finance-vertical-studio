@@ -101,6 +101,7 @@ function compute(p){
 const readings={'h-change':2,'h-cash':2,'h-rate':2,'h-term':2,'h-receipt':2,'h-share':2,'h-volume':3,'h-unit':2,
  'h-coverage':2,'h-target':2,'h-commission':2,'h-prepaid':3,'h-breakeven':3,'h-renewal':3,'h-backlog':4,'h-interest':3,'h-installments':3,
  cash:2,gross:2,debt:2}
+const supportsSpeech=scene=>!!catalog[scene]?.presenter||scene==='rv-numberpair'||has(readings,scene.slice(3))
 function validate(p){
  const def=catalog[p.scene]
  must(def&&has(catalog,p.scene),'未知竖屏组件 '+p.scene)
@@ -110,14 +111,14 @@ function validate(p){
  if(p.says!==undefined)plain(p.says,120)
  if(p.source!=null)plain(p.source,80,true)
  if(ex.unit!==undefined||p.unit!==undefined)plain(p.unit,6)
- if(ex.img||p.img)media(p.img)
+ if(ex.img&&!p.spoken||p.img)media(p.img)
  if(ex.prop||p.prop)media(p.prop,true)
  if(p.clip!=null)must(['window','field'].includes(id)&&typeof p.clip==='string'&&/^[a-zA-Z0-9_-]+$/.test(p.clip),'clip 只能填本地实拍目录名')
  if(p.theme!=null)must(has(themes,p.theme),'主题可选 gold / jade / blue')
  if(p.avatar!=null)must(typeof p.avatar==='boolean','avatar 需要 true 或 false')
  if(p.push!=null)must(id==='h-pause'&&finite(p.push)&&p.push>=0&&p.push<=.09,'推近幅度只适用于真人留白，范围 0–0.09')
  if(p.cutIn!=null)must(id==='h-cut'&&finite(p.cutIn)&&p.cutIn>=0&&p.cutIn<1,'实拍切入需要镜内时间比例')
- if(p.spoken!=null)must((def.presenter||has(readings,id))&&typeof p.spoken==='boolean','spoken 仅用于真人镜头并使用布尔值')
+ if(p.spoken!=null)must(supportsSpeech(p.scene)&&typeof p.spoken==='boolean','spoken 仅用于真人镜头并使用布尔值')
  if(p.reads!=null){
   must(p.spoken&&has(readings,id)&&Array.isArray(p.reads)&&p.reads.length===readings[id]+1&&
    p.reads.every((t,i)=>finite(t)&&t>=0&&t<1&&(!i||t>p.reads[i-1])),'reads 应按原话填入各项读数和结果的递增时间比例')
@@ -224,5 +225,5 @@ function showsCaption(p,text){
  const shown=displayed(p)
  return !!shown&&readable(shown)===readable(text)
 }
-g.Reels={showsCaption,catalog,photos,props,calendarDate,hostIds,layers,variable,bank,sounds,themes,plain,local,has,must,fmt,pct,signed,sum,validate,compute,cues,events,soundId,layerSettings}
+g.Reels={showsCaption,supportsSpeech,catalog,photos,props,calendarDate,hostIds,layers,variable,bank,sounds,themes,plain,local,has,must,fmt,pct,signed,sum,validate,compute,cues,events,soundId,layerSettings}
 })(globalThis)

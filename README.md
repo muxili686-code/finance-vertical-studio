@@ -18,7 +18,9 @@
 
 可从工作台跳到[一主两辅](vertical.html#scene=rv-h-mosaic)、[现场叠原文](vertical.html#scene=rv-h-tear)或[两条渠道怎么算](vertical.html#format=h-cupday)。用 `node agent.mjs catalog scenes 实拍拆数 10` 查看实拍算账组件。模板包中的样例金额只供试排。
 
-默认跟随原声编排。只有主片时运行 `node agent.mjs render "口播.mp4" --out "本期.mp4"`。有本期图片或视频可加 `--library "资料"`。在 `projects` 中打开 `direction.html`，逐句检查画面、计算结果和音效落点。没有主片时可用 `node agent.mjs inspect docs/direction.json` 查看[一段完整的口播排练](docs/editing.md)。
+粗剪配同版字幕时，先用 `node agent.mjs inspect "口播.mp4" --srt "同版.srt" --outline "本期.private.md"` 查看[逐句排镜表](docs/editing.md)。表里能查到每镜的原话、组件、出字时刻和需要核对的条件。只给字幕也可运行 `node agent.mjs inspect "同版.srt" --outline "练习.private.md"`。排镜表含原文，请在本机保存。
+
+只有主片时可运行 `node agent.mjs render "口播.mp4" --out "本期.mp4"`。有本期图片或视频可加 `--library "资料"`。在 `projects` 中打开 `direction.html`，逐句检查画面、计算结果和音效落点。没有主片时可用 `node agent.mjs inspect docs/direction.json` 查看[一段完整的口播排练](docs/editing.md)。
 
 想调节节奏可选 `--pace calm`、`--pace balanced` 或 `--pace brisk`。加 `--pace classic` 对照旧版。同一讲者的录音与时间轴保持连续，固定镜表、原有模板和联动选题仍可直接使用。
 

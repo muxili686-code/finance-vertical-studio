@@ -102,6 +102,8 @@ function activate(data){
   const item=node('button','line'),left=node('span','left'),body=node('span','body')
   left.append(node('span','start',clock(r.from)),node('span','',r.label))
   body.append(node('span','words',r.text||'原景'),node('span','why',r.reason))
+  if(r.sentences?.length)body.append(node('span','meta',r.sentences.map(b=>'@'+b.id+' '+b.label).join(' · ')))
+  if(r.advice)body.append(node('span','why','建议复核　'+r.advice))
   const info=node('span','meta')
   const desc=[r.view]
   if(r.marked)desc.push('指定')
@@ -112,7 +114,8 @@ function activate(data){
   info.append(desc.filter(Boolean).join(' · '))
   const names=(r.audio||[]).map(e=>e.name+' '+clock(e.at)).join(' / ')
   info.append(node('strong','',(info.textContent?'　':'')+(names||'无音效')))
-  const cues=r.reads?.length?'读数 '+r.reads.map(clock).join('、')+'　结果 '+clock(r.resultAt):''
+  const cues=r.reads?.length?'读数 '+r.reads.map(clock).join('、')+'　结果 '+clock(r.resultAt):
+   r.onsets?.length?'出字 '+r.onsets.map(clock).join('、'):''
   const ids=(r.beatIds||[]).map(x=>'@'+x).join(' ')
   item.title=[r.scene,ids,cues,r.soundNote].filter(Boolean).join(' · ')
   if(r.composition)info.append('　'+r.composition.why+'　入场 '+r.composition.at.map(clock).join(' / '))

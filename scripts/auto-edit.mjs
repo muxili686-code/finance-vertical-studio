@@ -4,6 +4,7 @@ import {R} from './components.mjs'
 import {stockScope,needsOriginal} from './stock-brief.mjs'
 import {mediaRule,usedMedia} from './materials.mjs'
 import {alignCalculation} from './spoken.mjs'
+import {sentenceLog,suggestion} from './sentences.mjs'
 import {actionThenResult,bounded,caution,paces,positionOf,readStory,roles,round,trimmed} from './story.mjs'
 
 const clipped=s=>[...s].slice(0,116).join('')
@@ -31,8 +32,15 @@ function highlight(s,kind,lead,emphasis){
  return make(s,kind,a,[[b+(kind==='question'?'？':'')]],[k,round(Math.min(.96,k+.34/s.d))])
 }
 function question(s){
- if(s.d<2.18)return null
+ if(s.d<1.85)return null
  const line=literal(s.line)
+ const choice=line.match(/^(.{0,7}(?:两个选择|两个选项|两个方案|二选一))[，,：:]?((?:你|您)?(?:会|想|要)?(?:选哪(?:一)?个|怎么选|选哪种))$/u)
+ if(choice)return highlight(s,'question',choice[1],choice[2])
+ if(s.units.length===2&&s.units.every(b=>b.intent==='choice')&&/选哪|怎么选|你选/.test(s.units[1].text))
+  return highlight(s,'question',s.units[0].text,s.units[1].text)
+ const term=line.match(/^((?:那|所以|那么)?(?:到底|究竟)?什么是)([\u4e00-\u9fffA-Za-z]{2,8})$/u)
+ if(term)return highlight(s,'question',term[1],term[2])
+ if(s.d<2.18)return null
  const match=line.match(/^(.{2,14}?)[，,：:](.{2,12})$/u)||line.match(/^(.{2,13}?)(为什么.{1,9}|怎么.{1,10}|到底.{1,10}|能不能.{1,8}|值不值.{0,8}|谁来.{1,9}|要卖多少.{1,8})$/u)
  if(match&&!/[。？！?！]/.test(line))return highlight(s,'question',match[1],match[2])
  if(s.units.length===2&&!/[?？]/.test(s.units[0].text)&&/[?？]|为什么|怎么|能不能/.test(s.units[1].text))return highlight(s,'question',s.units[0].text,s.units[1].text)
@@ -76,6 +84,94 @@ function phrase(s){
  return highlight(s,'verdict',m[1],m[2]+(m[3]||''))
 }
 
+// A spoken pair quotes two readings. It never fills in a missing total or
+// projects the next day. Both labels wait for the corresponding value.
+function quotedPair(s){
+ const line=s.line.replace(/\s+/gu,'').replace(/[。！!，,；;]+$/u,'')
+ const terms=line.match(/^(?:选项|方案)?([AB甲乙])(?:选项|方案)?[，、：:]?(每(天|周|月|年)(?:拿|领|收|付|存|投入?))(.+?)[，,]?(连续\d+个?\3[，,]?(?:总共|合计|累计|总计))(.+)$/diu)
+ const series=line.match(/^(第[一二两三四五六七八九十百\d]+(天|周|个月|年)(拿|领|收|付|存|投入?))(.+?)[，,]?(第[一二两三四五六七八九十百\d]+\2\3)(.+?)(?:[，,]?每[天周月年]翻倍(?:[，,]?连续\d+(?:天|周|个月|年))?)?$/du)
+ const m=terms||series
+ if(!m)return
+ const title=terms?m[1].toUpperCase()+' 选项':'按'+m[2].replace('个','')+'看'
+ const first=terms?m[2]:m[1],x=m[4],second=m[5].replace(/[，,]/,''),y=m[6]
+ const amount=/^(?:\d+(?:,\d{3})*(?:\.\d+)?|[零一二两三四五六七八九十百千]+)(个?亿|万|(?:万|亿)?(?:元|美元|块钱?|件|单|份|杯))$/u
+ const unit=x.match(amount)?.[1]
+ if(!unit||unit!==y.match(amount)?.[1]||first===second||!short(first,9)||!short(second,9)||!short(x,10)||!short(y,10))return
+ return stagePair(s,title,[[first,x],[second,y]],positionOf(s.units,x,m.indices[4][0]),positionOf(s.units,y,m.indices[6][0]))
+}
+function stagePair(s,title,data,one,two){
+ if(one==null||two==null||one<s.t||two-one<.64||s.t+s.d-two<.68)return
+ const p={scene:'rv-numberpair',title,data,spoken:true,says:clipped(s.line),
+  cues:[one,two].map(t=>round((t-s.t)/s.d))}
+ R.events(p)
+ return p
+}
+
+const contribution=/^(每[月周年](?:固定)?(?:拿出|存下|投入|用))?(工资|收入|薪水|本金|预算|销售额)的(\d+(?:\.\d+)?[%％])(?:来?(?:买|购买|用于|投入|投资|存入)[\u4e00-\u9fff]{2,8})?$/u
+const returnRate=/^((?:年化|年|月|实际)?(?:收益率|利率|回报率|转化率|复购率|毛利率|净利率|储蓄率|占比))((?:大概|大约|约)?(?:为|是|在)?(\d+(?:\.\d+)?[%％])(?:左右|上下)?)$/u
+function pairedRates(s){
+ if(s.units.length<2)return
+ const last=s.units.at(-1),prior=s.units.slice(0,-1)
+ const first=literal(prior.map(b=>b.text).join(''))
+ const b=literal(last.text).match(returnRate)
+ if(!b||!short(b[2],10))return
+ const other=first.match(returnRate)
+ if(other&&other[1]!==b[1]&&short(other[2],10))
+  return stagePair(s,'两项指标',[[other[1],other[2]],[b[1],b[2]]],
+   positionOf(prior,other[3]),positionOf([last],b[3]))
+ const a=first.match(contribution)
+ if(!a?.[1]||!/收益率|利率|回报率/.test(b[1])||!short(a[2]+'的'+a[3],10))return
+ return stagePair(s,'投入与回报',[[a[1],a[2]+'的'+a[3]],[b[1],b[2]]],
+  positionOf(prior,a[3]),positionOf([last],b[3]))
+}
+
+// Additional literal forms for conversational scripts. Anchor numbers to
+// their own word, even when SRT wrapped a phrase onto the following line.
+function spokenDetail(s){
+ if(s.d<1.75||s.d>7.8||s.units.some(b=>b.condition||b.intent==='question'||b.role==='evidence')||
+    /传闻|预计|据说|听说|不一定|未必|或许|可能|估计|并非|否认|不是|不到|并不|不对|谣言|假的|错误|还没|不代表|超过|少于|低于|高于|至少|至多|左右就|上下就|远超|[？?]/.test(s.line))return
+ const line=literal(s.line)
+ const read=(title,value,word=value)=>{
+  const k=locate(s,word,.64)
+  if(k==null||!short(title,14)||!short(value,14))return
+  const t=Math.max(.035,k)
+  return make(s,'figure',title,[[value,title.slice(0,7)]],[t,round(Math.min(.965,t+.3/s.d))])
+ }
+ const combined=pairedRates(s)
+ if(combined)return combined
+ const rate=line.match(returnRate)
+ if(rate)return read(rate[1],rate[2],rate[3])
+ if(caution(line))return
+ const pair=quotedPair(s)
+ if(pair)return pair
+ const result=line.match(/^(?:实际上|结果|最后|最终)?((?:选项|方案)?[AB甲乙](?:选项|方案)?(?:\d+(?:天|周|个月|年)(?:之?后)?)?(?:总共|一共|累计|合计|能拿到|拿到|能领到|要付|实付|共计|每天拿|每月存))[，：:]?(\d+(?:,\d{3})*(?:\.\d+)?(?:个?亿|万|[万亿]?元|块钱?))$/iu)
+ if(result)return read(result[1].replace(/^[ab]/,c=>c.toUpperCase()),result[2])
+ // Only quote an explicit share with its denominator, never a growth rate.
+ const share=line.match(contribution)
+ if(share)return read(share[2]+'的',share[3])
+ const group=literal(s.units[0].text).match(/^(?:但|但是|其实|其中)?(\d{1,2}(?:\.\d+)?[%％]的(?:人|用户|家庭|消费者|企业|客户))(?:都|只|还|在|会|选择|认为|表示|愿意|把|觉得)/u)
+ if(group&&s.units.flatMap(b=>b.values).length===1)return read('占比',group[1])
+ const habit=literal(s.units[0].text).match(/^(?:甚至)?(每[天周月年](?:就|只|固定|坚持)?(?:读|阅读|跑步|运动|锻炼|学习|训练|储蓄|存下|存|投入|投资|支付|花费))(\d+(?:,\d{3})*(?:\.\d+)?(?:分钟|小时|页|元|块钱?|万元))(?:书)?$/u)
+ if(habit&&s.units.flatMap(b=>b.values).length===1)return read(habit[1],habit[2])
+ const hook=line.match(/^(?:哎|诶|先|停一下|等一下|用|给我)*(\d+分钟)((?:带你|让你|帮你)?(?:看清|看懂|弄懂|读懂|讲清|了解))([\u4e00-\u9fffA-Za-z]{2,8})$/u)
+ if(s.t<3&&hook)return highlight(s,'verdict',hook[1]+hook[2],hook[3])
+ if(numeric.test(line)&&!/[两二三四五六七八]个字/.test(line))return
+ const concept=line.match(/^(?:这|这个|那)?((?:核心|关键|秘诀|答案|本质|重点|真正的|所谓)[\u4e00-\u9fff]{0,6}?(?:就是|是|在于|叫做)(?:[两二三四五六七八]个字)?)[，：:]?([\u4e00-\u9fffA-Za-z]{2,8})$/u)
+ if(concept)return highlight(s,'verdict',concept[1],concept[2])
+ if(s.units.length===2&&s.units[0].intent==='concept'&&/个字$/.test(trimmed(s.units[0].text)))
+  return highlight(s,'verdict',s.units[0].text,s.units[1].text)
+ const last=s.units.at(-1)
+ if(last.intent==='concept'){
+  const definition=literal(last.text).match(/^([\u4e00-\u9fff]{1,4}的[\u4e00-\u9fff]{2,4}是)([\u4e00-\u9fff]{2,6})$/u)
+  if(definition)return highlight(s,'verdict',definition[1],definition[2])
+ }
+ const contrast=line.match(/^(前期[\u4e00-\u9fff]{2,7})[，,]?(后期[\u4e00-\u9fff]{2,7})$/u)
+ if(contrast)return highlight(s,'verdict',contrast[1],contrast[2])
+ if(s.units.length>1&&s.replyTo&&/^[\u4e00-\u9fffA-Za-z]{2,7}$/u.test(last.text)){
+  const keyword=s.units.at(-2).text.match(/(?:底层逻辑|答案|概念|原理|关键词|原因|秘诀|道理)$/u)
+  if(keyword)return highlight(s,'verdict',keyword[0],last.text)
+ }
+}
 function visual(s){
  if(!s.safe||s.role==='hold'||s.role==='turn')return null
  if(s.locked){
@@ -84,7 +180,8 @@ function visual(s){
   if(!aligned)s.caution='核对金额、增减方向、单位与结果停留时间，已保留原话'
   return aligned
  }
- if(s.role==='question')return question(s)
+ if(s.role==='question'||s.units.some(b=>b.intent==='choice'))return question(s)
+ if(s.units.some(b=>b.condition&&b.values.length))return null
  return figure(s)||phrase(s)
 }
 
@@ -228,8 +325,9 @@ function chooseMedia(s,pool,memory,index,pace){
 const strengths={breakeven:99,receipt:97,installments:95,prepaid:87,backlog:89,renewal:90,commission:88,coverage:90,volume:92,unit:81,rate:86,change:82,term:88,share:85,cash:88,contrast:84,verdict:67,question:41,figure:71}
 function weight(s,p,hit){
  if(!p||p.scene==='rv-h-pause')return 0
- const type=p.scene.slice(5)
- return (strengths[type]??(hit?44:84))+(s.replyTo?14:0)+(s.role==='answer'?11:0)+(s.mark?7:0)
+ if(p.scene==='rv-h-figure'&&p.title==='占比'&&!s.mark)return 0
+ const base=p.scene==='rv-numberpair'&&p.spoken?79:strengths[p.scene.slice(5)]??(hit?44:84)
+ return base+(s.replyTo?14:0)+(s.role==='answer'?11:0)+(s.mark?7:0)
 }
 function explanation(s,p,hit){
  if(s.mark==='hold')return '按提示只留真人和原声'
@@ -239,6 +337,7 @@ function explanation(s,p,hit){
  if(hit?.details)return hit.details.map(x=>x.word).join('、')+'按原话逐项入画'
  if(hit)return '听到“'+hit.word+'”时配入已匹配的素材'
  if(p?.scene==='rv-h-contrast')return '原话明确区分两个概念，分拍呈现'
+ if(p?.scene==='rv-numberpair')return '两项各自跟随口播出现，保留标签和单位，不推算差额'
  if(p?.scene==='rv-h-question')return '提问与答案分开，先不透露结果'
  if(p?.scene==='rv-h-figure')return '只强调原话中的数字和单位'
  if(p?.scene==='rv-h-verdict')return '等讲者说到重点才出字'
@@ -259,14 +358,14 @@ function limitDecorations(rows,pace){
  for(const [i,row] of rows.entries()){
   const {s,p}=row
   if(!p||p.scene==='rv-h-pause'||row.hit){previous='';run=0;lastWord='';continue}
-  const identity=JSON.stringify([p.scene,p.title,p.data,p.unit])
+  const identity=JSON.stringify([p.scene,p.scene==='rv-h-verdict'?'':p.title,p.data,p.unit])
   const sameContent=s.t-(recent.get(identity)??-Infinity)<18
   const soft=['rv-h-figure','rv-h-question','rv-h-verdict'].includes(p.scene)
   const repeated=p.scene===previous&&(soft||lastWord===p.title&&p.scene==='rv-h-contrast')
   const next=rows[i+1]
   if(!s.mark&&(sameContent||repeated||soft&&(run>=pace.leave||next?.s.locked&&s.d<2.35&&run))){
    row.p=null
-   row.note=sameContent?'刚讲过同一组数据，保留原声':repeated?'相邻同类图解过密，回到讲者':'为后续信息留出阅读间隔'
+   row.note=sameContent?'刚强调过同一内容，保留原声':repeated?'相邻同类图解过密，回到讲者':'为后续信息留出阅读间隔'
    previous='';run=0;lastWord=''
    continue
   }
@@ -286,6 +385,7 @@ export function direct(time,direction,{doubt=[],warnings=[],profile=null,rules=[
  const rows=passages.map((s,i)=>{
   let p=visual(s)
   const hit=p?null:chooseMedia(s,pool,memory,i,pace)
+  if(!p&&!hit&&s.safe&&!s.locked&&!['hold','turn','question','evidence','action'].includes(s.role))p=spokenDetail(s)
   if(hit){
    p=hit.asset
    memory.lastMedia=i;memory.lastLayout=p.scene
@@ -320,7 +420,13 @@ export function direct(time,direction,{doubt=[],warnings=[],profile=null,rules=[
   shots.push(p)
   const needsReview=!s.safe||!!s.caution||s.locked&&(!s.selected||s.selected.scene==='rv-h-pause')
   const effect=p.push?'推近':hit?'配图视频':p.scene==='rv-h-pause'?'原景':'图解'
+  const advice=p.scene==='rv-h-pause'?suggestion(s):p.scene==='rv-h-figure'&&p.title==='占比'?'核对群体、分母和口播依据，修辞性数字可用 hold 保留真人':null
+  const paired=['rv-numberpair','rv-h-contrast'].includes(p.scene)
+  const lettered=paired||['rv-h-figure','rv-h-question','rv-h-verdict'].includes(p.scene)
+  const onsets=p.spoken&&lettered&&p.cues?.every(Number.isFinite)?p.cues.slice(0,paired?2:1).map(t=>round(s.t+t*s.d)):null
   log.push({n:i+1,from:s.t,to:round(s.t+s.d),scene:p.scene,role:s.role,label:roles[s.role],view:effect,
+   sentences:s.units.map(b=>sentenceLog(b,roles)),...(advice?{advice}:{}),
+   ...(onsets?{onsets}:{}),
    beatIds:[...new Set(s.units.map(b=>b.id))],text:s.line,reason:row.note,rate:s.rate,rest:s.gap,acoustic:s.byVoice,
    ...(p.reads?{reads:p.reads.slice(0,-1).map(k=>round(s.t+k*s.d)),resultAt:round(s.t+p.reads.at(-1)*s.d)}:{}),
    ...(s.mark?{marked:true}:{}),...(s.replyTo?{replyTo:s.replyTo}:{}),
@@ -331,7 +437,11 @@ export function direct(time,direction,{doubt=[],warnings=[],profile=null,rules=[
   log[hero].hero=true
  }
  if(pool.length&&!insertions.length)warnings.push('没有能安全匹配的素材位置，已保留讲者或原有图解。')
+ const revisit=log.filter(r=>r.advice).map(r=>r.n)
+ if(revisit.length&&log.every(r=>r.scene==='rv-h-pause'))
+  warnings.push('全片只有真人原景或推近，建议复核第 '+revisit.slice(0,6).join('、')+' 镜'+(revisit.length>6?'等':'')+'，查看逐句分析后决定是否补图。')
  const stats={pace:direction.pace,acoustic:!!profile,pauses:profile?.pauseCount??0,
+  beats:time.beats.length,fragments:passages.reduce((n,s)=>n+s.units.length,0),revisit,
   hero:hero==null?null:hero+1,marked:direction.marks.size,shots:shots.length,
   camera:log.filter(r=>['原景','推近'].includes(r.view)).length,media:insertions.length,
   graphics:log.filter(r=>r.view==='图解').length,review:log.filter(r=>r.review).map(r=>r.n)}

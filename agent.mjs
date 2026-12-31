@@ -5,6 +5,7 @@ import {pathToFileURL,fileURLToPath} from 'node:url'
 import {catalog,counts,detail,example,recipe,overview} from './scripts/components.mjs'
 import {doctor,compile,render,openJob,editable,inspect,summary,root} from './scripts/production.mjs'
 import {buildLibrary} from './scripts/materials.mjs'
+import {outline} from './scripts/outline.mjs'
 export {buildLibrary}
 import {installModel} from './scripts/transcribe.mjs'
 
@@ -18,10 +19,11 @@ async function main(argv){
  for(let i=0;i<argv.length;i++){
   if(!argv[i].startsWith('--')){args.push(argv[i]);continue}
   const k=argv[i].slice(2)
-  if(!['out','size','root','srt','name','sound','theme','brand','language','sfx-db','library','pace','media-mode','pool','find-media','when','mark','selector'].includes(k)||!argv[i+1]||argv[i+1].startsWith('--'))throw Error('请检查参数 --'+k)
+  if(!['out','outline','size','root','srt','name','sound','theme','brand','language','sfx-db','library','pace','media-mode','pool','find-media','when','mark','selector'].includes(k)||!argv[i+1]||argv[i+1].startsWith('--'))throw Error('请检查参数 --'+k)
   opts[k]=argv[++i]
  }
  const [action,key,q,n]=args
+ if(opts.outline&&(action!=='inspect'||!/\.md$/i.test(opts.outline)))throw Error('--outline 仅用于 inspect，请指定 .md 文件')
  switch(action){
  case undefined:case 'help':return say(overview())
  case 'doctor':return say(await doctor())
@@ -52,6 +54,7 @@ async function main(argv){
   const {job,dir}=openJob(key)
   for(const k of ['name','theme','brand','language','sound'])if(opts[k])job[k]=opts[k]
   if(opts.pace)job.direction={...job.direction,pace:opts.pace}
+  if(opts.outline&&job.direction===undefined&&!job.video&&!job.shots&&!job.recipe&&!job.format&&job.speakerFirst!==false)job.direction={}
   if(opts['media-mode'])job.direction={...job.direction,mediaMode:opts['media-mode']}
   if(opts.size)job.size=Number(opts.size)
   if(opts['sfx-db'])job.sfxDb=Number(opts['sfx-db'])
@@ -69,12 +72,19 @@ async function main(argv){
    if(opts.out)fs.writeFileSync(path.resolve(opts.out),JSON.stringify(report,null,2)+'\n',{flag:'wx'})
    return say(report)
   }
-  if(action==='inspect'&&opts.out){
-   const dest=path.resolve(opts.out)
-   fs.writeFileSync(dest,JSON.stringify(editable(plan,job,path.dirname(dest)),null,2)+'\n',{flag:'wx'})
-   return say({...inspect(plan),draft:dest})
+  if(action==='inspect'){
+   const result=inspect(plan)
+   if(opts.outline){
+    result.outline=path.resolve(opts.outline)
+    fs.writeFileSync(result.outline,outline(plan),{flag:'wx'})
+   }
+   if(opts.out){
+    result.draft=path.resolve(opts.out)
+    fs.writeFileSync(result.draft,JSON.stringify(editable(plan,job,path.dirname(result.draft)),null,2)+'\n',{flag:'wx'})
+   }
+   return say(result)
   }
-  return say(action==='inspect'?inspect(plan):summary(plan))
+  return say(summary(plan))
  }
  default:throw Error('运行 node agent.mjs help 查看命令')
  }

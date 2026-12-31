@@ -169,9 +169,9 @@ const normalize=(s,i)=>{
    must(Object.keys(row).length===cols.length&&cols.every(c=>Object.hasOwn(row,c)),'第 '+(i+1)+' 镜需要字段 '+cols.join('、'))
    return cols.map(c=>row[c])
   })
-  if(ex.img&&R.hostIds.has(p.scene.slice(3)))p.img??=ex.img
+  if(ex.img&&!p.spoken&&R.hostIds.has(p.scene.slice(3)))p.img??=ex.img
   const keys=new Set([...Object.keys(ex),'brow','theme','source','zoom','avatar','clip','cues','hero','img','start','seconds','until','_audio','_layers','enter','note','host','_av','prop','axes'])
-  if(R.catalog[p.scene]?.presenter||['rv-cash','rv-gross','rv-debt'].includes(p.scene)){keys.add('spoken');keys.add('reads')}
+  if(R.supportsSpeech(p.scene)){keys.add('spoken');keys.add('reads')}
   if(p.scene==='rv-h-pause')keys.add('push')
   if(p.scene==='rv-h-cut')keys.add('cutIn')
   if(p.scene==='rv-h-breakeven'){keys.add('priceFirst');keys.add('resultAt')}

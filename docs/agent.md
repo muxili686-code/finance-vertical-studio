@@ -28,7 +28,7 @@ node agent.mjs setup-asr
 
 2.1 可在同一镜按原话组合多份素材。配合 [构图与实拍拆数](composition.md) 查看命名、换片、计算和入场时间。默认启用[真人自动剪辑](editing.md)。需要自动复盘时将原片或自动任务直接传给 `render` / `vertical_render`。`inspect` 和 `vertical_plan` 可以预读 `direction.log`。带 `shots` 的固定镜表不再进行自动调度。
 
-对常规口播，直接执行任意一行。主片需为带原声的 9∶16 视频，支持 MP4、MOV、M4V、MKV、WebM。支持横屏插片。只给 WAV、MP3、M4A、AAC、FLAC、OGG、Opus 时使用声音配图的模式。
+主片配同版字幕时，先用 `node agent.mjs inspect "inbox/口播.mp4" --srt "inbox/口播.srt" --outline "inbox/本期.private.md"` 通读[逐句排镜表](editing.md)，检查每镜的条件和出字时刻。下面是不同输入对应的渲染命令。主片需为带原声的 9∶16 视频，支持 MP4、MOV、M4V、MKV、WebM。支持横屏插片。只给 WAV、MP3、M4A、AAC、FLAC、OGG、Opus 时使用声音配图的模式。
 
 ```sh
 node agent.mjs render "inbox/口播.mp4" --out "out/口播成片.mp4"
