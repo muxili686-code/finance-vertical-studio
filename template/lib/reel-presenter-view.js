@@ -53,7 +53,8 @@ R.drawPresenter=(id,e)=>{
  // Use label and figure in the same visual column and keep every animation inside the phone-safe area.
  const txt=(s,x,y,w,size,col=white,align='left',bold=800,css=shadow)=>text(s,x,y,w,size,col,align,bold,css)
  const mid=(s,x,y,w,sz,col=white,bold=800,css=shadow)=>txt(s,x,y,w,sz,col,'center',bold,css)
- const tag=(s,x,y,w=835,col=white)=>rect(x,y+15,7,43,accent,1)+txt(s,x+24,y,w-24,52,col,'left',670)
+ const lead=env.lead??p.title
+ const tag=(s,x,y,w=835,col=white)=>!s?'':rect(x,y+15,7,43,accent,1)+txt(s,x+24,y,w-24,52,col,'left',670)
  const rule=(x,y,w,k,clr=accent)=>svg(path('M'+x+' '+y+' q'+w*.34+' -20 '+w+' -5',clr,9,k)+
    path('M'+(x+w*.18)+' '+(y+10)+' q'+w*.31+' -12 '+w*.71+' -6',clr,3,clamp(k*2-1)))
  const part=(s,x,y,w,h,k=1)=>E(x,y,w,h,s,'overflow:hidden;clip-path:inset(0 '+(100*(1-k))+'% 0 0);')
@@ -72,7 +73,7 @@ R.drawPresenter=(id,e)=>{
  case 'question': case 'verdict':{
   const end=id==='verdict'
   const tw=Math.min(857,[...a].length*109)
-  const line1=txt(p.title,73,1004,847,73,white,'left',740)
+  const line1=lead?txt(lead,73,1004,847,73,white,'left',740):''
   const line2=txt(a,67,1106,872,113,accent,'left',900)
   const k=land(p.spoken?one:Math.min(.44,one+.12))
   out=level(line1,intro,24)+level(line2,k,38)+rule(80,1277,tw,g)
@@ -80,13 +81,13 @@ R.drawPresenter=(id,e)=>{
   break
  }
  case 'figure':{
-  out=level(tag(p.title,85,996),intro,18)+level(txt(a,68,1057,865,186,accent,'left',870),f,34)+
+  out=level(tag(lead,85,996),intro,18)+level(txt(a,68,1057,865,186,accent,'left',870),f,34)+
     level(b===p.title||p.spoken&&p.title.includes(b)?'':txt(b,85,1302,810,48,dim,'left',670),g,10)
   break
  }
  case 'contrast':{
   const slash=svg(path('M478 1189l84 0 M478 1219l84 0',accent,11,g)+path('M550 1142L489 1267',accent,11,g))
-  out=level(tag(p.title,79,1005),intro,14)+level(mid(a,51,1144,392,85),f,32)+
+  out=level(tag(lead,79,1005),intro,14)+level(mid(a,51,1144,392,85),f,32)+
     level(slash+mid(b,598,1144,360,85,accent),g,27)
   break
  }
@@ -95,7 +96,7 @@ R.drawPresenter=(id,e)=>{
   if(p.scene==='rv-numberpair'){
    const column=([label,value],x,k,color)=>level(txt(label,x,1040,393,46,dim,'left',650)+
     txt(value,x-2,1104,402,94,color,'left',820),k,18)
-   out=level(tag(p.title,79,935),intro,16)+column(r[0],79,f,white)+
+   out=level(tag(lead,79,935),intro,16)+column(r[0],79,f,white)+
     level(rect(506,1044,2,176,'#ffffff55'),g)+column(r[1],546,g,accent)
    break
   }

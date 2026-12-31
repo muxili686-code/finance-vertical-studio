@@ -179,3 +179,19 @@ test('teaching examples in the finance handbook are executable',async()=>{
  assert.equal(examples.length,3)
  for(const job of examples)assert.ok((await compile(job)).shots[0].scene.startsWith('rv-h-'))
 })
+
+test('spoken headers follow the term separately from the answer, including when captions are off',async()=>{
+ const job={...read('examples/reading.json'),director:'pro'}
+ const p=await compile(job)
+ const lead=p.time.titleGates[480]
+ assert.deepEqual(lead,[{index:3,word:'8周',at:17.65}])
+ assert.equal(p.time.captionGates.b09[0][1],lead[0].at)
+ assert.equal(p.time.captionGates.b09[1][1],19.3)
+ const fixed=await compile(editable(p,job))
+ assert.deepEqual(fixed.time.titleGates,p.time.titleGates)
+ const uncaptioned=await compile({...job,captions:false})
+ assert.deepEqual(uncaptioned.time.titleGates,p.time.titleGates)
+ assert.equal(uncaptioned.time.captionGates,undefined)
+ const legacy=await compile({...job,director:'standard'})
+ assert.equal(legacy.time.titleGates,undefined)
+})

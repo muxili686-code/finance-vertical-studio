@@ -67,3 +67,41 @@ export function readingPages(time){
  if(Object.keys(map).length)time.captionPages=map
  time.program=true
 }
+
+// A number embedded in a lead-in (for instance the term in "B选项8周后")
+// must not appear with the tag at the start of the shot. Derive a separate
+// clock from the original text even when burned-in captions are disabled.
+export function titleClock(time,schedule){
+ const table={}
+ let first=0
+ for(const {shot:p,t0,seconds} of schedule.plan){
+  if(!p.spoken||!p.title||!['rv-h-figure','rv-h-question','rv-h-verdict','rv-h-contrast','rv-numberpair'].includes(p.scene))continue
+  const title=p.title,spans=Array.from(title.matchAll(amounts),m=>[m.index,m[0]])
+  for(const m of title.matchAll(/[+−-]?\d+(?:[.,]\d+)*/gu)){
+   if(!spans.some(([i,s])=>i<=m.index&&m.index<i+s.length))spans.push([m.index,m[0]])
+  }
+  if(!spans.length)continue
+  while(first<time.beats.length&&time.beats[first].end<=t0+.000001)first++
+  let text=''
+  const clocks=[]
+  for(let j=first;j<time.beats.length&&time.beats[j].start<t0+seconds-.000001;j++){
+   const b=time.beats[j]
+   for(let n=0;n<b.text.length;n++){
+    const stamp=characterAt(b,n)
+    if(stamp<t0-.000001||stamp>=t0+seconds-.000001||/\s/u.test(b.text[n]))continue
+    text+=b.text[n];clocks.push(stamp)
+   }
+  }
+  const key=title.replace(/\s+/gu,''),offset=text.indexOf(key)
+  const entries=[]
+  for(const [index,word] of spans.sort((a,b)=>a[0]-b[0])){
+   const token=word.replace(/\s+/gu,'')
+   const pos=offset>=0&&text.lastIndexOf(key)===offset?offset+title.slice(0,index).replace(/\s+/gu,'').length:
+    text.indexOf(token)===text.lastIndexOf(token)?text.indexOf(token):-1
+   if(pos<0||clocks[pos]==null)continue
+   entries.push({index,word,at:clocks[pos]})
+  }
+  if(entries.length)table[Math.round(t0*time.fps)]=entries
+ }
+ if(Object.keys(table).length)time.titleGates=table
+}

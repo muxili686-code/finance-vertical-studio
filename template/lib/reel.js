@@ -627,7 +627,8 @@ if(g.KIT&&g.KIT_VERT){
      const u=clamp((t-c.t0)/c.d)
      const zoom=(p.zoom||1.25)+.025*u,face=V.HOST
      const s=1574/face.sh*zoom,top=Math.min(0,Math.max(1574-face.sh*s,1574*.31-face.faceY*s))
-     const env={ctx,host:p.presenter?V.hostBox(t,zoom,0):'',faceBottom:face.faceH?top+(face.faceY+.54*face.faceH)*s:0,
+     const gate=ctx.program&&g.timeline?.titleGates?.[Math.round(c.t0*g.timeline.fps)]?.find(q=>t+.000001<q.at)
+     const env={ctx,...gate?{lead:p.title.slice(0,gate.index).trimEnd()}:null,host:p.presenter?V.hostBox(t,zoom,0):'',faceBottom:face.faceH?top+(face.faceY+.54*face.faceH)*s:0,
       captions:face.captions,speaker:(def.feature||def.presenter||p.spoken)&&face.on?{program:ctx.program,src:V.roomSrc(t),...face.compositions?.[Math.round(c.t0*30)],mask:face.foreground&&(p.layout==='front'||def.composition?.back&&p.place!=='below')?V.roomSrc(t).replace('/host/','/foreground/').replace('.jpg','.png'):null,w:face.sw,h:face.sh,cx:face.cx0,cy:face.faceY,fh:face.faceH,bright:face.bright}:null,
       clip:p.clip?V.V.K.F.clipSrc(p.clip,t,c.t0):null,
       lengthOf:id=>V.V.K.F.CL[id],frameAt:(id,f)=>V.V.K.F.fr(id,f+1),

@@ -28,6 +28,7 @@ export async function reviewProgram(){
   const at=k=>Number.isFinite(k)?step.t0+k*d:null
   around(step.t0);around(step.t1)
   const cues=p.cues||[]
+  for(const q of T.titleGates?.[Math.round(step.t0*fps)]||[])target(i+1,'title',q.at,q.word)
   for(const k of [...cues,...p.reads||[],p.factAt,p.thirdAt,p.resultAt,p.cutIn,p.returnAt])around(at(k))
   if(Reels.catalog[p.scene]?.analysis){
    const {facts,result}=Reels.analysisRead(p)

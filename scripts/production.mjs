@@ -23,7 +23,7 @@ import {expand} from './formats.mjs'
 import {measureSpeech,decodeSpeech} from './cadence.mjs'
 import {directions} from './story.mjs'
 import {direct} from './auto-edit.mjs'
-import {subtitleClock,readingPages} from './reading-clock.mjs'
+import {subtitleClock,readingPages,titleClock} from './reading-clock.mjs'
 import {graphicCaptions} from './graphic-captions.mjs'
 import {makeReview} from './review.mjs'
 import {outline,projectBrief} from './outline.mjs'
@@ -402,7 +402,10 @@ export async function compile(input,options={}){
   if(Object.keys(graphic).length)time.graphicCaptions=graphic
  }
  if(job.captions!==false&&(job.director==='pro'||shots.some(s=>s.spoken||R.catalog[s.scene]?.analysis)))subtitleClock(time,job.director==='pro')
- if(profilePrefs&&job.captions!==false)readingPages(time)
+ if(profilePrefs){
+  titleClock(time,schedule)
+  if(job.captions!==false)readingPages(time)
+ }
  const theme=job.theme||'gold'
  const config={blend:true,...(profilePrefs?{program:{footer:profilePrefs.footer,...job.silentDemo?{silentDemo:true}:{}}}:{}),brand:job.brand??'',theme,accent:R.themes[theme][0],captions:job.captions!==false}
  if(video)config.host={name:'host',fps:30,w:1080,h:1920,cx:540,faceY:480,bright:1,...job.host}
