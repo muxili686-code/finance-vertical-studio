@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-story-quote",
+  "title": "",
+  "data": [
+    [
+      "笔记",
+      "周岚",
+      "开店前夜",
+      "先开一家再说"
+    ]
+  ],
+  "says": "开店前夜，周岚说，先开一家再说",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

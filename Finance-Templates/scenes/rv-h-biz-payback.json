@@ -1,0 +1,20 @@
+{
+  "scene": "rv-h-biz-payback",
+  "title": "",
+  "data": [
+    [
+      "笔记",
+      90,
+      24
+    ]
+  ],
+  "says": "每位新客花九十元，每月贡献二十四元毛利，需要三点七五个月",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-macro-fiscal",
+  "title": "",
+  "data": [
+    [
+      "街景",
+      "工厂",
+      760,
+      840
+    ]
+  ],
+  "says": "同一口径的预算收入七百六十亿，支出八百四十亿，支出多出八十亿",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "亿元"
+}

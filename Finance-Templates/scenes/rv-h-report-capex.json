@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-report-capex",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      "码头",
+      7.5,
+      9
+    ]
+  ],
+  "says": "上年七点五亿，今年九亿，现金资本支出增加两成",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "亿元"
+}

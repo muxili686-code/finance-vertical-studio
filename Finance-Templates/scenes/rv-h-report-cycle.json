@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-report-cycle",
+  "title": "",
+  "data": [
+    [
+      "仓库",
+      "卡片",
+      60,
+      40,
+      75
+    ]
+  ],
+  "says": "存货六十天，应收四十天，减去应付七十五天，现金周期二十五天",
+  "cues": [
+    0.054,
+    0.315
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.685
+}

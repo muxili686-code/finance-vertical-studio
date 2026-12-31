@@ -1,0 +1,23 @@
+{
+  "scene": "rv-h-biz-network",
+  "title": "",
+  "data": [
+    [
+      "街景",
+      "空杯",
+      80,
+      14,
+      5
+    ]
+  ],
+  "says": "年初八十家，新开十四家又关掉五家，年底剩八十九家",
+  "cues": [
+    0.054,
+    0.315
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.685,
+  "unit": "家"
+}

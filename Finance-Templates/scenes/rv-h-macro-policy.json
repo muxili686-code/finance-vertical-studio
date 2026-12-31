@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-macro-policy",
+  "title": "",
+  "data": [
+    [
+      "街景",
+      "笔记",
+      2.5,
+      2.25
+    ]
+  ],
+  "says": "利率从百分之二点五降到二点二五，降了二十五个基点",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

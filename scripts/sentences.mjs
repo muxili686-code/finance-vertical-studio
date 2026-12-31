@@ -1,6 +1,6 @@
 // Read each subtitle fragment before scoring cuts. Never normalise a quoted
 // value into another currency, a new period, or a calculated result.
-const values=/第[零一二两三四五六七八九十百\d]+(?:天|年|个月|周)|百分之[零〇一二两三四五六七八九十百千点\d.]+|[+−-]?(?:\d+(?:,\d{3})*(?:\.\d+)?|[零〇一二两三四五六七八九十百千]+(?:点[零〇一二三四五六七八九]+)?)\s*(?:(?:个?万亿|个?亿|千万|百万|万)?(?:美元|人民币|港元|欧元|日元|元|块钱?|件|份|杯|人|单|家|台|辆)|个百分点|个基点|[%％]|个?万亿|个?亿|万|倍|分钟|小时|个月|天|周|年|岁|页)/gu
+import {readings} from './reading-clock.mjs'
 const option=/^(?:选项|方案)?[AB甲乙](?:选项|方案|[，、：:]|每|第|先|一次|拿|付|存|投|领)/i
 const choice=/两个(?:方案|选项|选择)|二选一|选哪(?:一)?个|怎么选|选哪种|你选谁/
 const illustration=/举个例子|打个比方|比如|就像|案例|故事|有个(?:人|年轻人|朋友|客户)|有一(?:位|家)/
@@ -33,9 +33,7 @@ export function readSentences(units){
  let condition,pendingChoice
  for(const [i,b] of units.entries()){
   const prev=units[i-1],line=bare(b.text)
-  b.values=Array.from(b.text.matchAll(values),m=>({
-   text:m[0],at:+(b.chars?.[m.index]?.[1]??(b.start+(b.end-b.start)*m.index/b.text.length)).toFixed(6)
-  }))
+  b.values=readings(b)
   b.intent=intent(b,line)
   const adjacent=prev&&b.start-prev.end<=.68&&!prev.mark&&!b.mark&&!prev.unsure&&!b.unsure
   // An option is not the answer to the preceding choice. Only move the

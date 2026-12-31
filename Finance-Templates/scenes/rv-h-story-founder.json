@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-story-founder",
+  "title": "",
+  "data": [
+    [
+      "笔记",
+      "街景",
+      "周岚",
+      "工厂质检员",
+      "创办烘焙坊"
+    ]
+  ],
+  "says": "周岚原来在工厂做质检，后来自己开了一家烘焙坊",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

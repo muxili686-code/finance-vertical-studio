@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-market-volume",
+  "title": "",
+  "data": [
+    [
+      "黄金",
+      "卡片",
+      62,
+      93
+    ]
+  ],
+  "says": "前五个交易日日均成交六十二亿，今天九十三亿，是均值的一点五倍",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "亿元"
+}

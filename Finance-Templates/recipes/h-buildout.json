@@ -1,0 +1,73 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "扩建的时候，先弄清进度到了哪一步"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-story-proof",
+        "title": "",
+        "data": [
+          [
+            "笔记",
+            "工厂",
+            "三月投产",
+            "三月试车",
+            "完成验收"
+          ]
+        ],
+        "says": "原计划三月投产，实际三月刚试车，后面还要完成验收",
+        "cues": [
+          0.054,
+          0.365
+        ],
+        "place": "auto",
+        "edge": "paper",
+        "surface": "auto",
+        "thirdAt": 0.654
+      },
+      "seconds": 6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "验收之后，还有向客户交货的承诺"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-story-pledge",
+        "title": "",
+        "data": [
+          [
+            "笔记",
+            "仓库",
+            "2025-06-30",
+            "2025-07-08"
+          ]
+        ],
+        "says": "原来说六月底交付，实际七月八号才完成，晚了八天",
+        "cues": [
+          0.054,
+          0.365
+        ],
+        "place": "auto",
+        "edge": "paper",
+        "surface": "auto",
+        "thirdAt": 0.654,
+        "hero": true
+      },
+      "seconds": 6
+    }
+  ]
+}

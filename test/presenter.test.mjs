@@ -21,9 +21,9 @@ function timeline(lines,ticks=[0,3,6,10,13]) {
 const sample=key=>example('rv-h-'+key)
 const speaker={src:'live.jpg',w:1080,h:1920,cx:499,cy:698,fh:394}
 const auto=(s,d=5,uncertain=false)=>onCamera({...grounded(s)||{scene:'rv-rest'},says:s},[{text:s,start:0,end:d}],0,d,null,uncertain)
-test('all 76 speaker shots draw deterministically without publishing notes or sample labels',()=>{
+test('all 191 speaker shots draw deterministically without publishing notes or sample labels',()=>{
  const list=Object.entries(R.catalog).filter(([id])=>id.startsWith('rv-h-'))
- assert.equal(list.length,76)
+ assert.equal(list.length,191)
  for(const [key,def] of list){
   const shot={...structuredClone(def.example),source:'仅内部看'}
   const f=R.render(shot,.72,{speaker})

@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-macro-reserve",
+  "title": "",
+  "data": [
+    [
+      "码头",
+      900,
+      150
+    ]
+  ],
+  "says": "九百亿美元外汇储备，按每月进口一百五十亿，可以覆盖六个月",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "亿美元"
+}

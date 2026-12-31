@@ -31,6 +31,7 @@ git diff --check
 ```
 
 - `npm test` 包括自动排镜、算式和示例校验。`test:ui` 用浏览器测试画面和操作。`test:render` 与 `test:media` 使用合成素材在本机验收，输出只应留在 `out/` 和 `projects/`。
+- [专业导演](docs/director.md)的审片验收包含 `node scripts/pro-check.mjs`。跑实际渲染页面、指定镜头修订、对照表和有停顿的校准音。高级组件的布局与编辑器用 `node scripts/analysis-check.mjs` 检查。
 - `npm run catalog` 生成 `docs/vertical-index.md`。只想检查索引时用 `node scripts/index-vertical.mjs --check`。模板、清单或其说明有变时，先用 `node scripts/export-templates.mjs "out/候选模板"` 在新目录生成，审阅差异后同步相应文件并运行 `npm run templates:check`。不要手改生成文件而遗漏生成器。
 - 修改独立工作台时用 `npm run vertical` 重建离线版本。旧画廊用 `npm run gallery`。本机演示素材可能包含私人画面，分享前先核对内容。
 - 报告问题时写出输入类型、最小示例、命令、实际结果和预期结果。涉及画面时注明镜号和时间，遮盖私人内容。音效问题另记 `sound`、单镜事件与增益。

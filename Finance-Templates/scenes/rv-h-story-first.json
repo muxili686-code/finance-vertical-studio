@@ -1,0 +1,20 @@
+{
+  "scene": "rv-h-story-first",
+  "title": "",
+  "data": [
+    [
+      "商品",
+      "2025-01-02",
+      "2025-04-12"
+    ]
+  ],
+  "says": "从第一单到第一万单，这家公司花了一百天",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

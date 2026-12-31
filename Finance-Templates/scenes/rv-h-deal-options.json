@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-deal-options",
+  "title": "",
+  "data": [
+    [
+      "书桌",
+      900,
+      100
+    ]
+  ],
+  "says": "现有九百万股，新增一百万份期权，如果全行权，占行权后的一成",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "万股"
+}

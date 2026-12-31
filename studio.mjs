@@ -20,6 +20,15 @@ import './template/lib/reel-desk-view.js'
 import './template/lib/reel-composition.js'
 import './template/lib/reel-finance-film.js'
 import './template/lib/reel-finance-film-view.js'
+import './template/lib/reel-analysis.js'
+import './template/lib/reel-analysis-biz.js'
+import './template/lib/reel-analysis-report.js'
+import './template/lib/reel-analysis-deal.js'
+import './template/lib/reel-analysis-macro.js'
+import './template/lib/reel-analysis-market.js'
+import './template/lib/reel-analysis-story.js'
+import './template/lib/reel-analysis-tech.js'
+import './template/lib/reel-analysis-view.js'
 import './template/lib/reel-composition-view.js'
 import './template/lib/reel-collage-view.js'
 import './template/lib/reel-presenter-view.js'
@@ -113,9 +122,15 @@ function soundtrack(out){
  ff(...inputs,'-filter_complex',g,'-map','[out]','-ar',48000,'-ac',2,out)
  return out
 }
-function qc(file){
+function verifySilentDemo(file){
+ const r=spawnSync('ffmpeg',['-nostdin','-hide_banner','-nostats','-i',file,'-vn','-af','astats=reset=0','-f','null','-'],{encoding:'utf8',windowsHide:true})
+ const peaks=Array.from((r.stderr||'').matchAll(/Peak level dB: (\S+)/g),m=>m[1])
+ if(r.status||!peaks.length||peaks.some(v=>v!=='-inf')||!/Number of samples: [1-9]/.test(r.stderr))
+  throw Error('silentDemo 仅适用于已验证全静音的演示素材。正式视频请移除此选项。')
+}
+function qc(file,audioMode){
  const meta=probe(file),v=meta.streams.find(s=>s.codec_type==='video')
- const result={width:v.width,height:v.height,fps:v.avg_frame_rate,duration:+meta.format.duration,size:meta.format.size,black:[],edges:[]}
+ const result={...(audioMode?{audioMode}:{}),width:v.width,height:v.height,fps:v.avg_frame_rate,duration:+meta.format.duration,size:meta.format.size,black:[],edges:[]}
  if(![720,1080].includes(v.width)||v.height*9!==v.width*16||Math.abs(result.duration-read('timeline.json').duration)>.1||Math.abs(v.avg_frame_rate.split('/').reduce((a,b)=>+a/+b)-30)>.001)throw Error('输出规格或时长异常')
  const audio=meta.streams.find(s=>s.codec_type==='audio')
  if(fs.existsSync(P('mix_master.wav'))&&!audio)throw Error('缺少人声')
@@ -123,7 +138,11 @@ function qc(file){
   if(Math.abs(+audio.duration-result.duration)>.12)throw Error('音轨与画面时长不一致')
   const r=spawnSync('ffmpeg',['-i',file,'-vn','-af','volumedetect','-f','null','-'],{encoding:'utf8'})
   result.levels=r.stderr.match(/(?:mean|max)_volume: [^\n\r]+/g)
-  if(r.status||!result.levels||/mean_volume: -(?:inf|9[0-9])/.test(result.levels[0]))throw Error('音轨为空或响度检测失败')
+  if(read('config.json').program?.silentDemo){
+   verifySilentDemo(P('mix_master.wav'))
+   verifySilentDemo(file)
+   result.silentDemo=true
+  }else if(r.status||!result.levels||/mean_volume: -(?:inf|9[0-9])/.test(result.levels[0]))throw Error('音轨为空或响度检测失败')
  }
  // Each sampled frame becomes three 32x56 panels: full frame, left edge, right edge.
  const buf=run('ffmpeg',['-v','error','-i',file,'-filter_complex','[0:v]select=not(mod(n\\,60)),format=gray,split=3[f][l][r];[f]scale=32:56[a];[l]crop=8:ih:0:0,scale=32:56[b];[r]crop=8:ih:iw-8:0,scale=32:56[c];[a][b][c]vstack=3[o]','-map','[o]','-fps_mode','vfr','-f','rawvideo','-pix_fmt','gray','-'],true)
@@ -146,6 +165,7 @@ async function exportFilm(final,automated=false){
  if(fs.existsSync(file)||fs.existsSync(out))throw Error('版本已存在，请另存新版')
  const host=fs.existsSync(P('mix_master.wav'))
  const auto=args.includes('--xy')||automated
+ if(automated&&read('config.json').program?.silentDemo)verifySilentDemo(P('mix_master.wav'))
  const snapshot=()=>['config.json','shots.json','timeline.json'].map(f=>fs.readFileSync(P(f),'utf8')).join('\n')+(auto?'\n--xy':'')
  if(final){
   const preview=P('out/'+name+'-'+version+'-720p.mp4'),record=P('out/'+version+'-720/preview.txt')
@@ -162,11 +182,15 @@ async function exportFilm(final,automated=false){
  render('--video','--h',size,'--workers',workers,'--out',out,...(automated?['--crf',quality,'--stream']:[]))
  const visual=path.join(out,'visual_'+size+'.mp4')
  const fx=auto?await (await import('./scripts/xy-track.mjs')).track(dir,{mix:!!host}):null
- if(host||fx?.count){
-  const wav=fx?(fx.mix||fx.file):final?soundtrack(path.join(out,'mix_sfx.wav')):P('mix_master.wav')
+ const clean=host&&automated&&fx?.count===0&&!!read('config.json').program
+ const original=clean&&fs.existsSync(P('source-audio.m4a'))
+ if(original){
+  ff('-i',visual,'-i',P('source-audio.m4a'),'-map','0:v:0','-map','1:a:0','-map_metadata','-1','-c','copy','-movflags','+faststart',file)
+ }else if(host||fx?.count){
+  const wav=host&&fx?.count===0?P('mix_master.wav'):fx?(fx.mix||fx.file):final?soundtrack(path.join(out,'mix_sfx.wav')):P('mix_master.wav')
   ff('-i',visual,'-i',wav,'-c:v','copy','-c:a','aac','-b:a','192k','-af','apad','-shortest','-movflags','+faststart',file)
  }else fs.copyFileSync(visual,file,fs.constants.COPYFILE_EXCL)
- qc(file)
+ qc(file,original?'aac-copy':clean?'master':undefined)
  if(!final&&size===720)fs.writeFileSync(path.join(out,'preview.txt'),snapshot())
  console.log(file)
 }

@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-market-pe",
+  "title": "",
+  "data": [
+    [
+      "笔记",
+      208,
+      16
+    ]
+  ],
+  "says": "总市值两百零八亿，过去十二个月归母利润十六亿，滚动市盈率十三倍",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "亿元"
+}

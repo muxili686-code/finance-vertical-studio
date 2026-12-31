@@ -1,0 +1,20 @@
+{
+  "scene": "rv-h-deal-swap",
+  "title": "",
+  "data": [
+    [
+      "笔记",
+      1200,
+      0.65
+    ]
+  ],
+  "says": "一千两百股，每股换零点六五股，理论上换到七百八十股",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

@@ -1,0 +1,70 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "要看每颗成本，先看这片晶圆能用几颗"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-tech-yield",
+        "title": "",
+        "data": [
+          [
+            "工厂",
+            620,
+            527
+          ]
+        ],
+        "says": "同一片晶圆测了六百二十颗裸片，通过五百二十七颗，测试良率八成五",
+        "cues": [
+          0.054,
+          0.365
+        ],
+        "place": "auto",
+        "edge": "film",
+        "surface": "auto",
+        "thirdAt": 0.654
+      },
+      "seconds": 6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "把一片晶圆的成本，分到这五百二十七颗上"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-tech-diecost",
+        "title": "",
+        "data": [
+          [
+            "工厂",
+            21080,
+            527
+          ]
+        ],
+        "says": "这片晶圆成本两万一千零八十元，每颗分摊四十元",
+        "cues": [
+          0.054,
+          0.365
+        ],
+        "place": "auto",
+        "edge": "paper",
+        "surface": "auto",
+        "thirdAt": 0.654,
+        "hero": true
+      },
+      "seconds": 6
+    }
+  ]
+}

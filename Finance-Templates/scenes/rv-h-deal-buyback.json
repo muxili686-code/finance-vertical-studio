@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-deal-buyback",
+  "title": "",
+  "data": [
+    [
+      "卡片",
+      6000,
+      240
+    ]
+  ],
+  "says": "注销前六千万股，真正注销两百四十万股，剩五千七百六十万股",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "万股"
+}

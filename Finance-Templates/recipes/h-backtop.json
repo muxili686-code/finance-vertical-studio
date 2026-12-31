@@ -1,0 +1,72 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "从一百跌到八十，跌了多少？"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-market-drawdown",
+        "title": "",
+        "data": [
+          [
+            "街景",
+            "笔记",
+            100,
+            80
+          ]
+        ],
+        "says": "从一百元跌到八十元，回撤两成",
+        "cues": [
+          0.054,
+          0.365
+        ],
+        "place": "auto",
+        "edge": "film",
+        "surface": "auto",
+        "thirdAt": 0.654,
+        "unit": "元"
+      },
+      "seconds": 6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "要涨回去，分母变成了八十元"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-market-recover",
+        "title": "",
+        "data": [
+          [
+            "笔记",
+            100,
+            80
+          ]
+        ],
+        "says": "一百元跌到八十元，想回到一百，接下来要涨百分之二十五",
+        "cues": [
+          0.054,
+          0.365
+        ],
+        "place": "auto",
+        "edge": "film",
+        "surface": "auto",
+        "thirdAt": 0.654,
+        "hero": true
+      },
+      "seconds": 6
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "scene": "rv-h-tech-diecost",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      18600,
+      465
+    ]
+  ],
+  "says": "一片晶圆一万八千六，合格四百六十五颗，每颗摊四十元",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

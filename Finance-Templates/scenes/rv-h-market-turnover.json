@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-market-turnover",
+  "title": "",
+  "data": [
+    [
+      "卡片",
+      360,
+      3000
+    ]
+  ],
+  "says": "成交三百六十万股，流通三千万股，换手率百分之十二",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "万股"
+}

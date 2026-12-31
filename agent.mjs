@@ -7,6 +7,7 @@ import {doctor,compile,render,sheet,openJob,editable,inspect,summary,root} from 
 import {buildLibrary} from './scripts/materials.mjs'
 import {outline} from './scripts/outline.mjs'
 export {buildLibrary}
+export {revise} from './scripts/revise.mjs'
 import {installModel} from './scripts/transcribe.mjs'
 
 export {catalog,counts,detail,example,recipe,doctor,compile,render,sheet,openJob,editable,inspect,summary}
@@ -19,7 +20,7 @@ async function main(argv){
  for(let i=0;i<argv.length;i++){
   if(!argv[i].startsWith('--')){args.push(argv[i]);continue}
   const k=argv[i].slice(2)
-  if(!['out','outline','size','root','srt','name','sound','theme','brand','language','sfx-db','library','pace','media-mode','pool','find-media','when','mark','selector'].includes(k)||!argv[i+1]||argv[i+1].startsWith('--'))throw Error('请检查参数 --'+k)
+  if(!['out','outline','size','root','srt','name','sound','theme','brand','language','sfx-db','library','pace','media-mode','pool','find-media','when','mark','selector','director','profile'].includes(k)||!argv[i+1]||argv[i+1].startsWith('--'))throw Error('请检查参数 --'+k)
   opts[k]=argv[++i]
  }
  const [action,key,q,n]=args
@@ -27,6 +28,7 @@ async function main(argv){
  switch(action){
  case undefined:case 'help':return say(overview())
  case 'doctor':return say(await doctor())
+ case 'revise':return say(await (await import('./scripts/revise.mjs')).reviseFile(key,q,opts.out))
  case 'compare':{
   if(!key||!q||n||Object.keys(opts).length)throw Error('用法为 node agent.mjs compare 上轮工程目录 本轮工程目录')
   return say(await (await import('./scripts/compare-sheets.mjs')).compareSheets(key,q))
@@ -56,6 +58,9 @@ async function main(argv){
  case 'render':case 'sheet':case 'inspect':case 'validate':case 'scout':{
   if(!key)throw Error('请给出视频、音频、SRT 或 JSON 任务文件路径')
   const {job,dir}=openJob(key)
+  if(opts.profile)job.profile=path.resolve(opts.profile)
+  if(opts.director)job.director=opts.director
+  else if(job.video&&!/\.json$/i.test(key)&&opts.pace!=='classic')job.director='pro'
   for(const k of ['name','theme','brand','language','sound'])if(opts[k])job[k]=opts[k]
   if(opts.pace)job.direction={...job.direction,pace:opts.pace}
   if(opts.outline&&job.direction===undefined&&!job.video&&!job.shots&&!job.recipe&&!job.format&&job.speakerFirst!==false)job.direction={}

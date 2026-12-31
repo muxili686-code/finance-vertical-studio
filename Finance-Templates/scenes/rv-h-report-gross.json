@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-report-gross",
+  "title": "",
+  "data": [
+    [
+      "烘焙",
+      800,
+      520
+    ]
+  ],
+  "says": "收入八百万，营业成本五百二十万，毛利率是百分之三十五",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "万元"
+}

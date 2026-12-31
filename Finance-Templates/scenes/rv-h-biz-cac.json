@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-biz-cac",
+  "title": "",
+  "data": [
+    [
+      "卡片",
+      "街景",
+      24000,
+      600
+    ]
+  ],
+  "says": "花了两万四，带来六百个新付费用户，平均每位四十元",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

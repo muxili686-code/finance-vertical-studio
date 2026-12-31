@@ -2,12 +2,12 @@
 'use strict'
 // UTF-8 SRT. Timestamps are authoritative, glyph positions are estimates.
 const id=i=>'b'+String(i+1).padStart(2,'0')
-function cue(text,start,end,i){
+function cue(text,start,end,i,verbatim=false){
  const clean=text.replace(/<[^>]*>/g,'').replace(/\s+/g,' ').replace(/[<>]/g,'').trim()
  if(!clean)throw Error('空字幕 '+id(i))
  // Keep one beat per cue. Add split markers only when necessary.
- let s=''
- for(let part of clean.split(/(?<=[，？：。；！、])/)){
+ let s=verbatim?clean:''
+ if(!verbatim)for(let part of clean.split(/(?<=[，？：。；！、])/)){
   while(part.length>16){
    // Protect grouped amounts, rates, dates, decimals and Latin product names.
    const locked=[...part.matchAll(/(?:(?:但是|可是|不过|然而|但)?(?:你猜怎么着|万万没想到|问题来了|重点来了|转折来了|先别急|有意思的是|奇怪的是|结果呢|然后呢)|百分之[零〇一二两三四五六七八九十百千点\d.]+|[零〇一二两三四五六七八九十百千点]+(?:个?万亿|个?亿|万元|美元|人民币|元|个百分点|个月)|[+\-−￥$]?\d+(?:,\d{3})*(?:\.\d+)?(?:[-/年]\d{1,4})*(?:\s?(?:个?百分点|个?基点|[%％]|[百千万亿]?[美欧日]?元|[年月日天倍股杯辆家吨]|万亿|亿|万))?|[a-zA-Z]+(?:[-.][a-zA-Z0-9]+)*)/g)]
@@ -23,7 +23,7 @@ function cue(text,start,end,i){
  }
  return {id:id(i),start,end,text:s,wav:'',chars:s.split('').map((c,j)=>[c,start+(end-start)*j/s.length])}
 }
-function parseSrt(src,duration=Infinity){
+function parseSrt(src,duration=Infinity,verbatim=false){
  const stamp=s=>{const m=s.match(/^(\d+):([0-5]\d):([0-5]\d)[,.](\d{1,3})$/)
  if(!m)throw Error('SRT 时间格式错误 '+s)
  return +m[1]*3600 + +m[2]*60 + +m[3]+Number('0.'+m[4])}
@@ -36,7 +36,7 @@ function parseSrt(src,duration=Infinity){
   const start=stamp(m[1]),end=stamp(m[2])
   if(start<prev-1e-6||end<=start||start>=duration||end>duration+.1)throw Error('请校对字幕重叠或越界 '+id(i))
   prev=end
-  return cue(lines.join(''),start,Math.min(end,duration),i)
+  return cue(lines.join(''),start,Math.min(end,duration),i,verbatim)
  })
 }
 

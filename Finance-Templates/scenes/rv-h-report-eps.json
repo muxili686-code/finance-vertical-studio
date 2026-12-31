@@ -1,0 +1,20 @@
+{
+  "scene": "rv-h-report-eps",
+  "title": "",
+  "data": [
+    [
+      "卡片",
+      960,
+      1200
+    ]
+  ],
+  "says": "普通股股东应占收益九百六十万，加权平均一千两百万股，每股八毛",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

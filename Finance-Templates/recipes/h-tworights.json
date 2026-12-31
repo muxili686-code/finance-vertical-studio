@@ -1,0 +1,74 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "一条持股链穿到底，有多少间接权益？"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-deal-lookthrough",
+        "title": "",
+        "data": [
+          [
+            "书桌",
+            "工厂",
+            "仓库",
+            60,
+            35
+          ]
+        ],
+        "says": "母公司持有六成，中间公司再持有三成五，这条路径的间接权益是两成一",
+        "cues": [
+          0.054,
+          0.365
+        ],
+        "place": "auto",
+        "edge": "film",
+        "surface": "auto",
+        "thirdAt": 0.654
+      },
+      "seconds": 6.6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "再看另一家公司，同样是股份，票数可能不同"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-deal-vote",
+        "title": "",
+        "data": [
+          [
+            "笔记",
+            "卡片",
+            20,
+            10,
+            80
+          ]
+        ],
+        "says": "二十万股每股十票，另八十万股每股一票，甲类投票权超过七成",
+        "cues": [
+          0.054,
+          0.315
+        ],
+        "place": "auto",
+        "edge": "film",
+        "surface": "auto",
+        "thirdAt": 0.685,
+        "hero": true
+      },
+      "seconds": 6.6
+    }
+  ]
+}

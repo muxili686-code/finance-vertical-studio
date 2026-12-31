@@ -10,3 +10,5 @@ description: 用本仓库处理中文竖屏财经真人口播，按粗剪和 SRT
 - 逐句排镜用 `inspect`，只看联系表用 `sheet`，需要 MP4 时用 `render`。
 - 上轮有明确要求时读[交接记录](../../../docs/handoff.md)，保留原声、既有成片和本地素材。
 - [文档导航](../../../docs/README.md)按题材和阶段列出选镜、审片和调用方式。
+
+专业导演项目读[栏目预设](../../../docs/director.md)与[财经图解](../../../docs/analysis.md)。JSON 或 MCP 设置 `director:"pro"`，新增音效默认关闭。检查 `audit.findings` 和 `ready` 后交片。

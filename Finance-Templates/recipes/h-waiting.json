@@ -1,0 +1,72 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "用起来快不快，先看第一个词元要等多久"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-tech-latency",
+        "title": "",
+        "data": [
+          [
+            "书桌",
+            "笔记",
+            80,
+            150,
+            210
+          ]
+        ],
+        "says": "传输八十毫秒，排队一百五十毫秒，首轮处理两百一十毫秒，合计四百四十毫秒",
+        "cues": [
+          0.054,
+          0.315
+        ],
+        "place": "auto",
+        "edge": "film",
+        "surface": "auto",
+        "thirdAt": 0.685
+      },
+      "seconds": 6.6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "接下来再看整个批次能输出多少"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-tech-throughput",
+        "title": "",
+        "data": [
+          [
+            "书桌",
+            1800,
+            12
+          ]
+        ],
+        "says": "十二秒输出一千八百个词元，平均每秒一百五十个",
+        "cues": [
+          0.054,
+          0.365
+        ],
+        "place": "auto",
+        "edge": "film",
+        "surface": "auto",
+        "thirdAt": 0.654,
+        "hero": true
+      },
+      "seconds": 6
+    }
+  ]
+}

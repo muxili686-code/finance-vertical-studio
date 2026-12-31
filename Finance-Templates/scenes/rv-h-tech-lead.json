@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-tech-lead",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      "码头",
+      42,
+      10,
+      5
+    ]
+  ],
+  "says": "制造四十二天，封测十天，配送五天，前后五十七天",
+  "cues": [
+    0.054,
+    0.315
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.685
+}

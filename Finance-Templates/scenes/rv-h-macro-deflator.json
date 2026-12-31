@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-macro-deflator",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      126,
+      105
+    ]
+  ],
+  "says": "名义产出一百二十六万亿，同期不变价产出一百零五万亿，平减指数一百二",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "万亿元"
+}

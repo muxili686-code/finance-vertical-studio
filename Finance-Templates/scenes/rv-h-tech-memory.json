@@ -1,0 +1,20 @@
+{
+  "scene": "rv-h-tech-memory",
+  "title": "",
+  "data": [
+    [
+      "书桌",
+      70,
+      16
+    ]
+  ],
+  "says": "七十亿个参数，每个十六位，只存权重就需要十四个十进制 GB",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

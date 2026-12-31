@@ -4,7 +4,7 @@
 
 默认 9∶16，1080 × 1920，30 fps，H.264 MP4。主讲人用原始音轨，插片只取画面。用户无需操作剪辑软件。若要看不同组件的视觉效果，双击单文件版或从根目录打开 `vertical.html`。
 
-[真人工作流](presenter.md) 包含 76 个 H 组件，其中 49 个可换图片和视频。另有 29 套 H 组合、16 套真人参数化选题、3 个 F 插片版式和 6 份四镜任务。见 [原件、实拍与单笔生意](desk.md) 和 [交付、收款与订阅](contract.md)。自动编排在主讲视频上默认启用。显式给出 shots 或组合时，镜头以传入的配置为准。
+[真人工作流](presenter.md) 包含 191 个 H 组件，其中 164 个可换图片和视频。另有 43 套 H 组合、23 套真人参数化选题、3 个 F 插片版式和 6 份四镜任务。见 [原件、实拍与单笔生意](desk.md) 和 [交付、收款与订阅](contract.md)。自动编排在主讲视频上默认启用。显式给出 shots 或组合时，镜头以传入的配置为准。
 
 ## 本机准备
 
@@ -25,6 +25,15 @@ node agent.mjs setup-asr
 - `projects/`、`inbox/`、`.runtime/`、`.models/`、`*.agent.json` 与本地 MCP 配置应留在本机。源代码包不带二进制运行时、识别模型或用户素材。
 
 ## 选择命令
+
+**专业导演**　直接传视频默认开启。JSON 和 MCP 任务传 `director:"pro"` 或 `profile`。旧项目可用 `--director standard`。新任务支持 [115 个财经图解](analysis.md)、原话匹配、真人构图、[栏目偏好和改镜](director.md)。专业模式默认关闭新增音效。
+
+| 任务 | 工具 |
+| --- | --- |
+| 编排或审片 | `vertical_plan`、`vertical_sheet`、`vertical_render` 共用 `job`，可传 `finance`、`profile` 和 `characterStarts`。用 `vertical_status` 跟进后两项 |
+| 只改一镜 | `vertical_revise` 传固定 `job` 和 `notes`，返回可再次提交的任务。所有素材路径相对已授权根目录 |
+| 文件修订 | `node agent.mjs revise 原镜表.json 修改表.json --out 新镜表.private.json`，详见 [修改表](retake.json) |
+
 
 | 命令 | 是否新建工程 | 结果 |
 | --- | --- | --- |
@@ -76,7 +85,7 @@ node agent.mjs render "inbox/本期.agent.json" --out "out/本期成片.mp4"
 
 在本机 [联动选题工作台](../vertical.html#format=h-store) 填过的数据可作为 `format` 与 `values` 任务接入。关联主片与字幕后直接验证和渲染。改过逐镜设置时保留两份文件，见 [编辑与导出](linked.md)。
 
-读模板包的 `index.json`，按 `type`、`use`、`media` 查到文件，再将 `file` 与模板目录拼接。285 个单镜可以直接放入任务的 `shots`。40 个图层文件各自带一个留白画面，只需抽取其中的 `_layers`。70 个组合使用 `reel/1` 格式，35 个参数化选题修改 `values` 即可。先核对任务里的示例话术和数值再渲染。
+读模板包的 `index.json`，按 `type`、`use`、`media` 查到文件，再将 `file` 与模板目录拼接。400 个单镜可以直接放入任务的 `shots`。40 个图层文件各自带一个留白画面，只需抽取其中的 `_layers`。84 个组合使用 `reel/1` 格式，42 个参数化选题修改 `values` 即可。先核对任务里的示例话术和数值再渲染。
 
 ```sh
 node agent.mjs catalog formats

@@ -1,0 +1,24 @@
+{
+  "scene": "rv-h-report-cashbridge",
+  "title": "",
+  "data": [
+    [
+      "街景",
+      "工厂",
+      "黄金",
+      8,
+      -5,
+      -1
+    ]
+  ],
+  "says": "经营流入八亿，投资流出五亿，筹资流出一亿，三项净增两亿",
+  "cues": [
+    0.054,
+    0.315
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.685,
+  "unit": "亿元"
+}

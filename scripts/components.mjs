@@ -17,6 +17,15 @@ import '../template/lib/reel-desk-view.js'
 import '../template/lib/reel-composition.js'
 import '../template/lib/reel-finance-film.js'
 import '../template/lib/reel-finance-film-view.js'
+import '../template/lib/reel-analysis.js'
+import '../template/lib/reel-analysis-biz.js'
+import '../template/lib/reel-analysis-report.js'
+import '../template/lib/reel-analysis-deal.js'
+import '../template/lib/reel-analysis-macro.js'
+import '../template/lib/reel-analysis-market.js'
+import '../template/lib/reel-analysis-story.js'
+import '../template/lib/reel-analysis-tech.js'
+import '../template/lib/reel-analysis-view.js'
 import '../template/lib/reel-composition-view.js'
 import '../template/lib/reel-collage-view.js'
 import '../template/lib/reel-presenter-view.js'
@@ -29,7 +38,7 @@ const scenes={}
 for(const [id,d] of Object.entries(R.catalog)){
  const {label,group,use,columns,example,seconds,sounds}=d
  const host=R.hostIds.has(id.slice(3))
- scenes[id]={id,label,group,use,host,seconds,...(d.feature||d.presenter)?{portrait:true}:{},...d.media?{media:d.media}:{},...(d.composition?{composition:d.composition}:{}),columns:columns.map(k=>({
+ scenes[id]={id,label,group,use,host,seconds,...(d.feature||d.presenter)?{portrait:true}:{},...d.media?{media:d.media}:{},...(d.composition?{composition:d.composition}:{}),...(d.analysis?{analysis:d.analysis,namedExample:R.namedAnalysis(example),reading:R.analysisRead(example)}:{}),columns:columns.map(k=>({
   name:k.replace(/^[#%*]/,''),type:({'#':'number','%':'media','*':'prop'})[k[0]]||'text'
  })),rows:R.variable[id.slice(3)]||[example.data.length,example.data.length],sounds:sounds.map(R.soundId),example}
 }
@@ -62,11 +71,20 @@ const synonyms={
 }
 function score(item,q){
  if(!q)return 1
- const fields=[item.id,item.label,item.group,item.use,item.example?.title,item.example?.says,item.columns?.map(x=>x.name).join(' ')]
+ const fields=[item.id,item.label,item.group,item.use,item.analysis?.terms.join(' '),item.analysis?.measure.name,item.analysis?.series==='tech'?'AI':'',item.analysis?.layout,item.example?.title,item.example?.says,item.columns?.map(x=>x.name).join(' ')]
  const text=fields.filter(Boolean).join(' ').toLowerCase()
  if(q===item.id||q===item.label)return 500
  const match=w=>w==='ai'?/(?:^|[^a-z])ai(?:$|[^a-z])/.test(text):text.includes(w)
  let s=match(q)?80:0
+ if(s&&item.label.toLowerCase().includes(q))s+=16
+ const names=q.split(/[和与及、]/u).filter(k=>k.length>=2)
+ if(names.length>1&&names.every(match))s+=70
+ if(item.analysis){
+  const {terms,measure}=item.analysis
+  const alias=[...terms,measure.name].map(t=>t.toLowerCase())
+  if(alias.includes(q))s+=210
+  else if(alias.some(t=>t.length>=3&&q.includes(t)))s+=105
+ }
  const parts=new Set(q.split(/[\s，。？、,!?和与的]+/u).filter(Boolean))
  for(const [k,words] of Object.entries(synonyms))if(q.includes(k))for(const w of words.split(' '))parts.add(w)
  for(let i=0;i<q.length-1;i++)if(/^[\p{Script=Han}]{2}$/u.test(q.slice(i,i+2)))parts.add(q.slice(i,i+2))
@@ -94,7 +112,10 @@ export function overview(){
   'node agent.mjs inspect speech.mp4 --srt speech.srt --outline plan.private.md',
   'node agent.mjs sheet speech.mp4 --srt speech.srt [--library 素材目录]',
   'node agent.mjs compare projects/上轮工程 projects/本轮工程',
+  'node agent.mjs revise projects/上轮工程/edit.agent.json 修改.private.json --out v2.private.json',
+  'node agent.mjs render speech.mp4 --srt speech.srt --director pro [--profile 栏目.private.json]',
   'node agent.mjs catalog scenes 利润 8','node agent.mjs show rv-price',
+  'node agent.mjs show rv-h-report-fcf','node agent.mjs example h-capround',
   'node agent.mjs capture <https-url> --when 口播词 --mark 网页原文 --out evidence.json',
   'node agent.mjs scout speech.mp4','node agent.mjs render speech.mp4 --find-media local [--pool stock.private.json]','node agent.mjs render speech.mp4 --find-media web',
   'node agent.mjs catalog scenes 视频','node agent.mjs render speech.mp4 --library 素材目录 [--media-mode auto|single]','node agent.mjs library 素材目录 --out materials.json',

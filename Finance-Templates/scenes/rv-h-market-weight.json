@@ -1,0 +1,20 @@
+{
+  "scene": "rv-h-market-weight",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      12,
+      8
+    ]
+  ],
+  "says": "权重百分之十二，这一段上涨百分之八，给指数贡献零点九六个百分点",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

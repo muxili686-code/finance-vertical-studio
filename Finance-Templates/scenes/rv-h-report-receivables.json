@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-report-receivables",
+  "title": "",
+  "data": [
+    [
+      "卡片",
+      96,
+      876
+    ]
+  ],
+  "says": "全年净赊销八百七十六万，平均应收九十六万，相当于四十天",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "万元"
+}

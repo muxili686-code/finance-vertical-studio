@@ -1,0 +1,20 @@
+{
+  "scene": "rv-h-tech-rental",
+  "title": "",
+  "data": [
+    [
+      "卡片",
+      2304,
+      12
+    ]
+  ],
+  "says": "两千三百零四卡时，每卡时十二元，光租卡就两万七千六百四十八元",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-report-earnings",
+  "title": "",
+  "data": [
+    [
+      "笔记",
+      "黄金",
+      150,
+      42
+    ]
+  ],
+  "says": "一百五十万归母净利润，扣去四十二万非经常性收益，还剩一百零八万",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "万元"
+}

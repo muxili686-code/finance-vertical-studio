@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-deal-vote",
+  "title": "",
+  "data": [
+    [
+      "笔记",
+      "卡片",
+      20,
+      10,
+      80
+    ]
+  ],
+  "says": "二十万股每股十票，另八十万股每股一票，甲类投票权超过七成",
+  "cues": [
+    0.054,
+    0.315
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.685
+}

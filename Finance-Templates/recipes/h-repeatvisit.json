@@ -1,0 +1,70 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "先看这个月下单的顾客"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-biz-ticket",
+        "title": "",
+        "data": [
+          [
+            "萃取",
+            14400,
+            480
+          ]
+        ],
+        "says": "一万四千四百元，分到四百八十笔订单，每单三十元",
+        "cues": [
+          0.054,
+          0.365
+        ],
+        "place": "auto",
+        "edge": "paper",
+        "surface": "auto",
+        "thirdAt": 0.654
+      },
+      "seconds": 6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "平均一单多少钱，和回头客多少，是两件事"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-biz-repeat",
+        "title": "",
+        "data": [
+          [
+            "喝茶",
+            180,
+            600
+          ]
+        ],
+        "says": "六百个下单的人里，一百八十个买过两次以上，回头客占三成",
+        "cues": [
+          0.054,
+          0.365
+        ],
+        "place": "auto",
+        "edge": "film",
+        "surface": "auto",
+        "thirdAt": 0.654,
+        "hero": true
+      },
+      "seconds": 6
+    }
+  ]
+}

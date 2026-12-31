@@ -1,0 +1,23 @@
+{
+  "scene": "rv-h-biz-conversion",
+  "title": "",
+  "data": [
+    [
+      "街景",
+      "商品",
+      "萃取",
+      1800,
+      540,
+      162
+    ]
+  ],
+  "says": "一千八百人进店，五百四十人试用，最后一百六十二人付款",
+  "cues": [
+    0.054,
+    0.315
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.685
+}

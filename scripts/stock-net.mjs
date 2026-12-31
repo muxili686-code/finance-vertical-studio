@@ -3,7 +3,7 @@ import {execFileSync} from 'node:child_process'
 import {topics} from './stock-brief.mjs'
 
 // This module accepts topic IDs, never request URLs from a job, filename or transcript.
-const client='FinanceVerticalStudio/2.2 (+https://github.com/muxili686-code/finance-vertical-studio)'
+const client='FinanceVerticalStudio/2.4 (+https://github.com/muxili686-code/finance-vertical-studio)'
 const hosts={commons:['upload.wikimedia.org'],pexels:['videos.pexels.com','images.pexels.com']}
 export function isPublicAsset(raw,source){
  try{

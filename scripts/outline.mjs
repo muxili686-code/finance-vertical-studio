@@ -14,6 +14,9 @@ export function outline({name,direction,shots}){
  const lines=['# '+cell(name)+' · 逐句排镜','',
   [clock(stats.duration),stats.beats+' 条字幕',stats.shots+' 镜',stats.graphics+' 处图解',stats.media+' 处实拍插入',stats.camera+' 处真人原景或推近'].join('　·　'),'',
   '画面按口播顺序列出。出字时间以秒级时间码标注，SRT 行内按字估时。建议只供剪辑复核，不会显示在画面中。','']
+ if(direction.story){
+  lines.push('## 全片结构','',direction.story.sections.map(s=>clock(s.from)+' '+s.purpose+'（'+(s.first===s.last?s.first:s.first+'–'+s.last)+'）').join(' → '),'')
+ }
  if(stats.review.length)lines.push('**需回听的镜号**　'+stats.review.join('、'),'')
  if(stats.revisit.length)lines.push('**建议复核画面的镜号**　'+stats.revisit.join('、'),'')
  for(const r of log){
@@ -74,11 +77,20 @@ export function projectBrief(p,r){
   const {shots,files,reused}=media[kind]
   lines.push('| '+caption+' | '+shots+' | '+files+' | '+(reused.map(ids=>ids.join('、')).join(' / ')||'未发现')+' |')
  }
- lines.push('','按已解析的文件路径统计，图和视频同镜时两列各计一次。主片、内置素材及相同内容的异名副本需另行核对。','',
+ if(r.mediaAudit){
+  lines.push('','以上按已解析的文件路径统计，图和视频同镜时各计一次。另按文件内容核对了 '+r.mediaAudit.unique+' 份外部素材，发现 '+r.mediaAudit.repeated.length+' 组复用。重新编码、裁切后的副本和内置图需人工比对。')
+  for(const m of r.mediaAudit.repeated)lines.push('- 第 '+m.shots.join('、')+' 镜　'+m.aliases.map(cell).join(' / ')+(m.host?' 与主片相同':''))
+ }else lines.push('','按已解析的文件路径统计，图和视频同镜时两列各计一次。主片、内置素材及相同内容的异名副本需另行核对。')
+ lines.push('',
   '## 审片','',r.sheet.map((_,i)=>'[第 '+(i+1)+' 页](out/sheet'+(i?'-'+String(i+1).padStart(3,'0'):'')+'.png)').join(' · '),'')
  if(r.outline)lines.push('[打开逐句排镜表](outline.private.md)','')
  if(r.editing?.review.length)lines.push('- 回听第 '+r.editing.review.join('、')+' 镜。')
  if(r.editing?.revisit.length)lines.push('- 复核第 '+r.editing.revisit.join('、')+' 镜的画面与条件。')
+ if(r.audit){
+  const a=r.audit
+  lines.push('- [栏目检查](out/program-review.json)　浏览器检查 '+a.frames+' / '+a.totalFrames+' 帧，含读数前后。发现 '+a.findings.length+' 项。')
+  lines.push('- 仅检测可见文字和布局，未核实真实发音、人脸身份和素材语义。')
+ }
  if(r.qc)lines.push('- 每 60 帧抽检，疑似黑帧 '+r.qc.black.length+' 处，疑似左右黑边 '+r.qc.edges.length+' 处。')
  for(const w of r.warnings)lines.push('- '+cell(w))
  lines.push('','以下项目由审片者核对后填写。','',

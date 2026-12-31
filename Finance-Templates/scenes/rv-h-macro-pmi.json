@@ -1,0 +1,20 @@
+{
+  "scene": "rv-h-macro-pmi",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      49.2,
+      51.4
+    ]
+  ],
+  "says": "采购经理指数从四十九点二走到五十一点四，站上五十线一点四个点",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

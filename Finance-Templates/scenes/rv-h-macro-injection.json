@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-macro-injection",
+  "title": "",
+  "data": [
+    [
+      "黄金",
+      "卡片",
+      620,
+      480
+    ]
+  ],
+  "says": "这项工具今天投放六百二十亿，到期四百八十亿，净投放一百四十亿",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "亿元"
+}

@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-report-rd",
+  "title": "",
+  "data": [
+    [
+      "书桌",
+      4.6,
+      46
+    ]
+  ],
+  "says": "四十六亿元收入，研发投了四亿六千万元，强度是一成",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "亿元"
+}

@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-report-cagr",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      8,
+      13.824,
+      3
+    ]
+  ],
+  "says": "八亿收入，三年后变成十三点八二四亿，年复合增速两成",
+  "cues": [
+    0.054,
+    0.315
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.685,
+  "unit": "亿元"
+}

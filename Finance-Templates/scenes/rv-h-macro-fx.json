@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-macro-fx",
+  "title": "",
+  "data": [
+    [
+      "码头",
+      "钱包",
+      50,
+      7.2
+    ]
+  ],
+  "says": "五十万美元货款，每美元换七块二，折合三百六十万元人民币",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

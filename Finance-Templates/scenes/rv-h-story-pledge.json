@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-story-pledge",
+  "title": "",
+  "data": [
+    [
+      "笔记",
+      "仓库",
+      "2025-06-30",
+      "2025-07-08"
+    ]
+  ],
+  "says": "原来说六月底交付，实际七月八号才完成，晚了八天",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-market-payout",
+  "title": "",
+  "data": [
+    [
+      "黄金",
+      6,
+      16
+    ]
+  ],
+  "says": "十六亿归母利润，六亿元拿来现金分红，占百分之三十七点五",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "亿元"
+}

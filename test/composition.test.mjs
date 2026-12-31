@@ -24,8 +24,8 @@ const cut=(line,rules=stock,d=6,prefs={},extra={})=>{
  return direct({beats:parseSrt(caption(lines,d)),duration:d*lines.length},directions(prefs),{rules,...extra})
 }
 const all=Object.entries(R.compositionTypes)
-test('all 30 new media compositions are queryable in the Agent registry',()=>{
- assert.equal(all.length,30)
+test('all 145 media compositions are queryable in the Agent registry',()=>{
+ assert.equal(all.length,145)
  for(const [scene,spec] of all){
   assert.deepEqual(detail(scene).composition,spec)
   const d=R.catalog[scene]
@@ -63,7 +63,7 @@ test('reserved chin, rotated bounds and right controls are respected across scal
   }
   n++
  }
- assert.equal(n,21000)
+ assert.equal(n,101500)
 })
 test('a tall single image can use the free shoulder without covering the face',()=>{
  const p=sample('float'),sp={...pose,cx:795,fh:290,aspects:[.56]}

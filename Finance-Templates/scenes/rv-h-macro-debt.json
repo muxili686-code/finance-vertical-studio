@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-macro-debt",
+  "title": "",
+  "data": [
+    [
+      "街景",
+      72,
+      120
+    ]
+  ],
+  "says": "期末债务七十二万亿，全年名义产出一百二十万亿，两者之比六成",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "万亿元"
+}

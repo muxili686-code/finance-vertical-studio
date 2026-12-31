@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-macro-exposure",
+  "title": "",
+  "data": [
+    [
+      "码头",
+      "卡片",
+      80,
+      7,
+      7.25
+    ]
+  ],
+  "says": "八十万美元应付货款，汇率从七变到七点二五，多付二十万人民币",
+  "cues": [
+    0.054,
+    0.315
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.685
+}

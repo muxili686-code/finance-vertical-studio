@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-story-handoff",
+  "title": "",
+  "data": [
+    [
+      "笔记",
+      "书桌",
+      "周岚",
+      "沈禾",
+      "门店运营"
+    ]
+  ],
+  "says": "周岚把工作交给沈禾，交出去的是门店运营这一块",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

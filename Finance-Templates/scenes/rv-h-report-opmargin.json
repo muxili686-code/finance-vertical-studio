@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-report-opmargin",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      1200,
+      156
+    ]
+  ],
+  "says": "一千两百万收入，营业利润一百五十六万，相当于百分之十三",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "万元"
+}

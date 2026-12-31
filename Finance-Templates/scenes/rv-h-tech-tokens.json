@@ -1,0 +1,23 @@
+{
+  "scene": "rv-h-tech-tokens",
+  "title": "",
+  "data": [
+    [
+      "书桌",
+      "笔记",
+      2,
+      3,
+      0.5,
+      18
+    ]
+  ],
+  "says": "输入两百万词元，单价三元，输出五十万词元，单价十八元，合计十五元",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

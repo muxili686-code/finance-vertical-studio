@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-biz-premium",
+  "title": "",
+  "data": [
+    [
+      "水杯",
+      "手袋",
+      80,
+      112
+    ]
+  ],
+  "says": "参照款八十元，品牌款一百一十二元，价差四成",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "元"
+}

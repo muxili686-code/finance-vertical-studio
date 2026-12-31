@@ -1,0 +1,72 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "公司拿出多少利润分给股东？"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-market-payout",
+        "title": "",
+        "data": [
+          [
+            "黄金",
+            6,
+            16
+          ]
+        ],
+        "says": "十六亿归母利润，六亿元拿来现金分红，占百分之三十七点五",
+        "cues": [
+          0.054,
+          0.365
+        ],
+        "place": "auto",
+        "edge": "film",
+        "surface": "auto",
+        "thirdAt": 0.654,
+        "unit": "亿元"
+      },
+      "seconds": 6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "换个视角，股东拿到的分红还要对照股价"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-market-dividend",
+        "title": "",
+        "data": [
+          [
+            "钱包",
+            0.9,
+            30
+          ]
+        ],
+        "says": "每股派九毛，按三十元的股价算，过去十二个月股息率百分之三",
+        "cues": [
+          0.054,
+          0.365
+        ],
+        "place": "auto",
+        "edge": "film",
+        "surface": "auto",
+        "thirdAt": 0.654,
+        "unit": "元",
+        "hero": true
+      },
+      "seconds": 6
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-macro-terms",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      "码头",
+      112,
+      105
+    ]
+  ],
+  "says": "出口价格指数一百一十二，进口一百零五，贸易条件指数大约一百零六点七",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

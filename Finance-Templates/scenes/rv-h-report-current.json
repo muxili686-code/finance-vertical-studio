@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-report-current",
+  "title": "",
+  "data": [
+    [
+      "仓库",
+      570,
+      300
+    ]
+  ],
+  "says": "五百七十万流动资产，对应三百万流动负债，是一点九倍",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "万元"
+}

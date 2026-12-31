@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-market-pb",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      208,
+      130
+    ]
+  ],
+  "says": "两百零八亿总市值，账面普通股净资产一百三十亿，市净率一点六倍",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "亿元"
+}

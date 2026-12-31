@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-story-timeline",
+  "title": "",
+  "data": [
+    [
+      "书桌",
+      "工厂",
+      "2024-02-26",
+      "2024-03-08"
+    ]
+  ],
+  "says": "二月二十六号宣布，三月八号就落地了，只用了十一天",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

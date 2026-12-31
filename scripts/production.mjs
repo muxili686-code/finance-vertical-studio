@@ -3,6 +3,11 @@ import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {spawnSync,spawn} from 'node:child_process'
 import {R,lookup,recipe,counts} from './components.mjs'
+import {program} from './director-pro.mjs'
+import {editProof} from './edit-proof.mjs'
+import {identities,sourceReview} from './material-identity.mjs'
+import {syncReadings} from './sync-readings.mjs'
+import {reserveFinance,financeHints} from './analysis-fit.mjs'
 import {cue,id,parseSrt} from './timing.mjs'
 import {selectShots,sequence,fromScript,suggest} from './director.mjs'
 import {timer} from './xy-track.mjs'
@@ -18,6 +23,7 @@ import {expand} from './formats.mjs'
 import {measureSpeech,decodeSpeech} from './cadence.mjs'
 import {directions} from './story.mjs'
 import {direct} from './auto-edit.mjs'
+import {subtitleClock,readingPages} from './reading-clock.mjs'
 import {graphicCaptions} from './graphic-captions.mjs'
 import {makeReview} from './review.mjs'
 import {outline,projectBrief} from './outline.mjs'
@@ -92,7 +98,7 @@ export function openJob(file){
  const name=path.parse(f).name.replace(/[^\p{L}0-9_-]/gu,'_').slice(0,44)||'episode'
  return {job:simple?{name,[simple]:f}:hydrateJob(read(f)),dir:path.dirname(f)}
 }
-const allowedJob=new Set(['schema','name','video','voice','srt','srtText','language','recipe','shots','brand','theme','host','sound','sfxDb','images','clips','size','corrections','captions','autoFrame','format','values','library','broll','speakerFirst','direction','captionBreaks','findMedia','pool'])
+const allowedJob=new Set(['schema','name','video','voice','srt','srtText','language','recipe','shots','brand','theme','host','sound','sfxDb','images','clips','size','corrections','captions','autoFrame','format','values','library','broll','speakerFirst','direction','silentDemo','captionBreaks','characterStarts','findMedia','pool','finance','director','profile'])
 function validateBase(job){
  must(isObject(job),'需要任务 JSON')
  for(const k of Object.keys(job))must(allowedJob.has(k),'未知任务字段 '+k)
@@ -109,6 +115,13 @@ function validateBase(job){
  must(job.sfxDb==null||Number.isFinite(job.sfxDb)&&job.sfxDb>=-40&&job.sfxDb<=6,'全片音效增益为 −40 到 +6 dB')
  must(job.captions==null||typeof job.captions==='boolean','captions 只接受布尔值')
  if(job.speakerFirst!=null)must(typeof job.speakerFirst==='boolean','speakerFirst 需要布尔值')
+ if(job.silentDemo!==undefined)must(typeof job.silentDemo==='boolean','silentDemo 仅接受布尔值')
+ if(job.profile!==undefined)must(isObject(job.profile)||typeof job.profile==='string'&&job.profile.length>0,'profile 需要栏目对象或本地 JSON')
+ if(job.director!=null)must(['standard','pro'].includes(job.director),'director 可选 standard 或 pro')
+ if(job.finance!==undefined){
+  must(Array.isArray(job.finance)&&job.finance.length&&job.finance.length<=120&&job.finance.every(isObject),'finance 需要 1 到 120 条原话联动规则')
+  must(!job.shots&&!job.recipe&&!job.format&&job.speakerFirst!==false&&job.direction?.pace!=='classic','finance 仅限自动真人编排')
+ }
  if(job.direction!==undefined)must(!job.shots&&!job.format&&!job.recipe&&job.speakerFirst!==false,'direction 仅适用于自动真人编排，请移除指定镜头、组合或 speakerFirst:false')
  if(job.findMedia!=null)must(['plan','local','web','off'].includes(job.findMedia),'findMedia 选 plan、local、web 或 off')
  if(job.pool!=null)must(typeof job.pool==='string'&&job.pool,'pool 需要本地素材池 JSON 路径')
@@ -128,6 +141,19 @@ function validateBase(job){
  if(job.broll)must(!job.shots&&!job.recipe&&!job.format,'broll 用于自动编排，已指定镜头时请直接填写素材位')
  if(job.images!=null)must(isObject(job.images),'images 是目标文件名到本地文件路径的对照')
  if(job.clips!=null)must(isObject(job.clips),'clips 是素材名到片段配置的对照')
+}
+function applyStarts(beats,data){
+ must(isObject(data),'characterStarts 需要按字幕编号保存的逐字时间')
+ const byId=new Map(beats.map(b=>[b.id,b]))
+ for(const [id,row] of Object.entries(data)){
+  const b=byId.get(id)
+  must(b&&isObject(row)&&b.text===row.text&&Array.isArray(row.times)&&row.times.length===b.text.length,
+   '请核对 '+id+' 字幕和逐字时间。修改过的句子请移除对应 characterStarts 条目')
+  b.chars=row.times.map((t,i)=>{
+   must(Number.isFinite(t)&&t>=b.start-.00051&&t<=b.end+.00051&&(!i||t>=row.times[i-1]),'逐字时间应在原字幕区间内有序排列 '+id)
+   return [b.text[i],Math.max(b.start,Math.min(t,b.end-.000001))]
+  })
+ }
 }
 function applyCaptionBreaks(time,breaks){
  if(breaks===undefined)return
@@ -163,6 +189,7 @@ const normalize=(s,i)=>{
  if(p.scene==='rv-rest'){p.img??='街景';p.title??='';p.data??=[]}
  if(p.scene.startsWith('rv-')){
   const def=lookup(p.scene),ex=def.example
+  if(def.analysis)p.title??=''
   if(isObject(p.data))p.data=[p.data]
   if(Array.isArray(p.data))p.data=p.data.map(row=>{
    if(!isObject(row))return row
@@ -173,6 +200,7 @@ const normalize=(s,i)=>{
   if(ex.img&&!p.spoken&&R.hostIds.has(p.scene.slice(3)))p.img??=ex.img
   const keys=new Set([...Object.keys(ex),'brow','theme','source','zoom','avatar','clip','cues','hero','img','start','seconds','until','_audio','_layers','enter','note','host','_av','prop','axes'])
   if(R.supportsSpeech(p.scene)){keys.add('spoken');keys.add('reads')}
+  if(def.analysis)keys.add('factAt')
   if(p.scene==='rv-h-pause')keys.add('push')
   if(p.scene==='rv-h-cut')keys.add('cutIn')
   if(p.scene==='rv-h-breakeven'){keys.add('priceFirst');keys.add('resultAt')}
@@ -219,16 +247,22 @@ export async function compile(input,options={}){
  validateBase(job)
  const dir=options.dir??process.cwd()
  const file=(name,re)=>resolve(name,dir,options.allowRoot,re)
+ const mediaCache=new Map()
+ const identify=assets=>identities(assets,name=>file(name,mediaExt),video,mediaCache)
+ const profilePrefs=program(job,typeof job.profile==='string'?read(file(job.profile,/\.json$/i)):job.profile)
+ if(profilePrefs)validateBase(job)
+ if(job.silentDemo)must(profilePrefs&&job.video&&(job.srtText||job.srt)&&job.sound==='off','静音演示需要专业模式、全静音视频、字幕和关闭音效')
  const video=job.video&&file(job.video,videoType),voice=job.voice&&file(job.voice,voiceType)
  const media=video||voice
  const images=Object.create(null),clips=Object.create(null),insertions=[]
  let library=job.library?readLibrary(resolve(job.library,dir,options.allowRoot,/\.json$/i,true),{exclude:video}):null
  let parts=job.format?expand(job.format,job.values):job.recipe?recipe(job.recipe).shots:job.shots
  const prefs=directions(job.direction)
+ if(profilePrefs)prefs.profile=profilePrefs
  const mode=job.findMedia||(job.pool?'local':'off')
  must(mode!=='web'||options.allowStockNetwork===true&&!options.allowRoot,'在线找素材需要显式使用命令行 --find-media web')
  let sourcing
- const speaker=!!(video||job.direction||mode!=='off')&&job.speakerFirst!==false
+ const speaker=!!(video||job.direction||job.finance||mode!=='off')&&job.speakerFirst!==false
  const active=speaker&&!parts&&prefs.pace!=='classic'
  let direction=null,profile=null
  let duration=media?details(media,!!video):undefined,beats,origin='script'
@@ -236,7 +270,7 @@ export async function compile(input,options={}){
  if(job.recipe)warnings.push('当前为内置虚构组合，正式口播请按稿件改数据和来源。')
  if(job.srt||job.srtText){
   const content=job.srt?fs.readFileSync(file(job.srt,/\.srt$/i),'utf8'):job.srtText
-  beats=parseSrt(content,duration??Infinity);duration??=beats.at(-1).end;origin='srt'
+  beats=parseSrt(content,duration??Infinity,!!profilePrefs);duration??=beats.at(-1).end;origin='srt'
  }else if(media){
   beats=await transcribe(media,duration,{language:job.language,allowDownload:options.allowDownload!==false,uncertain,
    onAudio:active?(samples,rate)=>{profile=measureSpeech(samples,rate)}:undefined})
@@ -253,10 +287,14 @@ export async function compile(input,options={}){
   ;({beats,duration}=fromScript(parts))
  }
  must(duration>0&&duration<=3600,'请核对总长，支持最长一小时')
+ if(job.characterStarts!==undefined){
+  must(origin==='srt','characterStarts 需要与 srt 或 srtText 一起提供')
+  applyStarts(beats,job.characterStarts)
+ }
  if(job.corrections)beats=beats.map((b,i)=>{
   let s=b.text
   for(const [from,to] of Object.entries(job.corrections))s=s.replaceAll(from,()=>to)
-  return s===b.text?b:cue(s,b.start,b.end,i)
+  return s===b.text?b:cue(s,b.start,b.end,i,!!profilePrefs)
  })
  const time={beats,duration,fps:30,inserts:[],pre:0}
  if(job.captionBreaks!==undefined){
@@ -284,7 +322,10 @@ export async function compile(input,options={}){
   if(active){
    if(media&&origin==='srt')profile=decodeSpeech(media,duration)
    const assets={images:{...library?.images,...job.images},clips:{...library?.clips,...job.clips}}
-   const plan=direct(time,prefs,{doubt:uncertain,warnings,profile,rules,assets})
+   if(profilePrefs&&rules.length)assets.identities=await identify(assets)
+   const reserve=job.finance?(units,duration)=>reserveFinance(job.finance,units,duration,normalize):null
+   const plan=direct(time,prefs,{doubt:uncertain,warnings,profile,rules,assets,reserve})
+   if(job.finance)must(plan.shots.filter(q=>R.catalog[q.scene]?.analysis).length>=job.finance.length,'原话联动遇到过短字幕切点，请调整字幕')
    applyCaptionBreaks(time,plan.captionBreaks)
    parts=plan.shots;direction=plan.direction;insertions.push(...plan.insertions)
   }else{
@@ -323,6 +364,11 @@ export async function compile(input,options={}){
   must(span>=1/30,'插片起点超出素材时长 '+name)
   clips[name]={file:resolved,start,seconds:span}
  }
+ const mediaAudit=profilePrefs?sourceReview(shots,await identify({images,clips})):null
+ if(mediaAudit)for(const pair of mediaAudit.repeated){
+  const kind=pair.host?'插片与主片相同':pair.aliases.length>1?'不同别名引用相同内容':'重复使用同一份素材'
+  warnings.push('第 '+pair.shots.join('、')+' 镜'+kind+'，请确认是否有意回扣。')
+ }
  const at=timer(time)
  let t0=0
  for(const [i,p] of shots.entries()){
@@ -346,16 +392,22 @@ export async function compile(input,options={}){
   t0=t1
  }
  shots=FinanceFX.resolve(shots)
+ if(profilePrefs&&origin!=='script'){
+  const links=syncReadings(shots,time,at,{format:job.format,manual:!!job.shots,warnings})
+  if(links.length)time.readingLinks=links
+ }
  const schedule=prepareAudio(shots,time,job,direction,profile)
  if(job.captions==null){
   const graphic=graphicCaptions(time,schedule)
   if(Object.keys(graphic).length)time.graphicCaptions=graphic
  }
+ if(job.captions!==false&&(job.director==='pro'||shots.some(s=>s.spoken||R.catalog[s.scene]?.analysis)))subtitleClock(time,job.director==='pro')
+ if(profilePrefs&&job.captions!==false)readingPages(time)
  const theme=job.theme||'gold'
- const config={blend:true,brand:job.brand??'',theme,accent:R.themes[theme][0],captions:job.captions!==false}
+ const config={blend:true,...(profilePrefs?{program:{footer:profilePrefs.footer,...job.silentDemo?{silentDemo:true}:{}}}:{}),brand:job.brand??'',theme,accent:R.themes[theme][0],captions:job.captions!==false}
  if(video)config.host={name:'host',fps:30,w:1080,h:1920,cx:540,faceY:480,bright:1,...job.host}
  if(!media)warnings.push('此任务没有口播音源，使用场景画面和可选音效。')
- return {name:job.name||job.format||job.recipe||'episode',size:job.size??1080,time,shots,schedule,config,video,voice,origin,automatic,direction,images,clips,warnings,uncertain,insertions,...(sourcing?{sourcing}:{})}
+ return {profilePrefs,mediaAudit,name:job.name||job.format||job.recipe||'episode',size:job.size??1080,time,shots,schedule,config,video,voice,origin,automatic,direction,images,clips,warnings,uncertain,insertions,...(sourcing?{sourcing}:{})}
 }
 function uniqueDir(name){
  fs.mkdirSync(projects,{recursive:true})
@@ -369,17 +421,23 @@ function uniqueDir(name){
 }
 export function summary(p){
  const {name,size,origin,automatic,warnings}=p
- return {name,size,origin,automatic,warnings,...(p.sourcing?{sourcing:p.sourcing}:{}),...(p.direction?{editing:p.direction.stats}:{}),insertions:p.insertions,uncertain:p.uncertain,duration:p.time.duration,beats:p.time.beats.length,
-  sounds:p.schedule.cues.length,shots:p.schedule.plan.map((q,i)=>({n:i+1,start:+q.t0.toFixed(3),seconds:+q.seconds.toFixed(3),scene:q.shot.scene,says:q.shot.says}))}
+ return {name,size,origin,automatic,warnings,...(p.profilePrefs?{director:'pro',mediaAudit:p.mediaAudit}:{}),...(p.time.readingLinks?{readingLinks:p.time.readingLinks}:{}),...(p.sourcing?{sourcing:p.sourcing}:{}),...(p.direction?{editing:p.direction.stats}:{}),insertions:p.insertions,uncertain:p.uncertain,duration:p.time.duration,beats:p.time.beats.length,
+  sounds:p.schedule.cues.length,shots:p.schedule.plan.map((q,i)=>({n:i+1,start:+q.t0.toFixed(3),seconds:+q.seconds.toFixed(3),scene:q.shot.scene,says:q.shot.says,
+   ...(R.catalog[q.shot.scene]?.analysis?{reading:R.analysisRead(q.shot)}:{})}))}
 }
 export function inspect(p){
- return {...summary(p),...(p.direction?{direction:p.direction}:{}),transcript:suggest(p.time.beats),chosen:p.shots}
+ const suggestions=p.automatic?financeHints(p.time.beats):[]
+ return {...summary(p),...(suggestions.length?{financeSuggestions:suggestions}:{}),...(p.direction?{direction:p.direction}:{}),transcript:suggest(p.time.beats),chosen:p.shots}
 }
 export function editable(p,job,dir=process.cwd()){
  const local=f=>path.relative(dir,f)||path.basename(f)
  const draft={schema:'vertical/1',name:p.name,theme:p.config.theme,brand:p.config.brand,size:p.size,
   ...(p.video?{video:local(p.video)}:{}),...(p.voice?{voice:local(p.voice)}:{}),...(job.host?{host:job.host}:{}),...(job.autoFrame===false?{autoFrame:false}:{}),
   ...(typeof job.captions==='boolean'?{captions:job.captions}:{}),srtText:toSrt(p.time.beats),sfxDb:0,shots:structuredClone(p.shots)}
+ if(p.config.program?.silentDemo)draft.silentDemo=true
+ if(p.profilePrefs)Object.assign(draft,{director:'pro',profile:p.profilePrefs,sound:p.profilePrefs.sound==='off'?'off':'auto'})
+ const locked=p.time.beats.filter(b=>b.chars?.some(([,t],i)=>Math.abs(t-b.start-(b.end-b.start)*i/b.text.length)>.000001))
+ if(locked.length)draft.characterStarts=Object.fromEntries(locked.map(b=>[b.id,{text:b.text,times:b.chars.map(([,t])=>t)}]))
  if(p.time.captionBreaks)draft.captionBreaks=structuredClone(p.time.captionBreaks)
  if(Object.keys(p.images).length)draft.images=Object.fromEntries(Object.entries(p.images).map(([k,v])=>[k,local(v)]))
  if(Object.keys(p.clips).length)draft.clips=Object.fromEntries(Object.entries(p.clips).map(([k,v])=>[k,{...v,file:local(v.file)}]))
@@ -416,12 +474,12 @@ async function buildProject(input,options,reviewOnly){
  const {dir,name}=uniqueDir(p.name),P=f=>path.join(dir,f)
  const log=P('render.log')
  let framing=null
- const d=createBase(dir,{duration:p.time.duration,video:p.video,voice:p.voice})
+ const d=createBase(dir,{duration:p.time.duration,video:p.video,voice:p.voice,preserveAudio:!!p.profilePrefs&&!p.schedule.cues.length})
  if(Math.abs(d-p.time.duration)>.000001){
   p.time.duration=d
   p.time.beats.at(-1).end=Math.min(d,p.time.beats.at(-1).end)
   p.schedule=ReelMix.schedule(p.shots,d,timer(p.time))
-  recordAccents(p.direction,p.schedule,input.sound??'smart')
+  recordAccents(p.direction,p.schedule,input.sound??p.profilePrefs?.sound??'smart')
  }
  if(p.video&&input.autoFrame!==false&&input.host?.faceY==null){
   try{framing=await positionHost(dir,compositions(p.schedule).filter(q=>!R.compositionTypes[q.shot.scene].full))}catch{framing={mode:'unavailable'}}
@@ -461,14 +519,21 @@ async function buildProject(input,options,reviewOnly){
  for(const [key,v] of Object.entries(p.clips))await studio(['clip',name,key,v.file,v.start,v.seconds],log,options.onProgress)
  await studio(reviewOnly?['agent-sheet',name]:['agent-export',name,'v1',...(p.size===1080?['--hd']:[])],log,options.onProgress)
  const video=reviewOnly?null:P('out/'+name+'-v1-'+p.size+'p.mp4')
- if(out){fs.mkdirSync(path.dirname(out),{recursive:true});fs.copyFileSync(video,out,fs.constants.COPYFILE_EXCL)}
+ const proofFile=P('out/shot-proof.private.json')
+ write(proofFile,await editProof(p))
  const sheet=fs.readdirSync(P('out')).filter(f=>/^sheet(?:-\d+)?\.png$/.test(f)).sort((a,b)=>a==='sheet.png'?-1:b==='sheet.png'?1:a.localeCompare(b)).map(f=>P('out/'+f))
  const check=read(P('out/check.json'))
  p.warnings=[...new Set([...p.warnings,...(check.warns||[])])]
+ const auditFile=P('out/program-review.json')
+ const audit=p.profilePrefs?read(auditFile):null
+ if(audit)for(const f of audit.findings)p.warnings.push('第 '+f.shot+' 镜 '+f.at+' 秒 '+f.message)
+ const ready=audit?.passed!==false
+ if(out&&ready){fs.mkdirSync(path.dirname(out),{recursive:true});fs.copyFileSync(video,out,fs.constants.COPYFILE_EXCL)}
+ if(out&&!ready)p.warnings.push('栏目检查未通过，当前成片留在本地工程中，未写入指定交付路径。')
  const summaryData=summary(p)
  must(sheet.length>0,'未生成联系表，请检查工程日志 '+log)
- const results={ok:true,kind:reviewOnly?'sheet':'render',framing,project:name,dir,report:P('result.json'),srt:P('speech.srt'),sheet,manifest:P('edit.agent.json'),
-  ...summaryData,...(layoutReport.length?{compositions:layoutReport}:{}),...(video?{mp4:out||video,qc:read(video+'.qc.json')}:{})}
+ const results={ok:true,proofFile,...(audit?{ready}:{}),kind:reviewOnly?'sheet':'render',framing,project:name,dir,report:P('result.json'),srt:P('speech.srt'),sheet,manifest:P('edit.agent.json'),
+  ...summaryData,...(audit?{auditFile,audit}:{}),...(layoutReport.length?{compositions:layoutReport}:{}),...(video?{mp4:ready&&out||video,qc:read(video+'.qc.json')}:{})}
  if(p.direction){
   results.directionFile=P('direction.json')
   write(results.directionFile,p.direction)

@@ -1,0 +1,23 @@
+{
+  "scene": "rv-h-deal-dilution",
+  "title": "",
+  "data": [
+    [
+      "笔记",
+      "工厂",
+      40,
+      8,
+      2
+    ]
+  ],
+  "says": "原来持有四成，八亿投前新增两亿，老股东摊薄到三成二",
+  "cues": [
+    0.054,
+    0.315
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.685,
+  "unit": "亿元"
+}

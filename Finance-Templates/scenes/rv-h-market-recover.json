@@ -1,0 +1,20 @@
+{
+  "scene": "rv-h-market-recover",
+  "title": "",
+  "data": [
+    [
+      "笔记",
+      100,
+      80
+    ]
+  ],
+  "says": "一百元跌到八十元，想回到一百，接下来要涨百分之二十五",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

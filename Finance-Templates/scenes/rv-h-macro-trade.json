@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-macro-trade",
+  "title": "",
+  "data": [
+    [
+      "码头",
+      "仓库",
+      420,
+      355
+    ]
+  ],
+  "says": "出口四百二十亿美元，进口三百五十五亿美元，货物顺差六十五亿美元",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "亿美元"
+}

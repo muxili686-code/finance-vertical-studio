@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-deal-post",
+  "title": "",
+  "data": [
+    [
+      "书桌",
+      "工厂",
+      8,
+      2
+    ]
+  ],
+  "says": "投前估值八亿，新增投资两亿，这一轮投后估值十亿",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "亿元"
+}
