@@ -1,0 +1,20 @@
+{
+  "scene": "rv-h-tech-throughput",
+  "title": "",
+  "data": [
+    [
+      "书桌",
+      1800,
+      12
+    ]
+  ],
+  "says": "十二秒输出一千八百个词元，平均每秒一百五十个",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

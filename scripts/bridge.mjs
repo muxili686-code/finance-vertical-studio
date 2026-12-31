@@ -14,7 +14,13 @@ const tool=(name,description,properties={},required=[],readOnly=true)=>({
 })
 const type={type:'string',enum:Object.keys(counts)}
 const job={type:'object',description:'竖屏任务。只提供 video 时自动转写和编排。路径相对素材根目录，可选 srt、shots、voice、name、brand、size、images、clips、library、broll、corrections。',properties:{
+ director:{type:'string',enum:['pro','standard'],description:'专业导演统一包装，缺实拍时保留真人和已核对的读数。'},
+ profile:{oneOf:[{type:'object'},{type:'string'}],description:'director/1 栏目偏好对象或获准目录中的本地 JSON。'},
  findMedia:{type:'string',enum:['off','plan','local'],description:'按口播列检索清单或在允许的素材根目录筛选。联网仅在命令行显式开启。'},
+ finance:{type:'array',minItems:1,maxItems:120,description:'高级财经原话联动。按完整读数选择 scene 和 media，或提交经过核对的 quote、anchors 和 shot。只用于自动真人任务。',items:{type:'object',properties:{
+  scene:{type:'string'},media:{type:'array',minItems:1,maxItems:3},from:{type:'string'},place:{type:'string'},surface:{type:'string',enum:['auto','open','ink','paper','type']},edge:{type:'string'},theme:{type:'string'},
+  quote:{type:'string'},anchors:{type:'array',items:{type:'string'},minItems:3,maxItems:4},shot:{type:'object'}
+ },additionalProperties:false}},
  pool:{type:'string',description:'stock/1 素材池 JSON。未指定时 local 读取素材根目录 stock.private.json。'},
  video:{type:'string'},voice:{type:'string'},srt:{type:'string'},srtText:{type:'string'},name:{type:'string'},recipe:{type:'string'},format:{type:'string'},values:{type:'object'},
  size:{type:'integer',enum:[720,1080]},theme:{type:'string',enum:['gold','jade','blue']},brand:{type:'string'},
@@ -25,16 +31,17 @@ const job={type:'object',description:'竖屏任务。只提供 video 时自动�
    at:{type:'string',pattern:'^@b[0-9]+$'},role:{type:'string',enum:Object.keys(roles)}
   }}}
  }},
- autoFrame:{type:'boolean'},speakerFirst:{type:'boolean'},captions:{type:'boolean'},sound:{type:'string',enum:['smart','auto','off']},sfxDb:{type:'number'},
- library:{type:'string',description:'指定素材子目录或 JSON 素材库。文件名支持【回切】【横片】【网页】【长图】【全屏】【组接】【对照】【双照】【三联】【肩侧】【叠放】【两肩】【主辅】【链路】【接力】【斜切】【双景】【穿插】【叠片】【录屏】【肩后】【揭开】【放大45-38】【摘录54.3-9.8-49】等前缀。'},broll:{type:'array',items:{type:'object'}},images:{type:'object'},clips:{type:'object'},corrections:{type:'object'},captionBreaks:{type:'object'},host:{type:'object'},shots:{type:'array',items:{type:'object'}}
+ silentDemo:{type:'boolean',description:'仅用于经检测全静音的样片，不能关闭真人口播。'},autoFrame:{type:'boolean'},speakerFirst:{type:'boolean'},captions:{type:'boolean'},sound:{type:'string',enum:['smart','auto','off']},sfxDb:{type:'number'},
+ library:{type:'string',description:'指定素材子目录或 JSON 素材库。文件名支持【回切】【横片】【网页】【长图】【全屏】【组接】【对照】【双照】【三联】【肩侧】【叠放】【两肩】【主辅】【链路】【接力】【斜切】【双景】【穿插】【叠片】【录屏】【肩后】【揭开】【放大45-38】【摘录54.3-9.8-49】等前缀。'},broll:{type:'array',items:{type:'object'}},images:{type:'object'},clips:{type:'object'},corrections:{type:'object'},captionBreaks:{type:'object'},characterStarts:{type:'object'},host:{type:'object'},shots:{type:'array',items:{type:'object'}}
 }}
 const tools=[
  tool('vertical_doctor','检查本机视频导出依赖、语音模型与素材根目录。'),
  tool('vertical_search','按叙事用途搜索财经组合 formats、场景、挂件、音效、镜头组合、图片或物件。',{type,q:{type:'string'},limit:{type:'integer',minimum:1,maximum:500}}),
  tool('vertical_describe','返回组件字段、数据格式、示例及音效。图片和道具应自行匹配。',{id:{type:'string'},type},['id']),
- tool('vertical_plan','检查任务，按口播原文返回时间点、可选场景、镜头理由、角色、音效落点和待复核转写。不会生成视频。',{job},['job']),
+ tool('vertical_plan','检查任务，按口播原文返回时间点、可选场景、镜头理由、财经候选与计算结果、音效落点和待复核转写。不会生成视频。',{job},['job']),
  tool('vertical_sheet','生成本地逐镜三帧联系表、项目概况和固定镜表。用 vertical_status 查询进度，本步骤不导出 MP4。',{job},['job'],false),
  tool('vertical_render','用本地素材自动出片。立即返回 task，随后一直用 vertical_status 检查到完成，读取成片路径和质检结果。',{job},['job'],false),
+ tool('vertical_revise','按镜号和原组件编号检查并修改固定镜表，返回新 job 和保留镜号，不写文件。路径相对于授权素材目录。',{job,notes:{type:'object',required:['changes'],properties:{changes:{type:'array',items:{type:'object',required:['n','expectScene'],properties:{n:{type:'integer',minimum:1},expectScene:{type:'string'},set:{type:'object'},replace:{type:'object'}}}},images:{type:'object'},clips:{type:'object'}}}},['job','notes']),
  tool('vertical_status','查询同一连接内的审片或渲染任务。done 时读取 result.kind、brief、sheet 和 manifest，渲染任务另有 mp4 和 qc。',{task:{type:'string'}},['task'])
 ]
 const versions=['2025-11-25','2025-06-18','2025-03-26','2024-11-05']
@@ -63,7 +70,7 @@ export function serve(base){
    })
   })
   child.send({dir,action,data})
-  if(action!=='plan')return {task,state:item.state}
+  if(!['plan','revise'].includes(action))return {task,state:item.state}
   return ready.then(r=>{if(r.error)throw Error(r.error);return r.result})
  }
  async function call(name,x){
@@ -74,6 +81,7 @@ export function serve(base){
   case 'vertical_plan':return start(x.job,'plan')
   case 'vertical_sheet':return start(x.job,'sheet')
   case 'vertical_render':return start(x.job,'render')
+  case 'vertical_revise':return start({job:x.job,notes:x.notes},'revise')
   case 'vertical_status':if(!jobs.has(x.task))throw Error('找不到本次连接的任务');return jobs.get(x.task)
   default:throw Error('未知工具')
   }
@@ -92,7 +100,7 @@ export function serve(base){
   try{
    if(method==='initialize'){
     initialized=true
-    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'2.2.0'},capabilities:{tools:{listChanged:false}}})
+    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'2.4.0'},capabilities:{tools:{listChanged:false}}})
    }
    if(method==='ping')return reply({})
    if(!initialized)return error(id,-32002,'Initialize first')

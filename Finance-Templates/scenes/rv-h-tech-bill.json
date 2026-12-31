@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-tech-bill",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      "黄金",
+      0.65,
+      0.72,
+      100
+    ]
+  ],
+  "says": "每度电六毛五变成七毛二，用一百万度，就要多花七万元",
+  "cues": [
+    0.054,
+    0.315
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.685
+}

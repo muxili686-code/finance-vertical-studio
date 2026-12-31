@@ -4,6 +4,7 @@ import {R} from './components.mjs'
 import {presenterSections,onCamera} from './presenter.mjs'
 import {grounded} from './intent.mjs'
 import {breathBoundary,speakingRate} from './cadence.mjs'
+import {reserveReadings} from './director-pro.mjs'
 import {readSentences} from './sentences.mjs'
 
 export const paces={
@@ -86,6 +87,8 @@ function slices(b,marked){
  }
  for(const m of b.text.matchAll(/[，,：:]/gu)){
   const next=m.index+1
+  // A second, named rate can share a single SRT row with the first.
+  if(/[%％]\s*$/.test(b.text.slice(0,m.index))&&/^\s*(?:年化|年|月|实际)?(?:收益率|利率|回报率|转化率|复购率|毛利率|净利率|储蓄率|占比)/.test(b.text.slice(next)))breaks.add(next)
   if(next>=3&&(shift.test(b.text.slice(next))||closing.test(b.text.slice(next))||pivot.test(trimmed(b.text.slice(0,m.index)))))breaks.add(next)
  }
  const out=[]
@@ -281,12 +284,25 @@ function segment(units,lo,hi,duration,pace){
  }
  return parts
 }
-export function readStory(time,direction,doubt=[],warnings=[],profile=null,readTogether=null){
+export function readStory(time,direction,doubt=[],warnings=[],profile=null,readTogether=null,reserve=null){
  const {duration}=time,pace=paces[direction.pace]
  const units=unitsOf(time,doubt,direction.marks,profile,readTogether)
  check(units.length>0,'字幕为空')
  readSentences(units)
  const blocks=protectedSpans(units,duration,doubt,warnings)
+ const chosen=reserve?reserve(units,duration):new Map()
+ const inferred=chosen.size?new Map():reserveReadings(units,duration,chosen,direction.profile)
+ for(const choices of [chosen,inferred]){
+  for(const [lo,block] of choices){
+   if(choices===inferred&&[...blocks].some(([start,b])=>start<block.end&&b.end>lo&&(start<lo||b.end>block.end)))continue
+   for(const [start,prior] of blocks){
+    if(start>=block.end||prior.end<=lo)continue
+    check(start>=lo&&prior.end<=block.end,'口播联动不能截断相邻的完整计算，请调整字幕分段')
+    blocks.delete(start)
+   }
+   blocks.set(lo,block)
+  }
+ }
  const sections=[]
  let start=0
  for(const [lo,block] of [...blocks.entries()].sort((a,b)=>a[0]-b[0])){
@@ -306,12 +322,12 @@ export function readStory(time,direction,doubt=[],warnings=[],profile=null,readT
   warnings.push('过短的字幕已并到相邻真人镜头，保留原始字幕。')
   i=j
  }
- const passages=sections.map(({lo,end,shot,protected:fixed},i)=>{
+ const passages=sections.map(({lo,end,shot,splits,protected:fixed,concern,skip,matched},i)=>{
   const group=units.slice(lo,end),u=units[lo],line=toLine(group)
   const t=u.cut,d=round(startsAt(units,duration,end)-t)
   const role=spanRole(group,fixed)
   const safe=!group.some(b=>b.risk||b.unsure)
-  return {units:group,line,t,d,role,selected:shot,locked:!!fixed,safe,
+  return {units:group,line,t,d,role,matched,skip,caution:concern,selected:shot,locked:!!fixed,safe,...splits?{splits}:{},
    mark:u.mark||null,replyTo:group.find(b=>b.replyTo)?.replyTo||null,
    gap:u.rest,byVoice:u.acoustic,rate:speakingRate(line,group.at(-1).end-u.start)}
  })

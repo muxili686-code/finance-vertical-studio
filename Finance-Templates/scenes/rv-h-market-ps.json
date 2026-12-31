@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-market-ps",
+  "title": "",
+  "data": [
+    [
+      "商品",
+      208,
+      104
+    ]
+  ],
+  "says": "市值两百零八亿，过去十二个月收入一百零四亿，市销率两倍",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "亿元"
+}

@@ -1,0 +1,20 @@
+{
+  "scene": "rv-h-macro-real",
+  "title": "",
+  "data": [
+    [
+      "黄金",
+      4,
+      2
+    ]
+  ],
+  "says": "名义利率百分之四，同期通胀百分之二，实际利率约百分之一点九六",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

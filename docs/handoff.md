@@ -20,6 +20,8 @@
 
 ## 从本地文件起步
 
+[专业导演](director.md)任务启用 `"director":"pro"` 或使用 [栏目配置](column.json)。按要求只改少数镜头时，从上轮 `manifest` 出发，用 [修改表](retake.json) 写清镜号和原场景编号，执行 `revise` 后另存。
+
 将下面这组文件放在同一个本地目录中。`inbox/` 已加入 Git 忽略规则。不要把未替换的文件名直接当成用户素材。
 
 ```text
@@ -38,6 +40,7 @@ inbox/
 {
   "schema": "vertical/1",
   "name": "本期_v1",
+  "director": "pro",
   "video": "粗剪.mp4",
   "srt": "口播.srt",
   "captions": true,

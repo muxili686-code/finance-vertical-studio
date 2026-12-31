@@ -4,6 +4,8 @@
 
 ## 制作与审片
 
+- B 型专业导演采用[栏目预设和局部改镜](docs/director.md)。真人口播统一包装，关闭额外音效，按讲稿自主组织图解与素材。数字和原话先查[高级财经图解](docs/analysis.md)。交付前检查 `ready`、`audit.findings` 和 `qc`。
+
 - 从[制作技能](SKILL.md)进入。接手上轮时先看用户认可的版本和[交接记录](docs/handoff.md)。只要求看反馈或排镜时，停在对应阶段。
 - 有粗剪和同版 SRT 时，先通读原话，再看 `direction.log[].sentences`、`editing.review` 和 `editing.revisit`。按讲稿选择图解或素材。全是 `rv-h-pause` 时复核画面机会，避免给每句都套大字。
 - 只看文字用 `inspect`，看三帧联系表用 `sheet`，确认后可从返回的 `manifest` 直接 `render`。要求直接出片时由 Agent 自检后交 1080p。只有用户要求分轮确认时才等待确认。

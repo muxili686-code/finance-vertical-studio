@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-story-choice",
+  "title": "",
+  "data": [
+    [
+      "街景",
+      "仓库",
+      "再开门店",
+      "先建仓库",
+      2
+    ]
+  ],
+  "says": "手里这笔钱，可以再开门店，也可以建仓库，最后选了后者",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-deal-lookthrough",
+  "title": "",
+  "data": [
+    [
+      "书桌",
+      "工厂",
+      "仓库",
+      60,
+      35
+    ]
+  ],
+  "says": "母公司持有六成，中间公司再持有三成五，这条路径的间接权益是两成一",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

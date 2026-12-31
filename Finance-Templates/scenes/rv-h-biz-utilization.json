@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-biz-utilization",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      72,
+      90
+    ]
+  ],
+  "says": "九十万件的可用产能，做了七十二万件，利用率八成",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "万件"
+}

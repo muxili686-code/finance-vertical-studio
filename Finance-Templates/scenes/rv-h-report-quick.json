@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-report-quick",
+  "title": "",
+  "data": [
+    [
+      "仓库",
+      780,
+      300,
+      400
+    ]
+  ],
+  "says": "流动资产七百八十万，剔除三百万非速动项，再和四百万流动负债相比",
+  "cues": [
+    0.054,
+    0.315
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.685,
+  "unit": "万元"
+}

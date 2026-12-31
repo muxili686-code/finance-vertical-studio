@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-report-quality",
+  "title": "",
+  "data": [
+    [
+      "卡片",
+      "钱包",
+      240,
+      168
+    ]
+  ],
+  "says": "合并净利润两百四十万，经营现金净流入一百六十八万，净现比七成",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "万元"
+}

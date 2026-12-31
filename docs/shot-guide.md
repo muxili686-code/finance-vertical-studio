@@ -2,6 +2,8 @@
 
 [制作手册](README.md) · [精剪规范](house-style.md) · [全部组件](vertical-index.md) · [真人模板](../Finance-Templates/presenter-index.json)
 
+讲业务、财报、并购、宏观、估值、人物或算力时，先查[高级财经图解的输入与口径](analysis.md)。栏目工作流读[专业导演](director.md)。只有两个条件时先保留原话，不提前亮出后文才会说的结论。
+
 先明确这句话要观众看懂什么，再选组件。下表提供可调用的候选，自动排镜只覆盖其中一部分。正式使用前用 `node agent.mjs show 场景ID scenes` 查看当前注册表，按本期材料填数据，再跑 `validate` 和 `sheet`。
 
 ## 十类常用任务

@@ -1,0 +1,73 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "出口比进口多多少？"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-macro-trade",
+        "title": "",
+        "data": [
+          [
+            "码头",
+            "仓库",
+            420,
+            355
+          ]
+        ],
+        "says": "出口四百二十亿美元，进口三百五十五亿美元，货物顺差六十五亿美元",
+        "cues": [
+          0.054,
+          0.365
+        ],
+        "place": "auto",
+        "edge": "film",
+        "surface": "auto",
+        "thirdAt": 0.654,
+        "unit": "亿美元"
+      },
+      "seconds": 6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "金额有顺差，再把价格单独拿出来比"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-macro-terms",
+        "title": "",
+        "data": [
+          [
+            "工厂",
+            "码头",
+            112,
+            105
+          ]
+        ],
+        "says": "出口价格指数一百一十二，进口一百零五，贸易条件指数大约一百零六点七",
+        "cues": [
+          0.054,
+          0.365
+        ],
+        "place": "auto",
+        "edge": "film",
+        "surface": "auto",
+        "thirdAt": 0.654,
+        "hero": true
+      },
+      "seconds": 6
+    }
+  ]
+}

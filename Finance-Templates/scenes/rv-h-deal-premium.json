@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-deal-premium",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      "街景",
+      18,
+      23.4
+    ]
+  ],
+  "says": "公告前十八元，每股出价二十三块四，收购溢价三成",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "元"
+}

@@ -1,0 +1,20 @@
+{
+  "scene": "rv-h-story-tenure",
+  "title": "",
+  "data": [
+    [
+      "书桌",
+      2013,
+      2025
+    ]
+  ],
+  "says": "二零一三年上任，二零二五年交棒，两个年份相隔十二年",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

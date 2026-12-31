@@ -148,5 +148,5 @@ try{
  })
  assert.deepEqual(collisions,[])
  assert.deepEqual(problems,[])
- console.log('30 host layouts, file links, gallery, drag, crops, calculation, saved JSON five widths and 80 text layouts passed')
+ console.log('145 host layouts, file links, gallery, drag, crops, calculation, saved JSON five widths and 1,000 text layouts passed')
 }finally{await browser.close()}

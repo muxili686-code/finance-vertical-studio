@@ -1,6 +1,6 @@
 # 真人财经口播的多素材构图与实拍拆数
 
-[出片指令](agent.md) · [自动剪辑](editing.md) · [124 份真人模板](../Finance-Templates/presenter-index.csv) · [全部字段](vertical-index.md)
+[出片指令](agent.md) · [自动剪辑](editing.md) · [260 份真人模板](../Finance-Templates/presenter-index.csv) · [全部字段](vertical-index.md)
 
 把最能解释这句话的一份材料先放出来。讲到第二个对象时才补特写或对照。原话停顿、转折、说观点时留给讲者。素材跟着话走，原声不断。
 

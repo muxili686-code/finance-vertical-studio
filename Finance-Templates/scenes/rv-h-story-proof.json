@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-story-proof",
+  "title": "",
+  "data": [
+    [
+      "笔记",
+      "工厂",
+      "三月投产",
+      "三月试车",
+      "完成验收"
+    ]
+  ],
+  "says": "原计划三月投产，实际三月刚试车，后面还要完成验收",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

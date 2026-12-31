@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-market-return",
+  "title": "",
+  "data": [
+    [
+      "黄金",
+      25,
+      27,
+      1
+    ]
+  ],
+  "says": "从二十五元到二十七元，又派了一元现金，合在一起回报百分之十二",
+  "cues": [
+    0.054,
+    0.315
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.685,
+  "unit": "元"
+}

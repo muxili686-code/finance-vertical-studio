@@ -1,0 +1,73 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "货发出去之前，钱已经压在仓库里"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-report-stockdays",
+        "title": "",
+        "data": [
+          [
+            "仓库",
+            120,
+            730
+          ]
+        ],
+        "says": "平均库存一百二十万，全年营业成本七百三十万，周转约六十天",
+        "cues": [
+          0.054,
+          0.365
+        ],
+        "place": "auto",
+        "edge": "film",
+        "surface": "auto",
+        "thirdAt": 0.654,
+        "unit": "万元"
+      },
+      "seconds": 6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "加上四十天应收，还要考虑供应商给的账期"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-report-cycle",
+        "title": "",
+        "data": [
+          [
+            "仓库",
+            "卡片",
+            60,
+            40,
+            75
+          ]
+        ],
+        "says": "存货六十天，应收四十天，减去应付七十五天，现金周期二十五天",
+        "cues": [
+          0.054,
+          0.315
+        ],
+        "place": "auto",
+        "edge": "film",
+        "surface": "auto",
+        "thirdAt": 0.685,
+        "hero": true
+      },
+      "seconds": 6.6
+    }
+  ]
+}

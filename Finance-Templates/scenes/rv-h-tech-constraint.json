@@ -1,0 +1,24 @@
+{
+  "scene": "rv-h-tech-constraint",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      "仓库",
+      "码头",
+      32,
+      24,
+      28
+    ]
+  ],
+  "says": "前道三十二万件，封装二十四万，测试二十八万，这个月最多出二十四万件",
+  "cues": [
+    0.054,
+    0.315
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.685,
+  "unit": "万件"
+}

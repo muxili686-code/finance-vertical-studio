@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-report-expenses",
+  "title": "",
+  "data": [
+    [
+      "书桌",
+      68,
+      44,
+      93
+    ]
+  ],
+  "says": "销售花六十八万，管理四十四万，研发九十三万，三项共两百零五万",
+  "cues": [
+    0.054,
+    0.315
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.685,
+  "unit": "万元"
+}

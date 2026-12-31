@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-tech-bandwidth",
+  "title": "",
+  "data": [
+    [
+      "书桌",
+      "仓库",
+      120,
+      8
+    ]
+  ],
+  "says": "一百二十 GB 数据，每秒能传八个吉比特，按这个速度需要一百二十秒",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

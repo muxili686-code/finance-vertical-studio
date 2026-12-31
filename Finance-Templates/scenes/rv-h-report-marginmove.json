@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-report-marginmove",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      "仓库",
+      8.4,
+      6.1
+    ]
+  ],
+  "says": "净利率从百分之八点四降到六点一，下降了二点三个百分点",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

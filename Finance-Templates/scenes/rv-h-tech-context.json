@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-tech-context",
+  "title": "",
+  "data": [
+    [
+      "书桌",
+      128000,
+      87000,
+      8000
+    ]
+  ],
+  "says": "上下文十二万八，用掉八万七，预留八千输出，还能放三万三千个词元",
+  "cues": [
+    0.054,
+    0.315
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.685
+}

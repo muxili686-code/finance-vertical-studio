@@ -1,0 +1,72 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "这家公司在行业里排在哪里？"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-biz-share",
+        "title": "",
+        "data": [
+          [
+            "街景",
+            6,
+            48
+          ]
+        ],
+        "says": "这块市场一共四十八亿，这家公司做了六亿，刚好占八分之一",
+        "cues": [
+          0.054,
+          0.365
+        ],
+        "place": "auto",
+        "edge": "film",
+        "surface": "auto",
+        "thirdAt": 0.654,
+        "unit": "亿元"
+      },
+      "seconds": 6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "再把头部两家放在一起"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-biz-concentration",
+        "title": "",
+        "data": [
+          [
+            "工厂",
+            "仓库",
+            36,
+            19
+          ]
+        ],
+        "says": "第一家占三成六，第二家占一成九，加在一起超过一半",
+        "cues": [
+          0.054,
+          0.365
+        ],
+        "place": "auto",
+        "edge": "film",
+        "surface": "auto",
+        "thirdAt": 0.654,
+        "hero": true
+      },
+      "seconds": 6
+    }
+  ]
+}

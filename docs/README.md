@@ -8,6 +8,7 @@
 
 | 阶段 | 当前要解决的问题 | 读哪份文档 |
 | --- | --- | --- |
+| 专业导演 | 一次交片、栏目偏好、数字到词、局部修订 | [专业导演](director.md) · [115 个高级财经图解](analysis.md) |
 | 接片 | 交付到哪一步、能用哪些素材、如何续接上轮 | [任务单与交接](handoff.md) |
 | 运行 | 安装依赖、转写、命令行、Node、MCP | [安装与接口](agent.md) |
 | 读稿 | 断句、提问和揭晓、保住某一句、改自动镜表 | [逐句排镜](editing.md) |
@@ -32,7 +33,7 @@
 ## 文件和工具在哪里
 
 - **工作台**　下载仓库后本机打开 `vertical.html`。GitHub 上的 HTML 文件页只展示源码。也可运行 `npm run vertical` 生成 `out/vertical-studio.html`。
-- **模板库**　[430 份配置](../Finance-Templates/)包括 [285 个场景](vertical-index.md#scenes)、[40 个图层](vertical-index.md#layers)、[70 套组合](vertical-index.md#recipes)和 [35 套联动选题](vertical-index.md#formats)。[81 个图视频场景](vertical-index.md#media)是场景子集。[65 个音效](vertical-index.md#sounds)另计。
+- **模板库**　[566 份配置](../Finance-Templates/)包括 [400 个场景](vertical-index.md#scenes)、[40 个图层](vertical-index.md#layers)、[84 套组合](vertical-index.md#recipes)和 [42 套联动选题](vertical-index.md#formats)。[81 个图视频场景](vertical-index.md#media)是场景子集。[65 个音效](vertical-index.md#sounds)另计。
 - **机器索引**　[真人模板](../Finance-Templates/presenter-index.json)与[全库索引](../Finance-Templates/index.json)的 `file` 相对 `Finance-Templates/`。选一项再读对应文件，避免把整库示例塞进上下文。
 - **输入与输出**　`inbox/` 可放本期原件，`projects/` 保存独立工程，`out/` 用于另存成片和工具输出。三者默认不进 Git。
 - **开发**　`scripts/` 存排镜、合成与验收代码，`template/` 是每个新工程的基础，`test/` 存回归测试。见[开发与测试](../CONTRIBUTING.md)。

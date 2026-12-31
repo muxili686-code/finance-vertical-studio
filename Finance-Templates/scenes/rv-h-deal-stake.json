@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-deal-stake",
+  "title": "",
+  "data": [
+    [
+      "黄金",
+      2,
+      10
+    ]
+  ],
+  "says": "两亿新钱，投后估值十亿，新股东持有两成",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "亿元"
+}

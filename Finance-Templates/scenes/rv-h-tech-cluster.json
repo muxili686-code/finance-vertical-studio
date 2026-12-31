@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-tech-cluster",
+  "title": "",
+  "data": [
+    [
+      "仓库",
+      "工厂",
+      12,
+      8,
+      8
+    ]
+  ],
+  "says": "十二组机架，每架八台服务器，每台八张卡，一共七百六十八张卡",
+  "cues": [
+    0.054,
+    0.315
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.685
+}

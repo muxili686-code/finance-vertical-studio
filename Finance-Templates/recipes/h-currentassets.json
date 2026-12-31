@@ -1,0 +1,73 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "流动资产能覆盖多少流动负债？"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-report-current",
+        "title": "",
+        "data": [
+          [
+            "仓库",
+            570,
+            300
+          ]
+        ],
+        "says": "五百七十万流动资产，对应三百万流动负债，是一点九倍",
+        "cues": [
+          0.054,
+          0.365
+        ],
+        "place": "auto",
+        "edge": "film",
+        "surface": "auto",
+        "thirdAt": 0.654,
+        "unit": "万元"
+      },
+      "seconds": 6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "再剔除三百万元不容易快速变现的项目"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-report-quick",
+        "title": "",
+        "data": [
+          [
+            "仓库",
+            570,
+            300,
+            300
+          ]
+        ],
+        "says": "同样三百万流动负债，现在速动资产只剩两百七十万",
+        "cues": [
+          0.054,
+          0.315
+        ],
+        "place": "auto",
+        "edge": "paper",
+        "surface": "auto",
+        "thirdAt": 0.685,
+        "unit": "万元",
+        "hero": true
+      },
+      "seconds": 6.6
+    }
+  ]
+}

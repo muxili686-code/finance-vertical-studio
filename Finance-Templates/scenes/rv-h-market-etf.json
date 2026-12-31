@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-market-etf",
+  "title": "",
+  "data": [
+    [
+      "卡片",
+      1.25,
+      1.26
+    ]
+  ],
+  "says": "净值一块二毛五，场内一块二毛六，溢价百分之零点八",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "元"
+}

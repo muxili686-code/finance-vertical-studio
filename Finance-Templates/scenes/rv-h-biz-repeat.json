@@ -1,0 +1,20 @@
+{
+  "scene": "rv-h-biz-repeat",
+  "title": "",
+  "data": [
+    [
+      "喝茶",
+      180,
+      600
+    ]
+  ],
+  "says": "六百个下单的人里，一百八十个买过两次以上，回头客占三成",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

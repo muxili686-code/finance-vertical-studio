@@ -7,15 +7,22 @@ const cap=(x,a,b)=>Math.min(b,Math.max(a,x))
 const {fmt:N}=R
 const limit=(x,m)=>Math.round(x*m)/m
 R.presenterFrame=(sp,zoom=1.25)=>{
- const width=sp.w,height=sp.h,face=sp.fh||height*.29
+ const width=sp.w,height=sp.h,face=sp.fh||height*.29,chinLimit=sp.program?842:923
  const base=W/width
  // Do not zoom further into a close face. Allow a soft bleed at the sides of extremely tight takes.
  const z=cap((zoom||1.25)/1.25,1,1.13)
- const k=Math.min(base*z,686/face,923/Math.max(1,Math.min(sp.cy,.84*face)+.56*face))
+ const k=Math.min(base*z,686/face,chinLimit/Math.max(1,Math.min(sp.cy,.84*face)+.56*face))
  const w=k*width,h=k*height
  const x=w>=W?cap(540-sp.cx*k,W-w,0):(W-w)/2
  const margin=Math.max(0,(sp.cy-.84*face)*k)
- const y=cap(923-(sp.cy+.56*face)*k,-margin,0)
+ const headroom=sp.program?Math.max(0,margin-38):margin
+ let y=cap(chinLimit-(sp.cy+.56*face)*k,-headroom,0)
+ // Use real headroom only. Keep at least 72 px above the sampled envelope,
+ // allow for hair, and leave the bottom of the portrait behind the black band.
+ if(sp.program&&sp.guard?.known&&sp.reframe!==false){
+  const lift=Math.min(204,headroom+y,sp.guard.t*h+y-72,h+y-1596)
+  y-=Math.max(0,Math.min(lift,sp.guard.b*h+y-936))
+ }
  return {x,y,w,h,fill:w<1079.9||y+h<H-0.5,chin:y+(sp.cy+face*.56)*k}
 }
 R.drawPresenter=(id,e)=>{
@@ -192,6 +199,10 @@ R.drawPresenter=(id,e)=>{
  }
  default:throw Error('未实现的真人镜头 '+id)
  }
+ if(env.ctx?.program&&out&&!['window','pair','reveal'].includes(id)){
+  const scale=['question','verdict','contrast','route','figure','metrics'].includes(id) ? .92 : .84
+  out=E(0,0,W,H,out,'transform-origin:50% 835px;transform:translateY(-38px) scale('+scale+');')
+ }
  return frame+(env.transparent?'':base)+out
 }
 // Financial short inserts. A clean on-location cut, a hand-held print, a parcel annotation
@@ -248,15 +259,16 @@ R.drawStory=(id,e,frame)=>{
   const idx=cap(stop.findLastIndex(x=>x<=u),0,r.length-1)
   const media=r[idx][0],at=stop[idx]
   const t=clamp((u-at)/(stop[idx+1]-at))
-  return stage(env.transparent?'':stock(film(media,at,t))+quiet+capShade)
+  const live=env.ctx?.program&&env.speaker&&p.avatar!==false?env.pip?.(858,278,236)||'':''
+  return stage(env.transparent?'':stock(film(media,at,t))+quiet+capShade+live)
  }
  if(id==='inset'){
   if(p.expand)return stage(printToFull(asset,Math.max(0,one-.21/duration),two))
   if(!env.speaker)return stage(env.transparent?'':film(asset,0,u)+capShade,'cut')
-  const k=inTime(one,.39)*(1-pop(two,.33)),w=838,h=485
+  const k=inTime(one,.39)*(1-pop(two,.33)),w=838,h=env.ctx?.program?352:485
   const start=Math.max(0,one-.23/duration)
   const window=photo(asset,15,15,w-30,h-30,asset?.clip?1:1+.045*u,false,{start})
-  const photoCard=shell(90,946,w,h,window+rect(15,15,w-30,h-30,'linear-gradient(155deg,#fffbef0f,transparent 49%,#6c402009)',0,'box-shadow:inset 0 1px 3px #3023173b;'),'border-radius:3px;box-shadow:0 25px 42px -12px #14080380,0 5px 8px #20190854;')
+  const photoCard=shell(90,env.ctx?.program?895:946,w,h,window+rect(15,15,w-30,h-30,'linear-gradient(155deg,#fffbef0f,transparent 49%,#6c402009)',0,'box-shadow:inset 0 1px 3px #3023173b;'),'border-radius:3px;box-shadow:0 25px 42px -12px #14080380,0 5px 8px #20190854;')
   return stage(clean+(env.transparent?'':capShade)+trans(photoCard,k,-3.1+1.15*pop(one,duration*.7),3.85))
  }
  if(id==='label'){

@@ -1,0 +1,23 @@
+{
+  "scene": "rv-h-story-incident",
+  "title": "",
+  "data": [
+    [
+      "烘焙",
+      "工厂",
+      "仓库",
+      "原料短缺",
+      "产线停工",
+      "首批货已发出"
+    ]
+  ],
+  "says": "原料短缺之后，产线曾经停工，现在首批货已经发出了",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

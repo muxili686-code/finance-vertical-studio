@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-market-drawdown",
+  "title": "",
+  "data": [
+    [
+      "街景",
+      "书桌",
+      3200,
+      2656
+    ]
+  ],
+  "says": "从三千两百点到两千六百五十六点，当前回撤百分之十七",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "点"
+}

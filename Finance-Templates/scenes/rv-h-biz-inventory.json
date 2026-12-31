@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-biz-inventory",
+  "title": "",
+  "data": [
+    [
+      "鞋柜",
+      "球鞋",
+      2400,
+      1680
+    ]
+  ],
+  "says": "两千四百件到货，现在卖掉了一千六百八十件，卖了七成",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "件"
+}

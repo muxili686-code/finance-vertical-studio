@@ -363,6 +363,44 @@ put('h-catalogue','H · 价格带和两类业务',[
  ['h-race',{data:[['水杯','杯具',80,92],['手袋','箱包',50,48]],hero:true,says:'杯具从80万到92万，箱包从50万到48万'}],
  ['h-verdict',{title:'比较收入增速',data:[['先看各自的基数']],says:'两个增速，用的是各自的上期收入'}]
 ])
+// Compact storyboards. Use a format instead when one edit must feed many shots.
+function sequence(id,label,opening,one,hinge,two){
+ put('h-'+id,label,[['h-pause',{says:opening}],...[
+  typeof one==='string'?['h-'+one]:['h-'+one[0],one[1]],
+  ['h-pause',{says:hinge}],
+  typeof two==='string'?['h-'+two,{hero:true}]:['h-'+two[0],{...two[1],hero:true}]
+ ]])
+}
+sequence('sharemap','竞争 · 先看自己再看对手','这家公司在行业里排在哪里？','biz-share',
+ '再把头部两家放在一起','biz-concentration')
+sequence('repeatvisit','门店 · 一次买多少，还会再来吗','先看这个月下单的顾客','biz-ticket',
+ '平均一单多少钱，和回头客多少，是两件事','biz-repeat')
+sequence('currentassets','财报 · 两种偿债口径','流动资产能覆盖多少流动负债？','report-current',
+ '再剔除三百万元不容易快速变现的项目',['report-quick',{data:[['仓库',570,300,300]],says:'同样三百万流动负债，现在速动资产只剩两百七十万'}])
+sequence('dayslocked','财报 · 钱被压在哪','货发出去之前，钱已经压在仓库里','report-stockdays',
+ '加上四十天应收，还要考虑供应商给的账期','report-cycle')
+sequence('bidbook','并购 · 报价与支付方式','收购价格比消息出来前高多少？','deal-premium',
+ '报价是一回事，怎么付是另一回事','deal-payment')
+sequence('tworights','股权 · 经济权益与表决权','一条持股链穿到底，有多少间接权益？','deal-lookthrough',
+ '再看另一家公司，同样是股份，票数可能不同','deal-vote')
+sequence('yieldgap','利率 · 从政策到曲线','利率少了零点二五个百分点，是多少基点？','macro-policy',
+ '同样用基点，看看另一组市场利率','macro-yieldcurve')
+sequence('tradebook','贸易 · 金额和价格分开看','出口比进口多多少？','macro-trade',
+ '金额有顺差，再把价格单独拿出来比','macro-terms')
+sequence('backtop','行情 · 跌幅和回本涨幅','从一百跌到八十，跌了多少？',
+ ['market-drawdown',{data:[['街景','笔记',100,80]],unit:'元',says:'从一百元跌到八十元，回撤两成'}],
+ '要涨回去，分母变成了八十元','market-recover')
+sequence('distribution','分红 · 公司和股东的两个分母','公司拿出多少利润分给股东？','market-payout',
+ '换个视角，股东拿到的分红还要对照股价','market-dividend')
+sequence('founding','人物 · 从第一家店开始','她一开始并没有计划做连锁','story-founder',
+ '开第一家店之前，她只做了一个决定','story-quote')
+sequence('buildout','事件 · 计划不等于交付','扩建的时候，先弄清进度到了哪一步','story-proof',
+ '验收之后，还有向客户交货的承诺','story-pledge')
+sequence('goodchips','芯片 · 良率怎样影响单颗成本','要看每颗成本，先看这片晶圆能用几颗','tech-yield',
+ '把一片晶圆的成本，分到这五百二十七颗上',
+ ['tech-diecost',{data:[['工厂',21080,527]],says:'这片晶圆成本两万一千零八十元，每颗分摊四十元'}])
+sequence('waiting','模型 · 等多久和跑多快','用起来快不快，先看第一个词元要等多久','tech-latency',
+ '接下来再看整个批次能输出多少','tech-throughput')
 function prepare(key){
  R.must(R.has(recipes,key),'请使用以下组合名称 '+Object.keys(recipes).join(' / '))
  return structuredClone(recipes[key].shots).map(shot=>({shot,seconds:R.catalog[shot.scene].seconds}))

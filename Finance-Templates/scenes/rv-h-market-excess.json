@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-market-excess",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      "街景",
+      -3.5,
+      1.5
+    ]
+  ],
+  "says": "基准跌百分之三点五，组合涨百分之一点五，跑赢五个百分点",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

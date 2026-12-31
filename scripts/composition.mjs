@@ -28,16 +28,19 @@ export function stageCompositions(p,framing,clock){
   if(!spec)continue
   const cols=R.catalog[shot.scene].columns,n=Math.round(t0*30),guard=framing?.guards?.[n]
   const aspects=shot.data.flatMap(row=>row.flatMap((val,j)=>['%','*'].includes(cols[j][0])?[ratio(val)]:[]))
-  const measurements=table[n]={aspects,...guard?{guard}:{}}
-  const sp=host?{w:1080,h:1920,cx:host.cx,cy:host.faceY,fh:host.faceH,mask:host.foreground,...measurements}:null
-  const info=R.compositionPlan(shot,sp,{t0,d:seconds,at:clock})
+  const measurements=table[n]={aspects,...guard?{guard}:{},...p.config.program?.footer==='source'?{reframe:false}:{}}
+  const sp=host?{program:!!p.config.program,w:1080,h:1920,cx:host.cx,cy:host.faceY,fh:host.faceH,mask:host.foreground,...measurements}:null
+  const info=R.compositionPlan(shot,sp,{t0,d:seconds,at:clock,program:!!p.config.program})
   const {pattern,zone,side,starts,boxes,back}=info
+  const lift=sp?.program&&sp.guard?.known?fix(R.presenterFrame({...sp,reframe:false},shot.zoom).y-R.presenterFrame(sp,shot.zoom).y):0
   let why=names[zone]
   if(zone==='shoulder')why+=pattern==='flanks'?' · 双侧':side==='left'?' · 左侧':' · 右侧'
   if(pattern!==spec.id)why+=' · '+map[pattern]
   if(zone==='below'&&guard?.moving)why+=guard.known?' · 讲者移动':' · 人脸位置不确定'
+  if(lift>0)why+=' · 借用上方留白 '+Math.round(lift)+' px'
   if(zone==='clear')p.warnings.push('第 '+(i+1)+' 镜的脸部和字幕之间没有足够空间，已保留真人。请查看原片取景。')
-  const layout={n:i+1,scene:shot.scene,pattern,zone,side,back,why,
+  const layout={n:i+1,scene:shot.scene,pattern,zone,side,back,why,...lift>0?{lift}:{},
+   ...(info.analysis?{mediaAt:info.analysis.mediaAt.map(k=>fix(t0+seconds*k)),surface:info.analysis.style,...(shot.factAt!=null?{factAt:fix(t0+seconds*shot.factAt)}:{})}:{}),
    at:starts.map(k=>fix(t0+seconds*k)),regions:boxes.map(({x,y,w,h,kind})=>({x,y,w,h,kind}))}
   report.push(layout)
   const entry=p.direction?.log[i]
@@ -50,7 +53,8 @@ export function stageCompositions(p,framing,clock){
 export function clipSeconds(p,ref,ctx){
  const spec=R.compositionTypes[p.scene]
  if(!spec)return ctx.d
- const entries=R.compositionCues(p,ctx)
+ const cues=R.compositionCues(p,ctx)
+ const entries=spec.advanced?R.analysisBeats(p,cues).mediaAt:cues
  const slots=p.data.flatMap(row=>row.filter((v,j)=>R.catalog[p.scene].columns[j][0]==='%'))
  const i=slots.indexOf(ref)
  if(i<0)return ctx.d

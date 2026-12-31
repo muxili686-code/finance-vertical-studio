@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-tech-latency",
+  "title": "",
+  "data": [
+    [
+      "书桌",
+      "笔记",
+      80,
+      150,
+      210
+    ]
+  ],
+  "says": "传输八十毫秒，排队一百五十毫秒，首轮处理两百一十毫秒，合计四百四十毫秒",
+  "cues": [
+    0.054,
+    0.315
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.685
+}

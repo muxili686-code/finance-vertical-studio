@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-tech-cached",
+  "title": "",
+  "data": [
+    [
+      "书桌",
+      8,
+      4,
+      1
+    ]
+  ],
+  "says": "八百万词元命中缓存，每百万从四元降到一元，这部分省了二十四元",
+  "cues": [
+    0.054,
+    0.315
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.685
+}

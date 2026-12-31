@@ -134,6 +134,7 @@ function validate(p){
   for(const [j,k] of def.columns.entries()){
    const x=row[j]
    if(k[0]==='#')must(finite(x)&&Math.abs(x*1e6-Math.round(x*1e6))<.0001,k.slice(1)+' 需要有效数字，最多六位小数')
+   else if(def.analysis&&k[0]==='%'&&p.surface==='type')must(x===null,'纯图解的素材位应填 null，使用素材时选其他衬底')
    else if(k[0]==='*'||k[0]==='%')media(x,k[0]==='*')
    else plain(x,def.columns.length===1?20:16,def.composition&&(k==='短注'||k==='物件名称')||id==='browser'||id==='pagepan'||id==='f-print'&&j===1||id==='f-strip'&&j===2)
   }

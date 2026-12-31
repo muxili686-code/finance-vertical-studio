@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-story-response",
+  "title": "",
+  "data": [
+    [
+      "书桌",
+      "街景",
+      "是否关店",
+      "门店负责人",
+      "只是暂停装修"
+    ]
+  ],
+  "says": "有人问是不是关店了，门店负责人的回应是，只是暂停装修",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

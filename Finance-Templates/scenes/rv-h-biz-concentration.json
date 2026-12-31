@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-biz-concentration",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      "仓库",
+      36,
+      19
+    ]
+  ],
+  "says": "第一家占三成六，第二家占一成九，加在一起超过一半",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

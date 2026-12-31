@@ -31,6 +31,16 @@ node agent.mjs sheet docs/direction.json --sound off
 
 最后一条用[内置的 13.1 秒讲稿](docs/direction.json)试排。无需上传视频，也无需下载语音模型。打开返回的 `brief` 看项目概况、`outline` 看逐句排镜、`sheet` 看 5 个镜头的开头、中间和末尾。此步只出审片材料。
 
+## 用专业导演直接交片
+
+```sh
+node agent.mjs render "inbox/粗剪.mp4" --srt "inbox/口播.srt" --director pro --out "out/本期.mp4"
+```
+
+CLI 直接传入视频时默认使用[专业导演](docs/director.md)。整片保持栏目底栏、字幕位置和主讲原声，按讲稿切换实拍与图解。已有包装可关闭新增底栏。JSON、Node 和 MCP 用 `"director":"pro"` 显式开启，旧模式可选 `--director standard`。有资料时增加 `--library "inbox/资料"`。先看返回的 `ready`、`warnings`、`audit` 和 `qc`，再结合原声看完整片。
+
+用 `node agent.mjs sheet examples/pro.json` 试排四镜财报。查看[115 个高级财经图解](docs/analysis.md)，或按[局部修订示例](docs/director.md)只改选定的镜头。
+
 ## 换成自己的口播
 
 将同版文件放在 `inbox/`，或把命令中的路径换成实际位置。下面三步可按需选择。
@@ -54,7 +64,7 @@ node agent.mjs render "projects/本期_v1/edit.agent.json" --size 1080 --out "ou
 | --- | --- |
 | 让新 Agent 接手一期节目 | [操作入口](SKILL.md) · [任务单和交接记录](docs/handoff.md) · [MCP 接口](docs/agent.md) |
 | 改画面节奏、选图表、控制人像和字幕 | [逐句排镜](docs/editing.md) · [按文案选镜](docs/shot-guide.md) · [精剪规范](docs/house-style.md) |
-| 换数据或找素材 | [35 套联动选题](docs/linked.md) · [查找实拍和原件](docs/sourcing.md) · [430 份模板](Finance-Templates/) |
+| 换数据或找素材 | [42 套联动选题](docs/linked.md) · [查找实拍和原件](docs/sourcing.md) · [566 份模板](Finance-Templates/) |
 | 对比修改前后、做最后检查 | [审片与交付](docs/delivery.md) · [项目文件和旧版工具](docs/README.md) |
 
 下载后在本机打开 `vertical.html`，可以预览组件、试听音效、导出任务。正式渲染使用 `agent.mjs`。自动编排依靠本地规则，金额、人物身份、素材语义和画面遮挡要结合原声复核。原片、工程与转写留在本机，不会自动发布。

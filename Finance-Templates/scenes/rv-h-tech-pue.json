@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-tech-pue",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      135,
+      100
+    ]
+  ],
+  "says": "园区用了一百三十五万度，信息设备用掉一百万度，PUE 是一点三五",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "万度"
+}

@@ -13,7 +13,7 @@ function run(cmd,a,capture=false){
 const probe=f=>JSON.parse(run('ffprobe',['-v','error','-show_streams','-show_format','-of','json',f],true))
 const ff=(...a)=>run('ffmpeg',['-hide_banner','-loglevel','error','-n',...a])
 export {run,ff,probe}
-export function createBase(dir,{video,voice,duration}){
+export function createBase(dir,{video,voice,duration,preserveAudio=false}){
  const P=f=>path.join(dir,f),mkdir=f=>fs.mkdirSync(P(f),{recursive:true})
  const write=(file,obj)=>fs.writeFileSync(P(file),JSON.stringify(obj,null,2)+'\n',{flag:'wx'})
 // Use the regular Unicode file APIs on every platform, including Chinese project paths.
@@ -54,10 +54,23 @@ function fonts(){
   const count=fs.readdirSync(P('assets/clips/host')).length
   if(!count||Math.abs(count-duration*30)>2)throw Error('抽帧数异常，请核对时长')
   counts={host:count,avatar:count};duration=count/30
-  ff('-i',video,'-vn','-ac',2,'-ar',48000,P('mix_master.wav'))
+
   ff('-i',P('assets/clips/host/0001.jpg'),'-vf','drawgrid=w=100:h=100:t=2:c=orange@0.6',P('out/face-grid.jpg'))
  }
- if(voice)ff('-i',voice,'-vn','-ac',2,'-ar',48000,P('mix_master.wav'))
+ const original=video||voice
+ if(original){
+  const streams=preserveAudio?probe(original).streams:[]
+  const input=streams.find(s=>s.codec_type==='audio')
+  const visual=streams.find(s=>s.codec_type==='video'&&!s.disposition?.attached_pic)
+  const channels=input?.channels===1?1:2
+  ff('-i',original,'-map','0:a:0','-ac',channels,'-ar',48000,P('mix_master.wav'))
+  // Copy an already synchronized AAC track without re-encoding, limiting,
+  // padding or trimming. Everything else uses the decoded master.
+  if(input?.codec_name==='aac'&&Math.abs((+input.start_time||0)-(+visual?.start_time||0))<.001&&
+   Math.abs(+input.duration-duration)<.06){
+   ff('-i',original,'-map','0:a:0','-map_metadata','-1','-c:a','copy',P('source-audio.m4a'))
+  }
+ }
  write('assets/clips/counts.json',counts);write('assets/cut/host/box.json',null)
  return duration
 }

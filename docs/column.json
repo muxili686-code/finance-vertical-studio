@@ -1,0 +1,11 @@
+{
+  "schema": "director/1",
+  "theme": "gold",
+  "pace": "balanced",
+  "footer": "studio",
+  "sound": "off",
+  "push": true,
+  "media": "mixed",
+  "avoid": [],
+  "prefer": []
+}

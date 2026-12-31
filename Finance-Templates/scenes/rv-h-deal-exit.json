@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-deal-exit",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      "钱包",
+      60,
+      8
+    ]
+  ],
+  "says": "原股东每股八元转让六十万股，四百八十万元转让款归卖方",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

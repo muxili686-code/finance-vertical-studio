@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-deal-goodwill",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      "黄金",
+      24,
+      18
+    ]
+  ],
+  "says": "收购对价二十四亿，可辨认净资产公允价值十八亿，差额六亿形成商誉",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "亿元"
+}

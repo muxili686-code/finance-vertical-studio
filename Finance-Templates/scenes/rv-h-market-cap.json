@@ -1,0 +1,20 @@
+{
+  "scene": "rv-h-market-cap",
+  "title": "",
+  "data": [
+    [
+      "街景",
+      26,
+      8
+    ]
+  ],
+  "says": "每股二十六元，八亿股，总市值两百零八亿元",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

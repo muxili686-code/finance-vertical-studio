@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-biz-royalty",
+  "title": "",
+  "data": [
+    [
+      "商品",
+      260,
+      3.5
+    ]
+  ],
+  "says": "按两百六十万元销售额，收百分之三点五的授权费，一共九万一千元",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "paper",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "万元"
+}

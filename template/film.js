@@ -9,6 +9,7 @@ window.ready=(async()=>{
   document.getElementById('stage').style.setProperty('--topic',config.accent||'#f7cb78')
  }
  const F=await FB.init({counts:['assets/clips/counts.json'],fonts:KIT.FONTS,subMax:16})
+ if(config.program)FB.program=StudioProgram.install(config)
  const K=await KIT.use(F)
  await KIT_VERT.use(K,{skin:'dark',pattern:'chart',brand:config.brand||'',host:config.host})
  KIT_VPRO.theme({accent:config.accent||'#edb95a'})

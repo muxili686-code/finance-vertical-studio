@@ -1,6 +1,7 @@
 // Compare local contact sheets without reopening either project or its media.
 import fs from 'node:fs'
 import path from 'node:path'
+import {compareProofs} from './edit-proof.mjs'
 
 const suffix=i=>i?'-'+String(i+1).padStart(3,'0'):''
 function readProject(input){
@@ -42,6 +43,7 @@ export async function compareSheets(previous,current){
  const [a,b]=projects
  if(a.dir===b.dir)throw Error('请选择两个不同的工程目录')
  const pairs=alignSheets(a.rows,b.rows)
+ const review=compareProofs(a.dir,b.dir,pairs)
  const {chromium}=await import('playwright')
  const browser=await chromium.launch().catch(()=>chromium.launch({channel:'msedge'}))
  try{
@@ -106,7 +108,7 @@ export async function compareSheets(previous,current){
    await page.locator('canvas').screenshot({path:file})
    comparisons.push(file)
   }
-  const result={previousSheets,currentSheets:b.files,comparisons,unaligned:pairs.filter(p=>p.includes(null)).length}
+  const result={review,previousSheets,currentSheets:b.files,comparisons,unaligned:pairs.filter(p=>p.includes(null)).length}
   fs.writeFileSync(path.join(dest,'comparison.json'),JSON.stringify({...result,pairs:pairs.map(pair=>pair.map(i=>i==null?null:i+1))},null,2),{flag:'wx'})
   return {ok:true,dir:dest,...result}
  }finally{await browser.close()}

@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-report-interest",
+  "title": "",
+  "data": [
+    [
+      "笔记",
+      360,
+      72
+    ]
+  ],
+  "says": "息税前利润三百六十万，利息费用七十二万，保障倍数是五",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "万元"
+}

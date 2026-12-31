@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-deal-payment",
+  "title": "",
+  "data": [
+    [
+      "黄金",
+      "工厂",
+      12,
+      8
+    ]
+  ],
+  "says": "十二亿现金，八亿股份，现金占总对价的六成",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "亿元"
+}

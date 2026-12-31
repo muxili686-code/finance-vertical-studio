@@ -7,6 +7,12 @@ description: 在本地为中文竖屏财经口播读稿排镜、挑选图表与�
 
 从含 `agent.mjs` 的项目根目录运行。第一步看用户这次要**分析、看图、修订还是成片**。已有成片只做反馈时无需重渲染。Windows 可用 `.\studio.cmd` 代替 `node agent.mjs`。
 
+## 专业导演
+
+B 型工作流按[栏目预设](docs/director.md)执行。CLI 直接传视频默认开启，JSON 和 MCP 传 `director:"pro"`。先通读再排镜。核对 [115 个高级财经图解](docs/analysis.md)的口径。素材不足用纯图解或回到讲者。保留完整口播，默认关闭新增音效。按用户交付范围处理。
+
+只改选定镜头用 `revise`，再用 `compare` 复核 `review.changes`。交片时查 `ready`、`audit.findings`、`warnings` 和 `qc`。有问题先改受影响镜头再检查。用户确认的长期偏好才写入本地栏目配置。
+
 ## 1. 接手与读稿
 
 1. 检查素材版本、授权范围和已有输出。换 Agent 时读[交接模板](docs/handoff.md)。运行 `node agent.mjs doctor`，需要安装或使用 MCP 时看[安装与接口](docs/agent.md)。同版 SRT 可跳过语音模型。

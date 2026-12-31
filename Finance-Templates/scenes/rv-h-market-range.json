@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-market-range",
+  "title": "",
+  "data": [
+    [
+      "笔记",
+      29,
+      26.5,
+      25
+    ]
+  ],
+  "says": "最高二十九，最低二十六块五，按昨收二十五元算，振幅是一成",
+  "cues": [
+    0.054,
+    0.315
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.685,
+  "unit": "元"
+}

@@ -62,7 +62,7 @@ R.drawComposition=(id,e,host)=>{
   return tile(t,body,k,options)
  }
  const full=(content,tag=pattern)=>'<div class="rv-composition rv-composition-'+tag+'" data-placement="'+plan.zone+'" data-side="'+side+'" style="position:absolute;inset:0;overflow:hidden">'+content+'</div>'
- if(!boxes.length)return full((opaque?host+shade:''),'clear')
+ if(!boxes.length&&plan.analysis?.style!=='type')return full((opaque?host+shade:''),'clear')
  // Two crops of one decoded frame. A source box stays inside the visible bounds
  // even at the extreme permitted focal points and low zoom.
  function detail(){
@@ -158,6 +158,7 @@ R.drawComposition=(id,e,host)=>{
   const dark=rect(0,0,W,H,'linear-gradient(transparent 4%,#0310262a 39%,#0410209b 90%)')
   return host+scene+on(k,dark)+silhouette()+shade+(pattern==='depth'&&boxes[1]?make(boxes[1]):'')
  }
+ if(spec.composition.advanced)return R.drawAnalysis(id,e,{plan,tile,show,on,viewport,accent,host,bg,shade,full,film})
  if(spec.composition.finance)return R.drawFilmNumbers(id,e,{plan,tile,show,on,viewport,accent,host,bg,shade,full,film})
  if(['headlines','excerpt','showcase','twin','handset','chain','routepic','passes','iris','newsroom','wings'].includes(pattern)){
   return R.drawCollage(id,e,{plan,tile,show,on,viewport,caption,accent,host,bg,shade,silhouette,full,film})

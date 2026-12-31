@@ -206,7 +206,7 @@ function list(){
  const matches=s=>q==='ai'?/(?:^|[^a-z])ai(?:$|[^a-z])|token/i.test(s):s.toLowerCase().includes(q)
  const items=Object.entries(catalog).filter(([id,c])=>
   (!onlyStars||favorites.has(id))&&(!group||group===c.group||group==='new'&&R.has(R.catalog,id)||group==='speaker'&&(c.presenter||isDuo(c.example)))&&
-  matches([id,c.label,c.group,c.example.says,c.example.title,c.use].join(' ')))
+  matches([id,c.label,c.group,c.example.says,c.example.title,c.use,c.analysis?.terms.join(' '),c.analysis?.measure.name,c.analysis?.layout,c.analysis?.series==='tech'?'AI':''].join(' ')))
  if(group==='speaker'){
   const order=[...Object.keys(R.compositionTypes),'rv-h-label','rv-h-inset','rv-h-cut','rv-h-receipt','rv-h-interval','rv-h-pricetag','rv-h-contact','rv-h-strip','rv-h-loupe','rv-h-proof','rv-h-quote','rv-h-filepair','rv-h-wipe','rv-h-waterfall','rv-h-commission','rv-h-track','rv-h-installments','rv-h-milestones','rv-h-clause','rv-h-fulfill','rv-h-renewal','rv-h-prepaid','rv-h-backlog','rv-h-interest','rv-h-pause','rv-h-question','rv-h-figure','rv-h-contrast']
   const rank=k=>order.includes(k)?order.indexOf(k):k.startsWith('rv-f-')?99:60
@@ -536,6 +536,7 @@ async function markOriginal(obj,key,field,name){
  port.scrollTop=Math.max(0,surface.offsetHeight*y-port.clientHeight/2)
 }
 function mediaPanel(p,d){
+ if(d.analysis&&p.surface==='type')return
  const slots=places(p,d)
  if(!slots.length)return
  const group=div('block')
@@ -583,6 +584,7 @@ function upload(label,accept,handle){
  el.onchange=guard(async()=>{if(el.files[0])await handle(el.files[0]);el.value=''})
  return box
 }
+const savedAssets=new WeakMap()
 function compositionControls(p,d){
  const type=d.composition,meta=d.example,wrap=div('block')
  const choices=[['auto','按人脸和画幅'],['left','左侧优先'],['right','右侧优先']]
@@ -590,10 +592,28 @@ function compositionControls(p,d){
  const report=div('hint')
  report.id='layoutResult'
  const buttons=row()
- if(!['twin','routepic','newsroom','filmline'].includes(type.id))buttons.append(field('素材位置',p.place??'auto',v=>{p.place=v;changed()},{items:choices}))
+ if((!type.advanced||R.analysisCanMirror(p))&&!['twin','routepic','newsroom','filmline'].includes(type.id))buttons.append(field('素材位置',p.place??'auto',v=>{p.place=v;changed()},{items:choices}))
  if(!type.full&&!['headlines','newsroom','routepic','detail','chain'].includes(type.id))buttons.append(field('边缘处理',p.edge??meta.edge,v=>{p.edge=v;changed()},{items:[['film','窄边'],['paper','相纸']]}))
  if(buttons.children.length)wrap.append(buttons)
  wrap.append(report)
+ if(d.analysis){
+  const a=d.analysis,tones={paper:'票纸',ink:'深墨',open:'实拍叠字',type:'纯图解 · 无需素材'}
+  wrap.append(row(field('数字衬底',p.surface??'auto',v=>{
+   const row=p.data[0],n=type.slots
+   if(v==='type'&&p.surface!=='type'){
+    savedAssets.set(p,row.slice(0,n))
+    row.fill(null,0,n)
+   }else if(v!=='type'&&p.surface==='type'){
+    row.splice(0,n,...(savedAssets.get(p)||meta.data[0].slice(0,n)))
+   }
+   p.surface=v;changed();drawPanel()
+  },{items:[['auto','自动 · '+tones[a.surface]],...Object.entries(tones)]}),
+   button('复制 Agent 中文字段',()=>copyText({...R.namedAnalysis(p),seconds}),'soft')))
+  wrap.append(div('hint',a.layout+'　'+a.inputs.map(({name,kind,unit,limit})=>{
+   const suffix=kind==='t'?limit+' 字以内':kind==='d'?'年月日':unit==='$'?'同单位':unit
+   return name+(suffix?'（'+suffix+'）':'')
+  }).join('　')))
+ }
  const swap=row()
  const replace=(i,j)=>{
   const q=copy(p.data)
@@ -602,11 +622,18 @@ function compositionControls(p,d){
   R.validate({...p,data:q});p.data=q;changed();drawPanel()
  }
  if(type.id==='newsroom')wrap.append(field('资料位置',p.place??'auto',v=>{p.place=v;changed()},{items:[['auto','原件作背景'],['below','仅放下方']]}))
- if((p.data.length>1&&type.id!=='turntime')||['depth','handset'].includes(type.id)){
+ if(p.surface==='type')swap.hidden=true
+ else if(type.advanced&&type.slots>1||(p.data.length>1&&type.id!=='turntime')||['depth','handset'].includes(type.id)){
   swap.append(button(type.id==='headlines'?'交换两份原文':'交换第 1、2 份',()=>replace(0,1),'soft'))
-  if(p.data.length===3)swap.append(button('交换第 2、3 份',()=>replace(1,2),'soft'))
+  if(p.data.length===3||type.advanced&&type.slots===3)swap.append(button('交换第 2、3 份',()=>replace(1,2),'soft'))
   wrap.append(swap)
  }
+ if(d.analysis?.shown===3)wrap.append(field('第三项读数 / %',+(R.analysisBeats(p,R.compositionCues(p)).factAt*100).toFixed(4),v=>{
+  const value=+(v/100).toFixed(6)
+  R.compositionCues({...p,factAt:value})
+  p.factAt=value;changed()
+ },{type:'number'}))
+ if(d.analysis?.shown===3)wrap.lastElementChild.querySelector('input').dataset.financeCue='1'
  if(type.id==='mosaic'||type.finance)wrap.append(field(type.id==='mosaic'||type.id==='shelf'?'第三份入场 / %':'结果揭晓 / %',+((p.thirdAt??meta.thirdAt)*100).toFixed(4),v=>{
   const prior=p.thirdAt??meta.thirdAt,value=+(v/100).toFixed(6)
   R.compositionCues({...p,thirdAt:value})
@@ -624,6 +651,10 @@ function describePlacement(p){
  const spec=R.compositionPlan(p,movieEnv(seconds,false,p).speaker,{d:seconds})
  const msg={full:'满幅资料',clear:'位置不够，保留真人',behind:'真人前后分层',shoulder:'肩侧留白',below:'下颌以下'}
  const summary=R.compositionTypes[p.scene].finance?R.validate(p):null
+ if(R.catalog[p.scene].analysis?.shown===3){
+  const input=$('panel').querySelector('[data-finance-cue]')
+  if(input&&document.activeElement!==input)input.value=+(R.analysisBeats(p,spec.starts).factAt*100).toFixed(4)
+ }
  note.textContent=(summary?summary.join('　')+'　':'')+msg[spec.zone]+(spec.pattern===spec.id?'':' · 备用构图')+'　'+spec.starts.map(t=>(t*seconds).toFixed(2)+' 秒').join(' · ')
 }
 function editor(){
@@ -699,6 +730,7 @@ function editor(){
   p.data.forEach((r,i)=>{
    const fields=row()
    d.columns.forEach((col,j)=>{
+    if(d.analysis&&p.surface==='type'&&col.startsWith('%'))return
     const name=col.replace(/^[*%#]/,'')
     fields.append(/^[*%]/.test(col)?propsField(name,r[j],set(r,j),col[0]==='*'):field(name,r[j],set(r,j),{type:col.startsWith('#')?'number':'text'}))
    })

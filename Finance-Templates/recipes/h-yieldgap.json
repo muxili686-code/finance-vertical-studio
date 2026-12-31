@@ -1,0 +1,72 @@
+{
+  "format": "reel/1",
+  "queue": [
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "利率少了零点二五个百分点，是多少基点？"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-macro-policy",
+        "title": "",
+        "data": [
+          [
+            "街景",
+            "笔记",
+            2.5,
+            2.25
+          ]
+        ],
+        "says": "利率从百分之二点五降到二点二五，降了二十五个基点",
+        "cues": [
+          0.054,
+          0.365
+        ],
+        "place": "auto",
+        "edge": "film",
+        "surface": "auto",
+        "thirdAt": 0.654
+      },
+      "seconds": 6
+    },
+    {
+      "shot": {
+        "scene": "rv-h-pause",
+        "title": "",
+        "data": [],
+        "says": "同样用基点，看看另一组市场利率"
+      },
+      "seconds": 3
+    },
+    {
+      "shot": {
+        "scene": "rv-h-macro-yieldcurve",
+        "title": "",
+        "data": [
+          [
+            "卡片",
+            "书桌",
+            3.9,
+            3.6
+          ]
+        ],
+        "says": "两年期百分之三点九，十年期百分之三点六，利差是负三十个基点",
+        "cues": [
+          0.054,
+          0.365
+        ],
+        "place": "auto",
+        "edge": "film",
+        "surface": "auto",
+        "thirdAt": 0.654,
+        "hero": true
+      },
+      "seconds": 6
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-macro-yieldcurve",
+  "title": "",
+  "data": [
+    [
+      "卡片",
+      "书桌",
+      3.9,
+      3.6
+    ]
+  ],
+  "says": "两年期百分之三点九，十年期百分之三点六，利差是负三十个基点",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

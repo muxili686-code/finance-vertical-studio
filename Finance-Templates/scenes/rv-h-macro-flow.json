@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-macro-flow",
+  "title": "",
+  "data": [
+    [
+      "黄金",
+      "码头",
+      150,
+      184
+    ]
+  ],
+  "says": "流入一百五十亿，流出一百八十四亿，算下来净流出三十四亿",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "亿元"
+}

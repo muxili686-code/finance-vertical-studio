@@ -5,7 +5,7 @@ import {compile,editable} from '../scripts/production.mjs'
 import {expand} from '../scripts/formats.mjs'
 const shot=(id,data)=>({...structuredClone(R.catalog['rv-h-'+id].example),...data?{data}:null})
 const calc=(id,data)=>R.validate(shot(id,data))[1]
-const list=Object.values(R.catalog).filter(d=>d.composition?.finance)
+const list=Object.values(R.catalog).filter(d=>d.composition?.finance&&!d.composition.advanced)
 const params=id=>structuredClone(detail(id,'formats').example.values)
 test('the ten real-material calculations use the same formula in the catalog, inspector and render',()=>{
  assert.equal(list.length,10)

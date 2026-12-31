@@ -1,0 +1,20 @@
+{
+  "scene": "rv-h-tech-budget",
+  "title": "",
+  "data": [
+    [
+      "卡片",
+      180,
+      0.03
+    ]
+  ],
+  "says": "每次花三分钱，一百八十元预算，正好能用六千次",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

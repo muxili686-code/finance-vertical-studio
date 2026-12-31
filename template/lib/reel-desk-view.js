@@ -32,7 +32,7 @@ R.drawDesk=function(id,e,host){
  const bg=(src,at=0)=>env.transparent?'':(src?.fit==='contain'?block(photo({...src,fit:'cover'},-64,-64,W+128,H+128,1,false,{start:at}),'filter:blur(32px) brightness(.61);'):'')+photo(src,0,0,W,H,1,false,{start:at})
  const movie=(v,x,y,w,t,start=0)=>E(x,y,w,t,photo(v,0,0,w,t,1,false,{start}),'overflow:hidden;background:#202322;')
  const init=env.transparent?'':host
- const finish=(s,mode='ink')=>'<div class="rv-desk rv-desk-'+id+'" style="position:absolute;inset:0;overflow:hidden">'+(mode==='film'?'':init+(env.transparent?'':mode==='ink'?shade:floor))+s+'</div>'
+ const finish=(s,mode='ink')=>'<div class="rv-desk rv-desk-'+id+'" style="position:absolute;inset:0;overflow:hidden">'+(mode==='film'?'':init+(env.transparent?'':mode==='ink'?shade:floor))+(env.ctx?.program&&mode!=='film'?E(0,0,W,H,s,'transform-origin:50% 805px;transform:translateY(-41px) scale(.82);'):s)+'</div>'
  const mast=(title=p.title)=>reveal(enter,light(title,75,951,844,50,white,'left',715),12)
  const rule=(x,y,w,k,col=mark)=>svg(path('M'+x+' '+y+' q'+w*.34+' -12 '+w+' -4',col,6,k))
  const dash=(x,y,w)=>E(x,y,w,1,'','border-top:2px dashed #978e7c77;')

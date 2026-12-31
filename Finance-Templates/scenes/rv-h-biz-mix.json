@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-biz-mix",
+  "title": "",
+  "data": [
+    [
+      "商品",
+      "书桌",
+      360,
+      240
+    ]
+  ],
+  "says": "卖产品赚来三百六十万，服务带来两百四十万，产品占六成",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "万元"
+}

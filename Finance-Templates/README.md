@@ -11,6 +11,8 @@
 | [recipes](recipes/) | 一组镜头讲一件事 | 用作结构参考，重新对齐本期的原声、字幕和切点 |
 | [formats](formats/) | 同类选题按期换数据 | 用 `values` 联动更新整组镜头，保留原始参数文件 |
 
+高级财经 115 镜见 [高级财经手册](../docs/analysis.md)。用 node agent.mjs show rv-h-report-fcf 查中文字段、计算口径和示例结果。七套联动选题可从 h-shopmath、h-cashlens、h-capround、h-importfx、h-valuation、h-people、h-computecost 开始。正式镜头使用实测数据和自己的口播。
+
 ## 找到第一份可用模板
 
 Agent 先按 `label`、`use` 和 `media` 筛选索引，再读取 `file` 指向的配置。路径从本目录起算。以下命令在包含 `agent.mjs` 的仓库根目录运行。

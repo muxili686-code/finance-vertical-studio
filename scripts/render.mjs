@@ -116,6 +116,11 @@ if (has('--check')) {
 if (has('--sheet')) {
   const {b, p, errs, warns} = await page();
   const shots = await p.evaluate(() => window.KIT_REPORT?.shots ?? (window.FB?.shots ?? []).map((s, i) => ({i, t0: s.t0, t1: s.t1, scene: '', says: ''})));
+  if(VERT&&await p.evaluate(()=>!!window.FB?.program)){
+    const {reviewProgram}=await import('./program-review.mjs')
+    const audit=await p.evaluate(reviewProgram)
+    await fs.writeFile(path.join(out,'program-review.json'),JSON.stringify(audit,null,2)+'\n')
+  }
   const sp = await b.newPage({viewport: {width: VERT ? 990 : 1720, height: 600}});
   const layout = [];
   // Keep long programmes below Chromium image-size limits and bound peak memory.

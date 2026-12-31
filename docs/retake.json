@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "n": 1,
+      "expectScene": "rv-h-report-gross",
+      "set": {
+        "surface": "ink"
+      }
+    }
+  ]
+}

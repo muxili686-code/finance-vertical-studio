@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-market-dividend",
+  "title": "",
+  "data": [
+    [
+      "钱包",
+      0.9,
+      30
+    ]
+  ],
+  "says": "每股派九毛，按三十元的股价算，过去十二个月股息率百分之三",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "元"
+}

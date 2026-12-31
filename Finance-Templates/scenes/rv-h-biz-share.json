@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-biz-share",
+  "title": "",
+  "data": [
+    [
+      "街景",
+      6,
+      48
+    ]
+  ],
+  "says": "这块市场一共四十八亿，这家公司做了六亿，刚好占八分之一",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "亿元"
+}

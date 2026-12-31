@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-report-netdebt",
+  "title": "",
+  "data": [
+    [
+      "黄金",
+      "钱包",
+      38,
+      14
+    ]
+  ],
+  "says": "三十八亿有息债务，减去十四亿可抵现金，净债务二十四亿",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "亿元"
+}

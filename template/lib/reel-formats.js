@@ -385,6 +385,87 @@ format('h-trendpair','真人 · 两条业务的三期变化','同一指标、相
   mediaScene('race','同样比较'+p.指标+'，各自的增速是多少',[[p.甲素材,p.甲业务,p.甲二期,p.甲三期],[p.乙素材,p.乙业务,p.乙二期,p.乙三期]],{unit:p.单位,hero:true})
  ]
 })
+// One edit should propagate through the whole four-shot explanation.
+// Derived intermediate measurements pass through the same scene validation.
+const measured=(key,line,data,unit,extra={})=>mediaScene(key,line,[data],{...(unit?{unit}:{}),...extra})
+const precise=x=>{
+ if(!Number.isFinite(x)||Math.abs(x-Number(x.toFixed(4)))>1e-8)throw Error('联动中间数超过四位小数，请调整计量单位或改用独立组件')
+ return Number(x.toFixed(4))
+}
+format('h-shopmath','商业 · 门店客流与获客','同一批新客从进店到付款。付款人数同时进入获客成本和客单价，全部按元。',{
+ 门店素材:'街景',体验素材:'商品',成交素材:'萃取',引流素材:'卡片',进店人数:1800,试用人数:540,付款人数:162,营销投入:4860,每人一单实付合计:7776
+},p=>[
+ measured('biz-conversion',fmt(p.进店人数)+'人进店，'+fmt(p.试用人数)+'人试用，最后'+fmt(p.付款人数)+'人付款',
+  [p.门店素材,p.体验素材,p.成交素材,p.进店人数,p.试用人数,p.付款人数]),
+ hPause('这批人都是第一次付费，而且每人只下一单'),
+ measured('biz-cac','花掉'+fmt(p.营销投入)+'元营销费，换来这些付费新客',[p.引流素材,p.门店素材,p.营销投入,p.付款人数]),
+ measured('biz-ticket','他们一共付了'+fmt(p.每人一单实付合计)+'元，平均每笔是多少',[p.成交素材,p.每人一单实付合计,p.付款人数],null,{hero:true})
+])
+format('h-cashlens','财报 · 收入到现金','同一报告期、同一单位。营业收入用于两种利润率，经营净流量用于净现比及自由现金流。',{
+ 业务素材:'烘焙',产线素材:'工厂',收款素材:'卡片',资金素材:'钱包',建设素材:'码头',单位:'万元',
+ 营业收入:800,营业成本:520,营业利润:156,合并净利润:120,经营净流量:84,现金资本支出:60
+},p=>[
+ measured('report-gross','收入'+fmt(p.营业收入)+p.单位+'，扣掉营业成本'+fmt(p.营业成本)+p.单位,[p.业务素材,p.营业收入,p.营业成本],p.单位),
+ measured('report-opmargin','营业利润是'+fmt(p.营业利润)+p.单位+'，再对照同一笔收入',[p.产线素材,p.营业收入,p.营业利润],p.单位),
+ measured('report-quality','合并净利润'+fmt(p.合并净利润)+p.单位+'，经营现金净流量'+fmt(p.经营净流量)+p.单位,[p.收款素材,p.资金素材,p.合并净利润,p.经营净流量],p.单位),
+ measured('report-fcf','从经营现金净流量中再扣除'+fmt(p.现金资本支出)+p.单位+'现金资本支出',[p.产线素材,p.建设素材,p.经营净流量,p.现金资本支出],p.单位,{hero:true})
+])
+format('h-capround','股权 · 一轮融资之后','投前估值和增资金额自动算出投后估值与原股东摊薄。增资占比按完整精度计算，不截断中间比例。',{
+ 企业素材:'工厂',投资素材:'黄金',原股东素材:'笔记',单位:'亿元',投前估值:8,新增投资:2,原持股百分数:40
+},p=>{
+ const post=precise(p.投前估值+p.新增投资)
+ if(!(p.投前估值>0&&p.新增投资>0))throw Error('投前估值和新增投资均须为正')
+ const stake=p.新增投资/(p.投前估值+p.新增投资)*100
+ return [
+  measured('deal-post','投前'+fmt(p.投前估值)+p.单位+'，公司收到'+fmt(p.新增投资)+p.单位+'增资',[p.企业素材,p.投资素材,p.投前估值,p.新增投资],p.单位),
+  measured('deal-stake','新进的钱，放到投后'+fmt(post)+p.单位+'的估值里',[p.投资素材,p.新增投资,post],p.单位),
+  hPause('老股东如果一股不买，也一股不卖呢'),
+  measured('deal-dilution','原来持股百分之'+fmt(p.原持股百分数)+'，新股占投后的百分之'+fmt(stake),
+   [p.原股东素材,p.企业素材,p.原持股百分数,p.投前估值,p.新增投资],p.单位,{hero:true})
+ ]
+})
+format('h-importfx','宏观 · 同一笔美元进口','固定美元应付款，给两次换算共用一笔货款，揭晓汇率变化带来的人民币差额。',{
+ 到港素材:'码头',货物素材:'仓库',结算素材:'卡片',应付万美元:80,签约汇率:7,结算汇率:7.25
+},p=>[
+ measured('macro-fx','签约时这笔货款是'+fmt(p.应付万美元)+'万美元，汇率'+fmt(p.签约汇率),[p.到港素材,p.结算素材,p.应付万美元,p.签约汇率]),
+ hPause('货款没有变，也没有提前锁定汇率'),
+ measured('macro-fx','到了结算那天，一美元换'+fmt(p.结算汇率)+'元人民币',[p.货物素材,p.结算素材,p.应付万美元,p.结算汇率],null,{surface:'ink'}),
+ measured('macro-exposure','两次折算放在一起，看看人民币支出变了多少',[p.到港素材,p.结算素材,p.应付万美元,p.签约汇率,p.结算汇率],null,{hero:true})
+])
+format('h-valuation','市场 · 一家公司三种倍数','每股价格与总股本只填一次。总市值联动 PE、PB、PS，股本为亿股，报表金额为亿元。',{
+ 行情素材:'街景',盈利素材:'笔记',资产素材:'工厂',业务素材:'商品',股价元:26,总股本亿股:8,滚动归母利润:16,普通股净资产:130,滚动收入:104
+},p=>{
+ const cap=precise(p.股价元*p.总股本亿股)
+ return [
+  measured('market-cap','每股'+fmt(p.股价元)+'元，总股本'+fmt(p.总股本亿股)+'亿股',[p.行情素材,p.股价元,p.总股本亿股]),
+  measured('market-pe','用市值除以过去十二个月的归母利润'+fmt(p.滚动归母利润)+'亿',[p.盈利素材,cap,p.滚动归母利润],'亿元'),
+  measured('market-pb','再换成账面普通股净资产'+fmt(p.普通股净资产)+'亿',[p.资产素材,cap,p.普通股净资产],'亿元',{surface:'paper'}),
+  measured('market-ps','最后对照过去十二个月'+fmt(p.滚动收入)+'亿收入',[p.业务素材,cap,p.滚动收入],'亿元',{hero:true})
+ ]
+})
+format('h-people','事件 · 一个人的转折','把人物、一次抉择和后来进展串起来。姓名与两个备选方案同步改动，选中序号为 1 或 2。',{
+ 人物素材:'笔记',事业素材:'街景',备选素材:'仓库',讲话素材:'书桌',后续素材:'烘焙',姓名:'周岚',原身份:'质检员',新角色:'烘焙店主',
+ 方案一:'再开门店',方案二:'先建仓库',选中序号:2,讲话场合:'经营会',原话:'先把供货稳住',后续行动:'自建仓库',最新进展:'供货恢复'
+},p=>[
+ measured('story-founder',p.姓名+'从'+p.原身份+'变成了'+p.新角色,[p.人物素材,p.事业素材,p.姓名,p.原身份,p.新角色]),
+ measured('story-choice','是'+p.方案一+'，还是'+p.方案二+'？',[p.事业素材,p.备选素材,p.方案一,p.方案二,p.选中序号]),
+ measured('story-quote',p.姓名+'在'+p.讲话场合+'上说，'+p.原话,[p.讲话素材,p.姓名,p.讲话场合,p.原话]),
+ measured('story-incident','后来，'+p.后续行动+'，最新进展是'+p.最新进展,
+  [p.人物素材,p.选中序号===1?p.事业素材:p.备选素材,p.后续素材,p.新角色,p.后续行动,p.最新进展],null,{hero:true})
+])
+format('h-computecost','算力 · 从机架到租卡账单','按相同配置计算加速卡数量、总卡时及租卡费用。机架与机器的画面在三个镜头中复用。',{
+ 机房素材:'仓库',设备素材:'工厂',任务素材:'书桌',账单素材:'卡片',机架数:4,每架服务器:8,每台卡数:8,每卡用时:6,每卡时价:12
+},p=>{
+ const count=p.机架数*p.每架服务器*p.每台卡数
+ const hours=precise(count*p.每卡用时)
+ return [
+  measured('tech-cluster',fmt(p.机架数)+'组机架，每架'+fmt(p.每架服务器)+'台，每台'+fmt(p.每台卡数)+'张卡',[p.机房素材,p.设备素材,p.机架数,p.每架服务器,p.每台卡数]),
+  measured('tech-gpu',fmt(count)+'张卡同时用'+fmt(p.每卡用时)+'小时',[p.设备素材,p.任务素材,count,p.每卡用时],null,{surface:'open'}),
+  hPause('按统一费率，只算租卡这一项'),
+  measured('tech-rental',fmt(hours)+'卡时，每卡时'+fmt(p.每卡时价)+'元',[p.账单素材,hours,p.每卡时价],null,{hero:true})
+ ]
+})
+
 function expand(key,values){
  if(!Object.hasOwn(formats,key))throw Error('请运行 catalog formats 查看财经组合')
  const f=formats[key]

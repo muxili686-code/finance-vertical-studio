@@ -1,0 +1,21 @@
+{
+  "scene": "rv-h-tech-gpu",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      "书桌",
+      64,
+      36
+    ]
+  ],
+  "says": "六十四张卡同时跑了三十六小时，合计两千三百零四卡时",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

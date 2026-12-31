@@ -1,0 +1,22 @@
+{
+  "scene": "rv-h-report-fcf",
+  "title": "",
+  "data": [
+    [
+      "工厂",
+      "码头",
+      8.2,
+      5.9
+    ]
+  ],
+  "says": "经营带来八点二亿现金，资本支出五点九亿，还剩二点三亿",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654,
+  "unit": "亿元"
+}

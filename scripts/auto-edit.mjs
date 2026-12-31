@@ -1,6 +1,7 @@
 // Deterministic presenter-first selection. Director annotations can ask for
 // a role on a caption; all displayed claims still come from the transcript.
 import {R} from './components.mjs'
+import {arc,literalPair,financialMedia,pairProblem} from './director-pro.mjs'
 import {stockScope,needsOriginal} from './stock-brief.mjs'
 import {mediaRule,usedMedia} from './materials.mjs'
 import {alignCalculation} from './spoken.mjs'
@@ -108,7 +109,7 @@ function stagePair(s,title,data,one,two){
 }
 
 const contribution=/^(每[月周年](?:固定)?(?:拿出|存下|投入|用))?(工资|收入|薪水|本金|预算|销售额)的(\d+(?:\.\d+)?[%％])(?:来?(?:买|购买|用于|投入|投资|存入)[\u4e00-\u9fff]{2,8})?$/u
-const returnRate=/^((?:年化|年|月|实际)?(?:收益率|利率|回报率|转化率|复购率|毛利率|净利率|储蓄率|占比))((?:大概|大约|约)?(?:为|是|在)?(\d+(?:\.\d+)?[%％])(?:左右|上下)?)$/u
+const returnRate=/^((?:年化|年|月|实际)?(?:收益率|年化收益|利率|回报率|转化率|复购率|毛利率|净利率|储蓄率|占比))((?:大概|大约|约)?(?:为|是|在)?(\d+(?:\.\d+)?[%％])(?:左右|上下)?)$/u
 function pairedRates(s){
  if(s.units.length<2)return
  const last=s.units.at(-1),prior=s.units.slice(0,-1)
@@ -120,7 +121,7 @@ function pairedRates(s){
   return stagePair(s,'两项指标',[[other[1],other[2]],[b[1],b[2]]],
    positionOf(prior,other[3]),positionOf([last],b[3]))
  const a=first.match(contribution)
- if(!a?.[1]||!/收益率|利率|回报率/.test(b[1])||!short(a[2]+'的'+a[3],10))return
+ if(!a?.[1]||!/收益率|年化收益|利率|回报率/.test(b[1])||!short(a[2]+'的'+a[3],10))return
  return stagePair(s,'投入与回报',[[a[1],a[2]+'的'+a[3]],[b[1],b[2]]],
   positionOf(prior,a[3]),positionOf([last],b[3]))
 }
@@ -172,12 +173,21 @@ function spokenDetail(s){
   if(keyword)return highlight(s,'verdict',keyword[0],last.text)
  }
 }
-function visual(s){
+function visual(s,program,next){
+ if(s.safe&&R.catalog[s.selected?.scene]?.analysis)return s.selected
  if(!s.safe||s.role==='hold'||s.role==='turn')return null
  if(s.locked){
   if(!s.selected||s.selected.scene==='rv-h-pause')return null
   const aligned=alignCalculation(s,{...s.selected,says:clipped(s.line)})
   if(!aligned)s.caution='核对金额、增减方向、单位与结果停留时间，已保留原话'
+  if(aligned?.reads&&!(aligned.scene==='rv-h-receipt'&&s.selected.resultAt!=null)){
+   const asks=next&&(/毛利|差额|净额|现金差|资产负债率/.test(next.line)||['question','turn'].includes(next.role))
+   if((asks||program)&&['rv-cash','rv-gross','rv-debt'].includes(aligned.scene)){
+    const q=literalPair(s,aligned)
+    if(!q){s.caution='原话未明确给出可核对的结果，保留真人';return}
+    return q
+   }
+  }
   return aligned
  }
  if(s.role==='question'||s.units.some(b=>b.intent==='choice'))return question(s)
@@ -201,7 +211,7 @@ const assetsOf=(shot,assets)=>{
  const use=usedMedia([shot]),keys=[]
  for(const [kind,ids] of Object.entries(use))for(const key of ids){
   const file=assets?.[kind]?.[key]
-  keys.push(String(file?.file??file??(kind+'/'+key)).replaceAll('\\','/').toLowerCase())
+  keys.push(assets?.identities?.[kind]?.get(key)??String(file?.file??file??(kind+'/'+key)).replaceAll('\\','/').toLowerCase())
  }
  return keys.length?[...new Set(keys)]:[JSON.stringify(shot.data)]
 }
@@ -244,8 +254,15 @@ function layeredHit(s,options,memory){
  const both=/两边|两种|对比|一边|另一边|相比|分别|对照|一个是|另一个是/.test(s.line)
  const list=/从.{1,11}到|先.{1,14}再|然后|最后/.test(s.line)
  const timedFirst=a.at-s.t<.27
- const kind=c?list&&timedFirst?(memory.lastLayout==='rv-h-chain'?'passes':'chain'):'mosaic':
+ let kind=c?list&&timedFirst?(memory.lastLayout==='rv-h-chain'?'passes':'chain'):'mosaic':
   both||memory.lastLayout==='rv-h-stack'?'flanks':'stack'
+ const available=c?(list&&timedFirst?['chain','passes','mosaic']:['mosaic']):['stack','flanks']
+ if(memory.profile){
+  const eligible=available.filter(k=>!memory.profile.avoid.includes('rv-h-'+k))
+  if(!eligible.length)return
+  kind=eligible.find(k=>memory.profile.prefer.includes('rv-h-'+k)&&memory.lastLayout!=='rv-h-'+k)||
+   (eligible.includes(kind)?kind:eligible[0])
+ }
  const shortName=word=>/^[\u3400-\u9fffA-Za-z]{2,4}$/u.test(word)?word:''
  const shot={scene:'rv-h-'+kind,title:'',data:chosen.map(x=>[structuredClone(x.rule.shot.data[0][0]),shortName(x.word)]),
   cues:kind==='chain'||kind==='passes'?[rel(b),rel(c)]:[rel(a),rel(b)],says:clipped(s.line)}
@@ -266,11 +283,16 @@ function chooseMedia(s,pool,memory,index,pace){
    const at=wordIndex(line,word)
    if(at<0)continue
    const recent=rule.files.some(key=>s.t-(memory.lastSeen.get(key)??-Infinity)<pace.reuse)
+   if(memory.profile&&!rule.allowAdjacent&&rule.files.some(k=>memory.lastSeen.has(k)))continue
    if(!rule.allowAdjacent&&(index-memory.lastMedia===1||recent)){s.deferred='相邻插片或相同素材刚刚出现，回到讲者';continue}
    const doc=/quote|browser|doc|brief|pagepan|record/.test(rule.shot.scene)
    const timed=positionOf(s.units,s.line.replace(/\s+/g,'').slice(at,at+word.replace(/\s+/g,'').length))
    if(rule.stock&&(needsOriginal(s.line)||timed==null||!rule.stock.spots.some(p=>p.word===word&&timed>=p.at-.01&&timed<p.end)))continue
-   const score=word.length*6+(doc&&s.role==='evidence'?7:0)+(rule.custom?1:0)-rule.used*2-(rule.shot.scene===memory.lastLayout?1.1:0)
+   const preferred=memory.profile?.prefer.includes(rule.shot.scene)
+   const kind=memory.profile?.media
+   const balanced=kind==='mixed'?memory.photo>memory.movie:kind==='video'
+   const tilt=memory.profile&&balanced===!!R.mediaRefs(rule.shot).length?2:0
+   const score=word.length*6+(preferred?5:0)+tilt+(doc&&s.role==='evidence'?7:0)+(rule.custom?1:0)-rule.used*2-(rule.shot.scene===memory.lastLayout?1.1:0)
    options.push({rule,word,score,at:timed??s.t,exact:timed!=null,pos:at,length:word.replace(/\s+/g,'').length})
   }
  }
@@ -325,11 +347,16 @@ function chooseMedia(s,pool,memory,index,pace){
 const strengths={breakeven:99,receipt:97,installments:95,prepaid:87,backlog:89,renewal:90,commission:88,coverage:90,volume:92,unit:81,rate:86,change:82,term:88,share:85,cash:88,contrast:84,verdict:67,question:41,figure:71}
 function weight(s,p,hit){
  if(!p||p.scene==='rv-h-pause')return 0
+ if(hit?.finance)return 106
  if(p.scene==='rv-h-figure'&&p.title==='占比'&&!s.mark)return 0
  const base=p.scene==='rv-numberpair'&&p.spoken?79:strengths[p.scene.slice(5)]??(hit?44:84)
  return base+(s.replyTo?14:0)+(s.role==='answer'?11:0)+(s.mark?7:0)
 }
 function explanation(s,p,hit){
+ if(s.skip||s.caution)return s.skip||s.caution
+ if(s.matched==='quoted')return '按原话呈现经过，等说到选择或进展再揭晓'
+ if(s.matched&&p?.surface==='type')return '输入和结论均已核对，按原话逐项揭晓'
+ if(hit?.finance)return '按已核对的原话位置展示输入与结论'
  if(s.mark==='hold')return '按提示只留真人和原声'
  if(s.role==='turn')return '停下图解，留出转折和表情'
  if(!s.safe)return '有转写疑点、否定或跨句限制，保留完整原话'
@@ -373,21 +400,38 @@ function limitDecorations(rows,pace){
   run++;previous=p.scene;lastWord=p.title
  }
 }
-export function direct(time,direction,{doubt=[],warnings=[],profile=null,rules=[],assets={}}={}){
- const pool=choices(rules,assets)
+export function direct(time,direction,{doubt=[],warnings=[],profile=null,rules=[],assets={},reserve=null}={}){
+ const program=direction.profile
+ const pool=choices(rules,assets).filter(q=>!program||q.custom||program.media!=='none'&&!program.avoid.includes(q.shot.scene))
+ if(program&&assets.identities?.host){
+  for(const q of pool)if(q.files.includes(assets.identities.host))q.max=0
+  if(pool.some(q=>q.max===0))warnings.push('已略过与主片内容相同的候选插片。')
+ }
  const originals=pool.filter(q=>q.custom&&['rv-h-newsroom','rv-h-headlines','rv-h-quote','rv-h-tear'].includes(q.shot.scene))
  const readTogether=new Set()
  if(originals.length)for(const b of time.beats){
   if(originals.some(q=>q.when.some(word=>wordIndex(b.text.toLowerCase().replace(/\s+/g,''),word)>=0)))readTogether.add(b.id)
  }
- const pace=paces[direction.pace],passages=readStory(time,direction,doubt,warnings,profile,readTogether)
- const memory={mediaMode:direction.mediaMode,lastMedia:-2,lastLayout:'',lastSeen:new Map()}
+ const pace=paces[direction.pace],passages=readStory(time,direction,doubt,warnings,profile,readTogether,reserve)
+ const memory={profile:program,photo:0,movie:0,mediaMode:direction.mediaMode,lastMedia:-2,lastLayout:'',lastSeen:new Map()}
  const rows=passages.map((s,i)=>{
-  let p=visual(s)
-  const hit=p?null:chooseMedia(s,pool,memory,i,pace)
+  let p=visual(s,program,passages[i+1])
+  const attached=R.catalog[p?.scene]?.analysis
+  let hit=attached?financialMedia(s,p,pool,memory,program)||
+   (p.surface!=='type'?{asset:p,word:s.line.slice(0,32),at:s.t,finance:true,rules:[]}:null):
+   p?null:chooseMedia(s,pool,memory,i,pace)
   if(!p&&!hit&&s.safe&&!s.locked&&!['hold','turn','question','evidence','action'].includes(s.role))p=spokenDetail(s)
+  const mismatch=pairProblem(s,p)
+  if(mismatch){s.caution=mismatch;p=null}
+  const selected=hit?.asset||p
+  if(program?.avoid.includes(selected?.scene)&&!hit?.rule?.custom&&(!attached||s.matched)){
+   p=null;hit=null;s.skip='按栏目偏好保留讲者'
+  }
+  if(s.caution)warnings.push('第 '+(i+1)+' 镜 '+s.caution)
   if(hit){
    p=hit.asset
+   const refs=usedMedia([p])
+   memory.movie+=refs.clips.size;memory.photo+=refs.images.size
    memory.lastMedia=i;memory.lastLayout=p.scene
    for(const rule of hit.rules||[hit.rule]){
     rule.used++
@@ -403,13 +447,14 @@ export function direct(time,direction,{doubt=[],warnings=[],profile=null,rules=[
   const {s,hit}=row,p=row.p??quiet(s)
   const b=s.units[0]
   if(b.offset)(captionBreaks[b.id]??=[]).push([b.offset,s.t])
+  for(const [id,offset,clock] of s.splits||[])(captionBreaks[id]??=[]).push([offset,clock])
   if(hit?.split&&s.units.length===1){
    const offset=b.text.lastIndexOf(hit.split.rest)
    if(offset>0)(captionBreaks[b.id]??=[]).push([b.offset+offset,round(s.t+p.returnAt*s.d)])
   }
   delete p.hero
   if(i)p.start=s.t
-  if(p.scene==='rv-h-pause'&&['turn','question'].includes(s.role)&&s.safe&&s.d>=1.15&&s.d<=6.5&&s.t-lastPush>6){
+  if(program?.push!==false&&p.scene==='rv-h-pause'&&['turn','question'].includes(s.role)&&s.safe&&s.d>=1.15&&s.d<=6.5&&s.t-lastPush>6){
    p.push=s.role==='turn' ? .058 : .035
    lastPush=s.t
   }
@@ -418,7 +463,7 @@ export function direct(time,direction,{doubt=[],warnings=[],profile=null,rules=[
   if(score>best){best=score;hero=i}
   if(hit)insertions.push({n:i+1,word:hit.word,...(hit.details?{items:hit.details}:{}),scene:p.scene,clips:R.mediaRefs(p).map(x=>x.clip)})
   shots.push(p)
-  const needsReview=!s.safe||!!s.caution||s.locked&&(!s.selected||s.selected.scene==='rv-h-pause')
+  const needsReview=!s.skip&&(!s.safe||!!s.caution||s.locked&&(!s.selected||s.selected.scene==='rv-h-pause'))
   const effect=p.push?'推近':hit?'配图视频':p.scene==='rv-h-pause'?'原景':'图解'
   const advice=p.scene==='rv-h-pause'?suggestion(s):p.scene==='rv-h-figure'&&p.title==='占比'?'核对群体、分母和口播依据，修辞性数字可用 hold 保留真人':null
   const paired=['rv-numberpair','rv-h-contrast'].includes(p.scene)
@@ -427,6 +472,7 @@ export function direct(time,direction,{doubt=[],warnings=[],profile=null,rules=[
   log.push({n:i+1,from:s.t,to:round(s.t+s.d),scene:p.scene,role:s.role,label:roles[s.role],view:effect,
    sentences:s.units.map(b=>sentenceLog(b,roles)),...(advice?{advice}:{}),
    ...(onsets?{onsets}:{}),
+   ...(R.catalog[p.scene]?.analysis?{reads:[...p.cues,...(p.factAt!=null?[p.factAt]:[])].map(k=>round(s.t+k*s.d)),resultAt:round(s.t+p.thirdAt*s.d),calculation:s.matched||'specified'}:{}),
    beatIds:[...new Set(s.units.map(b=>b.id))],text:s.line,reason:row.note,rate:s.rate,rest:s.gap,acoustic:s.byVoice,
    ...(p.reads?{reads:p.reads.slice(0,-1).map(k=>round(s.t+k*s.d)),resultAt:round(s.t+p.reads.at(-1)*s.d)}:{}),
    ...(s.mark?{marked:true}:{}),...(s.replyTo?{replyTo:s.replyTo}:{}),
@@ -445,5 +491,6 @@ export function direct(time,direction,{doubt=[],warnings=[],profile=null,rules=[
   hero:hero==null?null:hero+1,marked:direction.marks.size,shots:shots.length,
   camera:log.filter(r=>['原景','推近'].includes(r.view)).length,media:insertions.length,
   graphics:log.filter(r=>r.view==='图解').length,review:log.filter(r=>r.review).map(r=>r.n)}
- return {shots,insertions,captionBreaks,direction:{stats,log}}
+ const story=program?arc(log,shots):null
+ return {shots,insertions,captionBreaks,direction:{stats,log,...(story?{story}:{})}}
 }

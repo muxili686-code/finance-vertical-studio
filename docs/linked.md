@@ -1,5 +1,7 @@
 # 联动选题工作台
 
+[高级财经](analysis.md) 下的七个选题分别是门店客流、收入与现金、一轮融资、进口结算、市值倍数、人物转折和算力账单。各有四镜。可从 [估值](../vertical.html#format=h-valuation) 开始。
+
 需要做同一类节目的第二期时，在项目根目录打开 [vertical.html](../vertical.html)，点「联动选题」。也可以点「导入配置」，选择 `Finance-Templates/formats/` 里的任一份 JSON。工作台在本机运行，GitHub 网页只供查看代码。Agent 无需打开工作台就能直接读写同一份数据。
 
 ## 多素材和实拍拆数

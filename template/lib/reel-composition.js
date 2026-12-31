@@ -67,7 +67,7 @@ R.validateComposition=p=>{
  }
  if(p.thirdAt!=null)must((id==='mosaic'||spec.finance)&&Number.isFinite(p.thirdAt)&&p.thirdAt>0&&p.thirdAt<1,'第三拍限一主两辅、实拍拆数镜头使用，范围 0–1')
  if(!p.cues?.some?.(x=>typeof x==='string'))R.compositionCues(p)
- return spec.finance?R.filmCompute(p):null
+ return spec.advanced?R.analysisCompute(p):spec.finance?R.filmCompute(p):null
 }
 R.compositionCues=(p,ctx)=>{
  const c=layouts[p.scene],def=R.catalog[p.scene].example
@@ -75,6 +75,7 @@ R.compositionCues=(p,ctx)=>{
  if(c.id==='mosaic'||c.finance){
   const last=p.thirdAt??def.thirdAt
   must(last>b&&last<1,'第三个素材或结果须在第二个落点之后、镜尾之前入场')
+  if(c.advanced)R.analysisBeats(p,[a,b,last])
   return [a,b,last]
  }
  if(c.id==='iris')return [0,a]
@@ -83,7 +84,7 @@ R.compositionCues=(p,ctx)=>{
 }
 // All foreground rectangles include the border. Keep the main information
 // left of the platform buttons and leave the caption band at y=1474 clear.
-const edgeL=68,edgeR=940,bottom=1424,span=edgeR-edgeL
+const edgeL=68,edgeR=940,span=edgeR-edgeL
 function project(sp,zoom){
  if(!sp)return {l:325,r:733,t:130,b:822,moving:false,known:false}
  const frame=R.presenterFrame(sp,zoom)
@@ -103,13 +104,14 @@ function project(sp,zoom){
 }
 R.compositionPlan=(p,sp,ctx)=>{
  const spec=layouts[p.scene],place=p.place??'auto'
+ const bottom=ctx?.program?1284:1424
  const face=project(sp,p.zoom),id=spec.id
  const widthL=face.l-edgeL-38,widthR=edgeR-face.r-38
  const auto=spec.finance&&!['filmledger','burn','race','storeday'].includes(id)||widthL>=widthR?'left':'right'
  const side=place==='left'||place==='right'?place:auto
  const sideSpace=side==='left'?widthL:widthR
  const wide=cap(sp?.aspects?.[0]||1.5,.3,4)
- const start=Math.max(762,face.b+54),h=Math.min(596,bottom-start)
+ const start=Math.max(762,face.b+(ctx?.program&&spec.advanced?44:54)),h=Math.min(596,bottom-start)
  // If a note would land under the speaker's hair, use complete photos instead.
  const wingLabelFits=id!=='wings'||p.data.every(([,note],i)=>{
   const left=(side==='left')===(i===0)
@@ -156,28 +158,30 @@ R.compositionPlan=(p,sp,ctx)=>{
    box(1,0,0,1080,1920,0,'wide')
   }else if(id==='twin'){
    box(0,0,0,1080,966,0,'wide')
-   for(let i=0;i<2;i++)box(i+1,edgeL+i*445,1001,427,403,0,'crop')
+   for(let i=0;i<2;i++)box(i+1,edgeL+i*445,bottom-423,427,403,0,'crop')
   }else if(id==='diptych'){
    box(0,0,0,1080,886,0,'wide')
    box(1,0,764,1080,1156,0,'wide')
   }else{
    box(0,0,0,1080,1920,0,'wide')
-   item(1,8,824,515,473,-3.7)
-   item(2,438,958,421,438,4.7)
+   item(1,8,bottom-600,515,473,-3.7)
+   item(2,438,bottom-466,421,438,4.7)
   }
   return plan
  }
  if(pattern==='float'&&shoulder&&sideSpace>=314&&(wide<1.06||sideSpace>438||place!=='auto')){
   plan.zone='shoulder'
   const w=cap(sideSpace-10,298,478),size=cap(w/wide,340,615)
-  item(0,0,cap(face.b-size*.63,216,1366-size),w,size,0)
+  item(0,0,cap(face.b-size*.63,216,bottom-58-size),w,size,0)
   return plan
  }
  if(h<252){
   plan.zone='clear'
   return plan
  }
- if(spec.finance){
+ if(spec.advanced){
+  R.analysisRegions(p,plan,{item,box,h,span,bottom,edgeL})
+ }else if(spec.finance){
   R.filmRegions(id,{box,item,h,span,bottom,edgeL})
  }else if(pattern==='headlines'){
   const hh=Math.min(223,(h-22)/2)

@@ -1,0 +1,20 @@
+{
+  "scene": "rv-h-biz-arpu",
+  "title": "",
+  "data": [
+    [
+      "书桌",
+      72,
+      6
+    ]
+  ],
+  "says": "这个月收入七十二万，六万名活跃用户，摊下来十二元",
+  "cues": [
+    0.054,
+    0.365
+  ],
+  "place": "auto",
+  "edge": "film",
+  "surface": "auto",
+  "thirdAt": 0.654
+}

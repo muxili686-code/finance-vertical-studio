@@ -24,3 +24,20 @@ html,body{margin:0;background:#000;overflow:hidden}
 #stage .v-root:has(.rv-feature) .v-brandpill{top:1650px}
 #stage:has(.rv-feature) .sub,#stage.studio-blend:has(.rv-feature) .sub{top:1163px;left:40px;right:70px;font-size:55px;white-space:nowrap;line-height:1.24;letter-spacing:.5px}
 #stage.studio-blend .sub .lat{color:var(--topic);font-style:normal;font-weight:800}
+
+/* 1080 × 1920 professional presenter. Use one baseline and one mark.
+   The source switch omits the entire bottom plate for pre-branded takes. */
+#stage.director-pro .v-root :is(.v-brandpill,.v-seam,.v-bar){display:none!important}
+#stage.director-pro .program-floor{position:absolute;z-index:4000;inset:1574px 0 0;background:#030303;pointer-events:none}
+#stage.director-pro .program-rule{display:flex;align-items:center;gap:30px;padding:37px 66px 0;justify-content:center}
+#stage.director-pro .program-rule::before,#stage.director-pro .program-rule::after{content:"";display:block;flex:1;height:2px;background:linear-gradient(90deg,#94713733,#efcd7d)}
+#stage.director-pro .program-rule::after{transform:scaleX(-1)}
+#stage.director-pro .program-rule.plain{padding:0;gap:0;opacity:.66}
+#stage.director-pro .program-sign{border:1px solid #fff0b8;border-radius:3px;background:linear-gradient(105deg,#c9984f,#fce6a7 42%,#e8bd68 91%);letter-spacing:2px;color:#1a160f;font:850 48px/1.38 Mi,"Noto Sans SC","Microsoft YaHei",sans-serif;white-space:nowrap;text-align:center;padding:6px 34px 9px}
+#stage.director-pro.studio-blend:is(:has(.rv-presenter),:has(.rv-feature),:has(.rv-duo),.director-pro) .sub{
+ position:absolute;left:48px!important;right:48px!important;top:1322px!important;text-align:center;color:#fff;white-space:nowrap;
+ font-size:62px;line-height:1.23!important;letter-spacing:1px!important;z-index:3900;transform-origin:center;
+ text-shadow:0 4px 12px #000c!important;-webkit-text-stroke:5px #111820;paint-order:stroke fill
+}
+#stage.director-pro.studio-blend .sub .lat{font-family:Mont,Mi,sans-serif;color:var(--column-accent);font-weight:800;font-variant-numeric:tabular-nums}
+#stage.director-pro .v-hbox.ring{border-radius:50%;outline:3px solid #f3db9b;outline-offset:1px;box-shadow:0 6px 27px #0912176e}
