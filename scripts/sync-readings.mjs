@@ -12,10 +12,13 @@ function readingToken({text,at}){
  const value=amount(m[3])*(/[-负−]/.test(m[1])?-1:1)
  return {value,unit:m[2]?'%':m[4].replace('％','%').replace(/^个(小时|亿)/,'$1'),at}
 }
+// An abbreviated spoken scale is valid only against the very same scale
+// explicitly denominated in yuan. Never infer a currency from an abbreviation.
+function sameUnit(spoken,declared){
+ return spoken===declared||/^(万|亿|万亿)$/.test(spoken)&&spoken+'元'===declared
+}
 function compatible(x,y){
- if(typeof y.value!=='number'||!Number.isFinite(x.value)||R.fmt(x.value)!==R.fmt(y.value))return false
- // An abbreviated scale is accepted only in a format that declares it.
- return x.unit===y.unit||/^(万|亿|万亿)$/.test(x.unit)&&x.unit+'元'===y.unit
+ return typeof y.value==='number'&&Number.isFinite(x.value)&&R.fmt(x.value)===R.fmt(y.value)&&sameUnit(x.unit,y.unit)
 }
 
 // Reuse the planner's strict grammar before scanning isolated numbers.
@@ -26,7 +29,7 @@ function labelled(p,rows,refs){
  if(!read)return null
  const d=R.catalog[p.scene],values=p.data[0].slice(d.composition.slots)
  const actual=refs.at(-1).value
- if(read.unit!==(p.unit||'')||read.values.some((x,k)=>x!==values[k])||
+ if(!sameUnit(read.unit,p.unit||'')||read.values.some((x,k)=>x!==values[k])||
     R.fmt(actual)!==R.fmt(read.answer)||(read.answer===0&&Math.abs(actual)>1e-10))return refs.map(()=>null)
  // parseReading offsets skip whitespace. Retain the original SRT/ASR clock.
  const clock=[]
