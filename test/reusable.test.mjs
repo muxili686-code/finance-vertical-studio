@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import {catalog,detail,counts,compile,example,recipe,expand,editable} from '../agent.mjs'
+import {spawnSync} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
+import {catalog,detail,counts,compile,example,taskExample,recipe,expand,editable} from '../agent.mjs'
 import {R} from '../scripts/components.mjs'
 import {track,timer} from '../scripts/xy-track.mjs'
 import {parseSrt} from '../scripts/timing.mjs'
@@ -14,6 +16,80 @@ import {createServer} from 'node:http'
 import {randomInt} from 'node:crypto'
 import {listenForRender} from '../scripts/render-port.mjs'
 import {exportTemplates} from '../scripts/export-templates.mjs'
+
+test('task examples cover every scene, layer, recipe and format without changing legacy defaults',async()=>{
+ let total=0
+ for(const type of ['scenes','layers','recipes','formats'])for(const {id} of catalog(type)){
+  const task=taskExample(id,type)
+  const plan=await compile(task)
+  assert.ok(plan.shots.length>0,id)
+  if(['scenes','layers'].includes(type)){
+   assert.equal(task.director,'pro')
+   assert.equal(plan.schedule.cues.length,0)
+   assert.deepEqual(detail(id,type).job,task)
+   const p=task.shots[0]
+   assert.equal(p.source,undefined)
+   assert.equal(p.showSource,undefined)
+   if(type==='scenes')assert.equal(p.scene,id)
+   else assert.equal(p._layers[0].kind,id)
+  }
+  total++
+ }
+ assert.equal(total,566)
+ assert.deepEqual(taskExample(),recipe('coffee'))
+ assert.deepEqual(taskExample('compare'),recipe('compare'))
+ assert.equal(taskExample('compare','layers').shots[0]._layers[0].kind,'compare')
+ assert.deepEqual(taskExample('cashflow'),detail('cashflow','formats').example)
+ assert.throws(()=>taskExample('rv_key','sounds'),/可执行/)
+ assert.throws(()=>taskExample('toString'),/未找到/)
+ assert.throws(()=>taskExample('rv-ask','scenes','type'),/财经图解/)
+ assert.throws(()=>taskExample('coffee','recipes','type'),/财经图解/)
+ assert.throws(()=>taskExample('rv-h-report-gross','scenes','anything'),/衬底/)
+})
+test('advanced task examples switch surfaces and never leak edits into the catalogue',async()=>{
+ let n=0
+ for(const {id} of catalog('scenes')){
+  const record=detail(id,'scenes')
+  if(!record.analysis)continue
+  const shot=record.job.shots[0]
+  assert.deepEqual(shot.data,record.namedExample.data)
+  const job=taskExample(id,'scenes','type')
+  for(const slot of record.media.slots)assert.equal(job.shots[0].data[slot],null)
+  const plan=await compile(job)
+  assert.deepEqual(R.analysisRead(plan.shots[0]),record.reading)
+  assert.equal(plan.shots[0].surface,'type')
+  shot.data[record.media.slots[0]]=null
+  assert.notEqual(shot.data[record.media.slots[0]],record.namedExample.data[record.media.slots[0]])
+  for(const surface of ['paper','open','ink','auto']){
+   const pic=taskExample(id,undefined,surface).shots[0]
+   assert.equal(pic.surface,surface)
+   assert.deepEqual(pic.data,record.namedExample.data)
+  }
+  n++
+ }
+ assert.equal(n,115)
+})
+test('CLI exports reusable jobs by ID and preserves a previous file',t=>{
+ const base=fs.mkdtempSync(path.join(os.tmpdir(),'vertical-scenes-'))
+ t.after(()=>fs.rmSync(base,{recursive:true,force:true}))
+ const script=fileURLToPath(new URL('../agent.mjs',import.meta.url))
+ const run=(...args)=>{
+  const r=spawnSync(process.execPath,[script,...args],{cwd:base,encoding:'utf8',windowsHide:true})
+  const out=JSON.parse(r.stdout)
+  assert.equal(r.status,out.ok===false?1:0,r.stderr)
+  return out
+ }
+ const id='rv-h-report-gross',file='毛利率.private.json'
+ const saved=run('example',id,'--surface','type','--out',file)
+ const read=()=>JSON.parse(fs.readFileSync(path.join(base,file),'utf8'))
+ assert.equal(saved.saved,path.join(base,file))
+ assert.deepEqual(read(),taskExample(id,'scenes','type'))
+ assert.equal(run('example','rv-h-market-pe','--out',file).ok,false)
+ assert.deepEqual(read(),run('show',id,'scenes','--surface','type').job)
+ assert.equal(run('validate',file).shots[0].scene,id)
+ assert.equal(run('example','compare','layers').shots[0]._layers[0].kind,'compare')
+ assert.equal(run('validate',file,'--surface','type').ok,false)
+})
 
 test('exported task library preflights every job, keeps editable layers and refuses overwrites',async t=>{
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'vertical-json-'))

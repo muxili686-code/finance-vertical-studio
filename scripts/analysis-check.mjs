@@ -71,6 +71,15 @@ try{
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,k)
   }
  }
+ await go('rv-h-story-tenure')
+ await label('上任年份').fill('1998')
+ await label('交接年份').fill('2026')
+ await seek(933)
+ const years=await page.locator('#stage').innerText()
+ assert.match(years,/1998年/)
+ assert.match(years,/2026年/)
+ assert.match(years,/28年/)
+ assert.doesNotMatch(years,/1,998|2,026/)
  const report=await page.evaluate(async()=>{
   await document.fonts.ready
   const R=globalThis.Reels,probe=document.createElement('div'),issues=[]

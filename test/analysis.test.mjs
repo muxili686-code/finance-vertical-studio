@@ -16,6 +16,23 @@ const change=(id,values)=>{
 const result=(id,...values)=>R.validate(change(id,values))[1]
 const stamp=s=>new Date(Math.round(s*1000)).toISOString().slice(11,23).replace('.',',')
 const srt=(lines,d=6.6)=>lines.map((line,i)=>(i+1)+'\n'+stamp(d*i)+' --> '+stamp(d*(i+1))+'\n'+line).join('\n\n')
+test('calendar years stay ungrouped in cards, spoken readings and the agent summary',async()=>{
+ const scene='story-tenure'
+ const p=change(scene,[1998,2026])
+ const read=R.analysisRead(p)
+ assert.deepEqual(read.facts.map(v=>v.text),['1998年','2026年'])
+ assert.equal(read.result.text,'28年')
+ assert.ok(!/1,998|2,026/.test(R.render(p,.92,{transparent:true})))
+ const record=detail('rv-h-'+scene,'scenes')
+ assert.deepEqual(record.reading.facts.map(v=>v.text),['2013年','2025年'])
+ const named=R.namedAnalysis(p)
+ const job=await compile(named)
+ assert.deepEqual(summary(job).shots[0].reading.facts.map(v=>v.text),['1998年','2026年'])
+ assert.equal(R.analysisRead(change('report-gross',[12000,6000])).facts[0].text,'12,000万元')
+ assert.equal(R.analysisRead(change(scene,[1000,9999])).result.text,'8,999年')
+ assert.throws(()=>R.validate(change(scene,[2026,2025])),/年份/)
+ assert.throws(()=>R.validate(change(scene,[996,2025])),/年份/)
+})
 const expected={
  biz:'60% 12.5% 55% 30元 40元 3.75个月 30% 9% 12元 110% 80% 70% +40% 9.1万元 89家',
  report:'35% 13% −2.3个百分点 108万元 10% 205万元 2.3亿元 70% 2亿元 24亿元 1.9倍 1.2倍 40天 60天 25天 5倍 0.8元 19.2% +20% +20%',
@@ -136,9 +153,39 @@ test('101 all-numeric definitions round-trip through the closed phrase grammar',
   assert.equal(R.validate(q)[1],out)
   if(d.analysis.shown===3)assert.ok(q.factAt>q.cues[1]&&q.factAt<q.thirdAt)
   assert.equal(plan.shots[0].says,phrase)
+  // A fixed edit should recognize exactly the same numbers as the original
+  // plan, including unitless indices, time horizons and computed API costs.
+  const fixed=await compile({director:'pro',srtText:srt([phrase],9.6),shots:plan.shots})
+  const link=fixed.time.readingLinks?.[0]
+  assert.ok(link?.complete&&!link.early,p.scene)
+  assert.ok(link.items.every(x=>Math.abs(x.at-x.spoken)<.001),p.scene)
+  assert.deepEqual(fixed.shots[0].cues,q.cues)
   n++
  }
  assert.equal(n,101)
+})
+test('labelled timing preserves clocks across rows and cannot bless wrong scales, factors or answers',async()=>{
+ const p=get('tech-latency')
+ const rows=['传输 80毫秒，','排队150毫秒，','首次处理210毫秒，','首词元延迟440毫秒。']
+ const job={director:'pro',shots:[p],srtText:srt(rows,2)}
+ const base=await compile(job)
+ const {id,text}=base.time.beats[0]
+ const manual=await compile({...job,characterStarts:{[id]:{text,times:text.split('').map((_,i)=>i<text.indexOf('8')?i*.08:1.11)}}})
+ const link=manual.time.readingLinks[0]
+ assert.ok(link.complete&&link.early)
+ assert.equal(link.items[0].spoken,1.11)
+ assert.equal(link.items[1].spoken,2.5)
+ assert.match(manual.warnings.join(''),/早于字幕/)
+ const tried=async(id,lines)=>{
+  const c=await compile({director:'pro',shots:[get(id)],srtText:srt([lines],8)})
+  const mark=c.time.readingLinks?.[0]
+  assert.equal(mark?.complete,false,id)
+  assert.match(c.warnings.join(''),/未能逐项对应/)
+ }
+ await tried('report-gross','营业收入800元，营业成本520元，毛利率35%。')
+ await tried('tech-latency','传输80毫秒，排队150毫秒，首次处理210毫秒，首词元延迟441毫秒。')
+ await tried('tech-latency','传输80秒，排队150毫秒，首次处理210毫秒，首词元延迟440毫秒。')
+ await tried('tech-tokens','输入百万词元3，输入单价2元，输出百万词元0.5，输出单价18元，调用合计15元。')
 })
 test('named shots, Chinese values and exact timestamped anchors keep the surrounding edit intact',async()=>{
  const phrase='营业收入八百万元，营业成本五百二十万元，毛利率百分之三十五。'

@@ -109,7 +109,7 @@ function inspect(p){
   must(family.test(p.unit),'金额、股数、数量或点位请与组件的计量口径保持一致')
  }else must(p.unit==null,'此镜头已在字段中指定单位，不可单独修改')
  const values=p.data[0].slice(entry.slots)
- const facts=inputs.map(({name,kind,unit,rule,limit},k)=>{
+ const facts=inputs.map(({name,kind,unit,rule,limit,calendarYear},k)=>{
   const x=values[k]
   if(kind==='t')plain(x,limit)
   else if(kind==='d')calendarDate(x)
@@ -118,7 +118,8 @@ function inspect(p){
    must(Number.isInteger(x)||Math.abs(x-Number(x.toFixed(4)))<1e-9,name+' 最多保留四位小数')
   }
   const u=suffix(unit,p)
-  return {name,value:x,unit:u,text:display(x,u)}
+  // A calendar year is a label. A duration also uses 年 but remains a quantity.
+  return {name,value:x,unit:u,text:calendarYear?String(x)+u:display(x,u)}
  })
  const value=entry.fn(values)
  const u=suffix(measure.unit,p)

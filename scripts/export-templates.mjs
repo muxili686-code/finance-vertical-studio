@@ -3,23 +3,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
 import {pathToFileURL} from 'node:url'
-import {catalog,detail} from './components.mjs'
+import {catalog,detail,portableShot as clean,layerShot} from './components.mjs'
 import {openJob,compile} from './production.mjs'
 
 const sections={scenes:'单镜',layers:'图层',formats:'参数化选题',recipes:'镜头组合'}
-const clean=shot=>{
- const {source,showSource,...rest}=shot
- if(rest.scene==='fx-webshot')delete rest.url
- if(rest.scene==='fx-docpage')delete rest.page
- return rest
-}
 function job(type,x){
  if(type==='scenes')return clean(x.example)
- if(type==='layers'){
-  const layer=x.example
-  if(x.id==='source')layer.value='同一报告期'
-  return {scene:'rv-rest',img:'书桌',title:'',data:[],says:'这笔钱最后去了哪里？',_layers:[layer]}
- }
+ if(type==='layers')return layerShot(x)
  if(type==='formats'){
   for(const k of Object.keys(x.example.values))if(k.endsWith('来源'))delete x.example.values[k]
   return x.example

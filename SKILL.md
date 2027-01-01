@@ -11,6 +11,8 @@ description: 在本地为中文竖屏财经口播读稿排镜、挑选图表与�
 
 B 型工作流按[栏目预设](docs/director.md)执行。CLI 直接传视频默认开启，JSON 和 MCP 传 `director:"pro"`。先通读再排镜。核对 [115 个高级财经图解](docs/analysis.md)的口径。素材不足用纯图解或回到讲者。保留完整口播，默认关闭新增音效。按用户交付范围处理。
 
+按编号取单镜或图层用 [example](docs/agent.md#数据与镜头复用)，例如 `node agent.mjs example rv-h-report-gross --surface type`。MCP 从 `vertical_describe` 取 `job`。只把结构复用到本期，替换示例读数、画面和落点。
+
 只改选定镜头用 `revise`，再用 `compare` 复核 `review.changes`。交片时查 `ready`、`audit.findings`、`warnings` 和 `qc`。有问题先改受影响镜头再检查。用户确认的长期偏好才写入本地栏目配置。
 
 ## 1. 接手与读稿

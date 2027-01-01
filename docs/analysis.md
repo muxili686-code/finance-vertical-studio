@@ -8,11 +8,15 @@
 
 ```sh
 node agent.mjs show rv-h-report-gross
+node agent.mjs example rv-h-report-gross --surface type --out 毛利率.private.json
+node agent.mjs sheet 毛利率.private.json
 node agent.mjs inspect examples/pro.json --outline 财报.private.md
 node agent.mjs sheet examples/pro.json
 ```
 
 [练习稿](../examples/pro.json)使用虚构数值和内置图。第一镜先讲营业收入 800 万元，再讲营业成本 520 万元，讲到 35% 才揭晓毛利率。下一句“那现金呢”回到讲者。第三镜另起现金口径，末镜算周转天数。正式使用时提供同版口播和字幕，替换所有图片与数据。
+
+单镜任务可以从 [编号直接生成](agent.md#数据与镜头复用)。示例默认使用登记的演示资料。切换为 `type` 后，所有素材位都是 `null`。要用本期视频，把相应位置改成 `{"clip":"本期片段"}` 并在任务里登记文件，`surface` 调回 `auto`。
 
 ## 三种用法
 
