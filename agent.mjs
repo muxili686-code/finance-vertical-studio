@@ -20,10 +20,11 @@ async function main(argv){
  for(let i=0;i<argv.length;i++){
   if(!argv[i].startsWith('--')){args.push(argv[i]);continue}
   const k=argv[i].slice(2)
-  if(!['out','outline','size','root','srt','name','sound','theme','brand','language','sfx-db','library','pace','media-mode','pool','find-media','when','mark','selector','director','profile','surface'].includes(k)||!argv[i+1]||argv[i+1].startsWith('--'))throw Error('请检查参数 --'+k)
+  if(!['out','outline','size','root','srt','name','sound','theme','brand','language','sfx-db','library','pace','media-mode','pool','find-media','when','mark','selector','director','profile','surface','topic','focus'].includes(k)||!argv[i+1]||argv[i+1].startsWith('--'))throw Error('请检查参数 --'+k)
   opts[k]=argv[++i]
  }
  const [action,key,q,n]=args
+ if((opts.topic||opts.focus)&&!['render','sheet','inspect','validate','scout'].includes(action))throw Error('--topic 和 --focus 仅适用于自动编排')
  if(opts.surface!==undefined&&!['show','example'].includes(action))throw Error('--surface 仅用于 show 或 example，请在任务镜头中指定 surface')
  if(opts.outline&&(action!=='inspect'||!/\.md$/i.test(opts.outline)))throw Error('--outline 仅用于 inspect，请指定 .md 文件')
  switch(action){
@@ -62,9 +63,8 @@ async function main(argv){
   const {job,dir}=openJob(key)
   if(opts.profile)job.profile=path.resolve(opts.profile)
   if(opts.director)job.director=opts.director
-  else if(job.video&&!/\.json$/i.test(key)&&opts.pace!=='classic')job.director='pro'
   for(const k of ['name','theme','brand','language','sound'])if(opts[k])job[k]=opts[k]
-  if(opts.pace)job.direction={...job.direction,pace:opts.pace}
+  for(const key of ['pace','topic','focus'])if(opts[key])job.direction={...job.direction,[key]:opts[key]}
   if(opts.outline&&job.direction===undefined&&!job.video&&!job.shots&&!job.recipe&&!job.format&&job.speakerFirst!==false)job.direction={}
   if(opts['media-mode'])job.direction={...job.direction,mediaMode:opts['media-mode']}
   if(opts.size)job.size=Number(opts.size)

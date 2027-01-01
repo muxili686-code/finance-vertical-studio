@@ -4,6 +4,8 @@ import {R} from './components.mjs'
 import {arc,literalPair,financialMedia,pairProblem} from './director-pro.mjs'
 import {stockScope,needsOriginal} from './stock-brief.mjs'
 import {mediaRule,usedMedia} from './materials.mjs'
+import {briefFor,connect,priority} from './episode.mjs'
+import {planMedia,documentShot,supportsEvidence} from './shot-plan.mjs'
 import {alignCalculation} from './spoken.mjs'
 import {sentenceLog,suggestion} from './sentences.mjs'
 import {actionThenResult,bounded,caution,paces,positionOf,readStory,roles,round,trimmed} from './story.mjs'
@@ -190,6 +192,7 @@ function visual(s,program,next){
   }
   return aligned
  }
+ if(program&&s.role==='question'&&!s.mark&&/^(?:那|那么|所以)?(?:这|这又)?(?:到底|究竟)?(?:是)?(?:为什么|怎么回事|怎么可能|怎么办|凭什么|然后呢|结果呢|你猜呢)$/.test(literal(s.line)))return null
  if(s.role==='question'||s.units.some(b=>b.intent==='choice'))return question(s)
  if(s.units.some(b=>b.condition&&b.values.length))return null
  return figure(s)||phrase(s)
@@ -285,7 +288,11 @@ function chooseMedia(s,pool,memory,index,pace){
    const recent=rule.files.some(key=>s.t-(memory.lastSeen.get(key)??-Infinity)<pace.reuse)
    if(memory.profile&&!rule.allowAdjacent&&rule.files.some(k=>memory.lastSeen.has(k)))continue
    if(!rule.allowAdjacent&&(index-memory.lastMedia===1||recent)){s.deferred='相邻插片或相同素材刚刚出现，回到讲者';continue}
-   const doc=/quote|browser|doc|brief|pagepan|record/.test(rule.shot.scene)
+   const doc=documentShot(rule.shot.scene)
+   if(memory.profile&&s.role==='evidence'&&!supportsEvidence(rule,word)){
+    s.deferred='缺少与原话对应的原件，普通实拍不能证明这一句'
+    continue
+   }
    const timed=positionOf(s.units,s.line.replace(/\s+/g,'').slice(at,at+word.replace(/\s+/g,'').length))
    if(rule.stock&&(needsOriginal(s.line)||timed==null||!rule.stock.spots.some(p=>p.word===word&&timed>=p.at-.01&&timed<p.end)))continue
    const preferred=memory.profile?.prefer.includes(rule.shot.scene)
@@ -315,8 +322,8 @@ function chooseMedia(s,pool,memory,index,pace){
    const standard=!rule.custom||!asset.cuts?.length&&asset.returnAt===.84
    if(standard){
     if(wait>s.d-1.1){s.deferred='动作落在镜尾，避免提前插片';continue}
-    const lead=Math.max(0,wait-.06)
-    if(n===1&&lead>.16)asset.cutIn=round(lead/s.d)
+    const lead=memory.profile?wait:Math.max(0,wait-.06)
+    if(n===1&&lead>(memory.profile?0:.16))asset.cutIn=round(lead/s.d)
     const start=asset.cutIn??0
     const span=(1-start)*s.d
     const tail=span>3.2 ? .62 : 0
@@ -333,7 +340,8 @@ function chooseMedia(s,pool,memory,index,pace){
    }
   }else if((asset.scene==='rv-h-inset'||asset.scene==='rv-h-float')&&!rule.custom&&wait>.18){
    if(wait>s.d-1.18){s.deferred='引入词太晚，等下一次匹配';continue}
-   asset.cues=[round(Math.min(.66,wait/s.d)),.89]
+   if(memory.profile&&wait/s.d>=.86){s.deferred='词位太晚，避免提前展示素材';continue}
+   asset.cues=[round(memory.profile?wait/s.d:Math.min(.66,wait/s.d)),.89]
   }
   if(asset.scene==='rv-h-newsroom'&&asset.cues&&wait>asset.cues[1]*s.d)asset.cues[1]=round(Math.min(.78,wait/s.d))
   if((asset.scene==='rv-h-strip'||asset.scene==='rv-h-filepair')&&s.d<2.9){s.deferred='多份材料需要更长的阅读时间';continue}
@@ -347,6 +355,7 @@ function chooseMedia(s,pool,memory,index,pace){
 const strengths={breakeven:99,receipt:97,installments:95,prepaid:87,backlog:89,renewal:90,commission:88,coverage:90,volume:92,unit:81,rate:86,change:82,term:88,share:85,cash:88,contrast:84,verdict:67,question:41,figure:71}
 function weight(s,p,hit){
  if(!p||p.scene==='rv-h-pause')return 0
+ if(s.matched==='total')return 108
  if(hit?.finance)return 106
  if(p.scene==='rv-h-figure'&&p.title==='占比'&&!s.mark)return 0
  const base=p.scene==='rv-numberpair'&&p.spoken?79:strengths[p.scene.slice(5)]??(hit?44:84)
@@ -354,6 +363,8 @@ function weight(s,p,hit){
 }
 function explanation(s,p,hit){
  if(s.skip||s.caution)return s.skip||s.caution
+ if(s.matched==='drivers')return '单价和用量分别跟随原话，先不展示总额变化'
+ if(s.matched==='total')return '量价变化与总额变化相符，听到变化幅度再揭晓'
  if(s.matched==='quoted')return '按原话呈现经过，等说到选择或进展再揭晓'
  if(s.matched&&p?.surface==='type')return '输入和结论均已核对，按原话逐项揭晓'
  if(hit?.finance)return '按已核对的原话位置展示输入与结论'
@@ -413,13 +424,14 @@ export function direct(time,direction,{doubt=[],warnings=[],profile=null,rules=[
   if(originals.some(q=>q.when.some(word=>wordIndex(b.text.toLowerCase().replace(/\s+/g,''),word)>=0)))readTogether.add(b.id)
  }
  const pace=paces[direction.pace],passages=readStory(time,direction,doubt,warnings,profile,readTogether,reserve)
- const memory={profile:program,photo:0,movie:0,mediaMode:direction.mediaMode,lastMedia:-2,lastLayout:'',lastSeen:new Map()}
- const rows=passages.map((s,i)=>{
-  let p=visual(s,program,passages[i+1])
+ const brief=program?briefFor(passages,direction.topic):null
+ if(program&&direction.focus)for(const s of passages)s.focus=s.units.some(u=>u.id===direction.focus)
+ const seeds=passages.map((s,i)=>({s,p:visual(s,program,passages[i+1])}))
+ const planned=planMedia(seeds,pool,program,direction.mediaMode,(s,p,available,memory,i)=>
+  p?financialMedia(s,p,available,memory,program):chooseMedia(s,available,memory,i,pace))
+ const rows=planned.map(({s,p,hit,alternatives,deferred},i)=>{
   const attached=R.catalog[p?.scene]?.analysis
-  let hit=attached?financialMedia(s,p,pool,memory,program)||
-   (p.surface!=='type'?{asset:p,word:s.line.slice(0,32),at:s.t,finance:true,rules:[]}:null):
-   p?null:chooseMedia(s,pool,memory,i,pace)
+  if(deferred)s.deferred=deferred
   if(!p&&!hit&&s.safe&&!s.locked&&!['hold','turn','question','evidence','action'].includes(s.role))p=spokenDetail(s)
   const mismatch=pairProblem(s,p)
   if(mismatch){s.caution=mismatch;p=null}
@@ -428,17 +440,9 @@ export function direct(time,direction,{doubt=[],warnings=[],profile=null,rules=[
    p=null;hit=null;s.skip='按栏目偏好保留讲者'
   }
   if(s.caution)warnings.push('第 '+(i+1)+' 镜 '+s.caution)
-  if(hit){
-   p=hit.asset
-   const refs=usedMedia([p])
-   memory.movie+=refs.clips.size;memory.photo+=refs.images.size
-   memory.lastMedia=i;memory.lastLayout=p.scene
-   for(const rule of hit.rules||[hit.rule]){
-    rule.used++
-    for(const key of rule.files)memory.lastSeen.set(key,s.t+s.d)
-   }
-  }
-  return {s,p,hit,note:explanation(s,p,hit)}
+  if(hit)p=hit.asset
+  const note=explanation(s,p,hit)
+  return {s,p,hit,alternatives,note:alternatives&&!hit&&p?note+'，'+deferred:note}
  })
  limitDecorations(rows,pace)
  const insertions=[],shots=[],log=[],captionBreaks={}
@@ -459,19 +463,23 @@ export function direct(time,direction,{doubt=[],warnings=[],profile=null,rules=[
    lastPush=s.t
   }
   if(p.reads)row.note='各项数字按口播顺序出现，最后揭晓结果'
-  const score=weight(s,p,hit)
+  const score=priority(s,p,weight(s,p,hit),brief)
   if(score>best){best=score;hero=i}
   if(hit)insertions.push({n:i+1,word:hit.word,...(hit.details?{items:hit.details}:{}),scene:p.scene,clips:R.mediaRefs(p).map(x=>x.clip)})
   shots.push(p)
   const needsReview=!s.skip&&(!s.safe||!!s.caution||s.locked&&(!s.selected||s.selected.scene==='rv-h-pause'))
-  const effect=p.push?'推近':hit?'配图视频':p.scene==='rv-h-pause'?'原景':'图解'
-  const advice=p.scene==='rv-h-pause'?suggestion(s):p.scene==='rv-h-figure'&&p.title==='占比'?'核对群体、分母和口播依据，修辞性数字可用 hold 保留真人':null
+  const effect=p.push?'推近':hit&&!hit.finance?'配图视频':p.scene==='rv-h-pause'?'原景':'图解'
+  let advice=p.scene==='rv-h-pause'?suggestion(s):p.scene==='rv-h-figure'&&p.title==='占比'?'核对群体、分母和口播依据，修辞性数字可用 hold 保留真人':null
+  const holdSeconds=program&&R.catalog[p.scene]?.analysis?round((1-p.thirdAt)*s.d):null
+  if(holdSeconds!==null&&holdSeconds<.82)advice='结论停留 '+holdSeconds.toFixed(2)+' 秒，已缩短入场动画，复核是否看清'
+  if(program&&!hit&&s.role==='evidence'&&s.safe&&!s.locked&&!p.push&&p.scene==='rv-h-pause')advice='按原话补对应原件，核对日期、主体和原文位置'
   const paired=['rv-numberpair','rv-h-contrast'].includes(p.scene)
   const lettered=paired||['rv-h-figure','rv-h-question','rv-h-verdict'].includes(p.scene)
   const onsets=p.spoken&&lettered&&p.cues?.every(Number.isFinite)?p.cues.slice(0,paired?2:1).map(t=>round(s.t+t*s.d)):null
   log.push({n:i+1,from:s.t,to:round(s.t+s.d),scene:p.scene,role:s.role,label:roles[s.role],view:effect,
-   sentences:s.units.map(b=>sentenceLog(b,roles)),...(advice?{advice}:{}),
-   ...(onsets?{onsets}:{}),
+   sentences:s.units.map(b=>sentenceLog(b,roles)),...(advice?{advice}:{}),...(row.alternatives?{alternatives:row.alternatives}:{}),
+   ...(onsets?{onsets}:{}),...(holdSeconds!==null?{holdSeconds}:{}),
+   ...(['total','drivers'].includes(s.matched)?{comparison:s.matched}:{}),
    ...(R.catalog[p.scene]?.analysis?{reads:[...p.cues,...(p.factAt!=null?[p.factAt]:[])].map(k=>round(s.t+k*s.d)),resultAt:round(s.t+p.thirdAt*s.d),calculation:s.matched||'specified'}:{}),
    beatIds:[...new Set(s.units.map(b=>b.id))],text:s.line,reason:row.note,rate:s.rate,rest:s.gap,acoustic:s.byVoice,
    ...(p.reads?{reads:p.reads.slice(0,-1).map(k=>round(s.t+k*s.d)),resultAt:round(s.t+p.reads.at(-1)*s.d)}:{}),
@@ -490,7 +498,8 @@ export function direct(time,direction,{doubt=[],warnings=[],profile=null,rules=[
   beats:time.beats.length,fragments:passages.reduce((n,s)=>n+s.units.length,0),revisit,
   hero:hero==null?null:hero+1,marked:direction.marks.size,shots:shots.length,
   camera:log.filter(r=>['原景','推近'].includes(r.view)).length,media:insertions.length,
-  graphics:log.filter(r=>r.view==='图解').length,review:log.filter(r=>r.review).map(r=>r.n)}
- const story=program?arc(log,shots):null
+  graphics:log.filter(r=>r.view==='图解').length,illustrated:log.filter(r=>r.view==='图解'&&r.match).length,review:log.filter(r=>r.review).map(r=>r.n)}
+ const story=program?{...arc(log,shots),...connect(log,brief,direction.focus)}:null
+ if(story?.brief.requested&&!story.brief.applied)warnings.push('指定的重点字幕 @'+direction.focus+' 没有合适画面，保留原镜。')
  return {shots,insertions,captionBreaks,direction:{stats,log,...(story?{story}:{})}}
 }

@@ -26,7 +26,7 @@ node agent.mjs setup-asr
 
 ## 选择命令
 
-**专业导演**　直接传视频默认开启。JSON 和 MCP 任务传 `director:"pro"` 或 `profile`。旧项目可用 `--director standard`。新任务支持 [115 个财经图解](analysis.md)、原话匹配、真人构图、[栏目偏好和改镜](director.md)。专业模式默认关闭新增音效。
+**专业导演**　CLI、JSON、Node 和 MCP 对自动真人主片统一默认开启。旧自动任务需要复现时传 `director:"standard"` 或 `--director standard`。固定镜表、组合、格式和 classic 保留原入口。专业模式默认关闭新增音效，支持[选择题材与重点](directing.md)、[115 个财经图解](analysis.md)、[栏目偏好和改镜](director.md)。
 
 | 任务 | 工具 |
 | --- | --- |

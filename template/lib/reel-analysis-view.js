@@ -19,7 +19,9 @@ R.drawAnalysis=(id,e,tools)=>{
  const {starts,boxes,side,analysis:{height:H,top,mode,style,mediaAt,factAt}}=plan
  const def=R.catalog[p.scene],{visual:v}=def.analysis
  const {facts,result}=R.analysisRead(p),values=facts.map(x=>x.value)
- const [a,b,c]=values,[first,next,last]=starts.map(x=>show(x)),left=side==='left'
+ // Let a short spoken conclusion settle quickly. Never anticipate its cue.
+ const tail=(1-starts[2])*(env.ctx?.d??def.seconds)
+ const [a,b,c]=values,[first,next,last]=starts.map((x,i)=>show(x,i===2&&tail<.82 ? .12 : undefined)),left=side==='left'
  const bare=style==='open',ivory=style==='paper'
  const W=872,tight=H<380,small=tight?29:34,dim='#44605c',quiet='#c4d7d5'
  const k=i=>i===0?first:i===1?next:show(factAt)

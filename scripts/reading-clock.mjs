@@ -20,6 +20,10 @@ export function subtitleClock(time,strict=false){
   if(strict)for(const m of b.text.matchAll(/[+−-]?\d+(?:[.,]\d+)*/gu)){
    if(!from.some(([start,end])=>m.index>=start&&m.index<end)&&!/第$/.test(b.text.slice(0,m.index)))from.push([m.index,m.index+m[0].length])
   }
+  if(strict)for(const m of b.text.matchAll(/(?:降|少|涨|多|跌|减少|增长|上升|增加)了一半/gu)){
+   const end=m.index+m[0].length
+   from.push([end-2,end])
+  }
   const rows=[]
   for(const [pos,end] of from.sort((a,b)=>a[0]-b[0])){
    const at=characterAt(b,pos)

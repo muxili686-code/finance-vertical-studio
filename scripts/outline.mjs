@@ -12,9 +12,17 @@ export function outline({name,direction,shots}){
  if(!direction)throw Error('--outline 需要自动真人编排，请使用原始任务和非 classic 节奏')
  const {stats,log}=direction
  const lines=['# '+cell(name)+' · 逐句排镜','',
-  [clock(stats.duration),stats.beats+' 条字幕',stats.shots+' 镜',stats.graphics+' 处图解',stats.media+' 处实拍插入',stats.camera+' 处真人原景或推近'].join('　·　'),'',
+  [clock(stats.duration),stats.beats+' 条字幕',stats.shots+' 镜',stats.graphics+' 处图解',stats.media+' 处素材入镜'+(stats.illustrated?'（其中 '+stats.illustrated+' 处配合图解）':''),stats.camera+' 处真人原景或推近'].join('　·　'),'',
   '画面按口播顺序列出。出字时间以秒级时间码标注，SRT 行内按字估时。建议只供剪辑复核，不会显示在画面中。','']
  if(direction.story){
+  const {brief,links,materials}=direction.story
+  if(brief){
+   lines.push('## 导演安排 · '+cell(brief.label),'',cell(brief.guide),'')
+   if(brief.keywords.length)lines.push('原话线索　'+brief.keywords.map(cell).join('、'),'')
+   if(brief.focus)lines.push('全片重点　第 '+brief.focus+' 镜'+(brief.applied?'　按 '+brief.requested+' 指定':''),'')
+   if(links.length)lines.push('问题与接续　'+links.map(x=>'第 '+x.question+' 镜 → 第 '+x.response+' 镜').join('　·　'),'')
+   if(materials.length)lines.push('建议补看素材　'+materials.map(x=>'第 '+x.n+' 镜 @'+x.at+' '+x.need).join('　·　'),'')
+  }
   lines.push('## 全片结构','',direction.story.sections.map(s=>clock(s.from)+' '+s.purpose+'（'+(s.first===s.last?s.first:s.first+'–'+s.last)+'）').join(' → '),'')
  }
  if(stats.review.length)lines.push('**需回听的镜号**　'+stats.review.join('、'),'')
@@ -23,11 +31,14 @@ export function outline({name,direction,shots}){
   const p=shots[r.n-1]
   lines.push('## '+r.n+'　'+clock(r.from)+' – '+clock(r.to)+'　'+r.label+(r.hero?' · 主落点':''),'',
    '**'+r.view+'**　`'+r.scene+'`　'+cell(r.reason),'')
+  if(r.transition)lines.push('衔接　'+cell(r.transition),'')
+  if(r.alternatives?.length)lines.push('比较过的备选　'+r.alternatives.map(a=>cell([a.variant,a.scene].filter(Boolean).join(' · '))+(a.word?'（'+cell(a.word)+'）':'')).join('、'),'')
+  if(r.match?.items)lines.push('素材进场　'+r.match.items.map(m=>clock(m.show??m.at)+' '+cell(m.word)).join('　→　'),'')
   if(r.onsets){
    const words=r.scene==='rv-numberpair'?p.data.map(row=>row.join(' ')):r.scene==='rv-h-contrast'?p.data[0]:[p.data[0][0]]
    lines.push('**'+cell(p.title)+'**　'+r.onsets.map((t,i)=>clock(t)+' '+cell(words[i])).join('　→　'),'')
   }
-  if(r.reads)lines.push('读数 '+r.reads.map(clock).join('、')+'　结果 '+clock(r.resultAt),'')
+  if(r.reads)lines.push('读数 '+r.reads.map(clock).join('、')+'　结果 '+clock(r.resultAt)+(r.holdSeconds!=null?'　停留 '+r.holdSeconds.toFixed(2)+' 秒':''),'')
   lines.push('| 字幕 | 时间 | 作用 | 原话 | 数字与条件 |','|---|---|---|---|---|')
   for(const b of r.sentences){
    const refs=b.values.map(v=>cell(v.text)+' @ '+clock(v.at))

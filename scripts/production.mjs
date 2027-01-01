@@ -200,7 +200,7 @@ const normalize=(s,i)=>{
   if(ex.img&&!p.spoken&&R.hostIds.has(p.scene.slice(3)))p.img??=ex.img
   const keys=new Set([...Object.keys(ex),'brow','theme','source','zoom','avatar','clip','cues','hero','img','start','seconds','until','_audio','_layers','enter','note','host','_av','prop','axes'])
   if(R.supportsSpeech(p.scene)){keys.add('spoken');keys.add('reads')}
-  if(def.analysis)keys.add('factAt')
+  if(def.analysis){keys.add('factAt');keys.add('mediaCues')}
   if(p.scene==='rv-h-pause')keys.add('push')
   if(p.scene==='rv-h-cut')keys.add('cutIn')
   if(p.scene==='rv-h-breakeven'){keys.add('priceFirst');keys.add('resultAt')}
@@ -424,7 +424,7 @@ function uniqueDir(name){
 }
 export function summary(p){
  const {name,size,origin,automatic,warnings}=p
- return {name,size,origin,automatic,warnings,...(p.profilePrefs?{director:'pro',mediaAudit:p.mediaAudit}:{}),...(p.time.readingLinks?{readingLinks:p.time.readingLinks}:{}),...(p.sourcing?{sourcing:p.sourcing}:{}),...(p.direction?{editing:p.direction.stats}:{}),insertions:p.insertions,uncertain:p.uncertain,duration:p.time.duration,beats:p.time.beats.length,
+ return {name,size,origin,automatic,warnings,...(p.profilePrefs?{director:'pro',mediaAudit:p.mediaAudit}:{}),...(p.time.readingLinks?{readingLinks:p.time.readingLinks}:{}),...(p.sourcing?{sourcing:p.sourcing}:{}),...(p.direction?{editing:p.direction.stats}:{}),...(p.direction?.story?.brief?{directorBrief:p.direction.story.brief}:{}),insertions:p.insertions,uncertain:p.uncertain,duration:p.time.duration,beats:p.time.beats.length,
   sounds:p.schedule.cues.length,shots:p.schedule.plan.map((q,i)=>({n:i+1,start:+q.t0.toFixed(3),seconds:+q.seconds.toFixed(3),scene:q.shot.scene,says:q.shot.says,
    ...(R.catalog[q.shot.scene]?.analysis?{reading:R.analysisRead(q.shot)}:{})}))}
 }
