@@ -1,5 +1,6 @@
 // Local stdio only. No transport port or client credentials are needed.
 import fs from 'node:fs'
+import {topicNames} from './episode.mjs'
 import {createInterface} from 'node:readline'
 import {randomUUID} from 'node:crypto'
 import {fork} from 'node:child_process'
@@ -13,7 +14,7 @@ const tool=(name,description,properties={},required=[],readOnly=true)=>({
  annotations:{readOnlyHint:readOnly,destructiveHint:false,openWorldHint:false,idempotentHint:readOnly}
 })
 const type={type:'string',enum:Object.keys(counts)}
-const job={type:'object',description:'竖屏任务。只提供 video 时自动转写和编排。路径相对素材根目录，可选 srt、shots、voice、name、brand、size、images、clips、library、broll、corrections。',properties:{
+const job={type:'object',description:'竖屏任务。自动真人 video 默认专业导演，可直接转写和编排。路径相对素材根目录，可选 srt、shots、voice、name、brand、size、images、clips、library、broll、corrections。',properties:{
  director:{type:'string',enum:['pro','standard'],description:'专业导演统一包装，缺实拍时保留真人和已核对的读数。'},
  profile:{oneOf:[{type:'object'},{type:'string'}],description:'director/1 栏目偏好对象或获准目录中的本地 JSON。'},
  findMedia:{type:'string',enum:['off','plan','local'],description:'按口播列检索清单或在允许的素材根目录筛选。联网仅在命令行显式开启。'},
@@ -26,6 +27,8 @@ const job={type:'object',description:'竖屏任务。只提供 video 时自动�
  size:{type:'integer',enum:[720,1080]},theme:{type:'string',enum:['gold','jade','blue']},brand:{type:'string'},
  direction:{type:'object',additionalProperties:false,description:'自动真人编排。默认 balanced。可按字幕编号指定转折、揭晓或留白。',properties:{
   pace:{type:'string',enum:[...Object.keys(paces),'classic']},
+  topic:{type:'string',enum:topicNames,description:'指定整片选题，用于排序和审片提示。省略时按原文和镜头推断。'},
+  focus:{type:'string',pattern:'^@b[0-9]+$',description:'希望重点呈现的字幕编号。不能覆盖留白和事实限制。'},
   mediaMode:{type:'string',enum:['auto','single'],description:'自动组合本句不同素材，或仅自动匹配第一份。明确指定的组合始终保留。'},
   marks:{type:'array',maxItems:1000,items:{type:'object',additionalProperties:false,required:['at','role'],properties:{
    at:{type:'string',pattern:'^@b[0-9]+$'},role:{type:'string',enum:Object.keys(roles)}
@@ -38,7 +41,7 @@ const tools=[
  tool('vertical_doctor','检查本机视频导出依赖、语音模型与素材根目录。'),
  tool('vertical_search','按叙事用途搜索财经组合 formats、场景、挂件、音效、镜头组合、图片或物件。',{type,q:{type:'string'},limit:{type:'integer',minimum:1,maximum:500}}),
  tool('vertical_describe','返回组件字段、示例及音效。单镜和图层的 job 可直接预览，正式出片须替换数据与素材。财经图解可用 surface=type 生成纯图解。',{id:{type:'string'},type,surface:{type:'string',enum:surfaces}},['id']),
- tool('vertical_plan','检查任务，按口播原文返回时间点、可选场景、镜头理由、财经候选与计算结果、音效落点和待复核转写。不会生成视频。',{job},['job']),
+ tool('vertical_plan','检查任务，返回全片选题、问答衔接、候选镜头、缺少原件的镜号、读数与音效时点和待复核转写。不会生成视频。',{job},['job']),
  tool('vertical_sheet','生成本地逐镜三帧联系表、项目概况和固定镜表。用 vertical_status 查询进度，本步骤不导出 MP4。',{job},['job'],false),
  tool('vertical_render','用本地素材自动出片。立即返回 task，随后一直用 vertical_status 检查到完成，读取成片路径和质检结果。',{job},['job'],false),
  tool('vertical_revise','按镜号和原组件编号检查并修改固定镜表，返回新 job 和保留镜号，不写文件。路径相对于授权素材目录。',{job,notes:{type:'object',required:['changes'],properties:{changes:{type:'array',items:{type:'object',required:['n','expectScene'],properties:{n:{type:'integer',minimum:1},expectScene:{type:'string'},set:{type:'object'},replace:{type:'object'}}}},images:{type:'object'},clips:{type:'object'}}}},['job','notes']),
@@ -100,7 +103,7 @@ export function serve(base){
   try{
    if(method==='initialize'){
     initialized=true
-    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'2.4.3'},capabilities:{tools:{listChanged:false}}})
+    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'2.5.0'},capabilities:{tools:{listChanged:false}}})
    }
    if(method==='ping')return reply({})
    if(!initialized)return error(id,-32002,'Initialize first')

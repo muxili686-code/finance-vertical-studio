@@ -31,10 +31,15 @@ const {review}=await compareSheets(f.dir,r.dir)
 assert.ok(review.verified)
 assert.deepEqual(review.changes.map(q=>q.now),[1])
 assert.deepEqual(review.same,[[2,2],[3,3],[4,4]])
+const natural=await sheet({...read('examples/conversation.json'),name:mark+'speech'})
+assert.ok(natural.ready)
+assert.equal(natural.editing.graphics,3)
+assert.equal(natural.editing.illustrated,2)
+assert.deepEqual(natural.audit.findings,[])
 const video=path.join(dir,'test.mp4')
 ff('-f','lavfi','-i','color=c=0x345166:s=360x640:r=30','-f','lavfi','-i','sine=f=422:r=48000',
  '-af',"volume=0:enable='between(t,1.1,1.7)'",'-t','4.6','-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac',video)
-const job={name:mark+'audio',director:'pro',video,autoFrame:false,brand:'财经观察',
+const job={name:mark+'audio',video,autoFrame:false,brand:'财经观察',
  srtText:'1\n00:00:00,000 --> 00:00:04,600\n营业收入800万元，营业成本520万元，毛利率35%。\n'}
 const result=await render(job,{out:path.join(dir,'final.mp4')})
 assert.ok(result.ready&&result.qc.width===1080&&result.qc.height===1920)

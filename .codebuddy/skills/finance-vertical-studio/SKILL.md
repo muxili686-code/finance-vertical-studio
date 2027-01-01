@@ -11,4 +11,4 @@ description: 用本仓库处理中文竖屏财经真人口播，按粗剪和 SRT
 - 上轮有明确要求时读[交接记录](../../../docs/handoff.md)，保留原声、既有成片和本地素材。
 - [文档导航](../../../docs/README.md)按题材和阶段列出选镜、审片和调用方式。
 
-专业导演项目读[栏目预设](../../../docs/director.md)与[财经图解](../../../docs/analysis.md)。JSON 或 MCP 设置 `director:"pro"`，新增音效默认关闭。检查 `audit.findings` 和 `ready` 后交片。
+专业导演项目读[栏目预设](../../../docs/director.md)与[财经图解](../../../docs/analysis.md)。自动主片默认启用专业导演，新增音效默认关闭。先看[八类题材与全片衔接](../../../docs/directing.md)。检查 `audit.findings` 和 `ready` 后交片。

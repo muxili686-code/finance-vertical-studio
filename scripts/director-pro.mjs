@@ -1,7 +1,8 @@
 // Professional presenter mode. A pair of field names is a search hint,
 // never enough to infer a price, a company, a currency or an outcome.
 import {R} from './components.mjs'
-import {parseReading,applyReading,attachReading} from './analysis-fit.mjs'
+import {parseReading,applyReading,attachReading,readingCandidates,changesConclusion} from './analysis-fit.mjs'
+import {drivers} from './drivers.mjs'
 import {amount} from './intent.mjs'
 import {round,positionOf,caution} from './story.mjs'
 
@@ -33,7 +34,10 @@ export function preferences(user={}){
  return p
 }
 export function program(job,user){
- const pro=job.director==='pro'||job.profile!=null
+ const automaticHost=job.video&&!job.shots&&!job.format&&!job.recipe&&job.speakerFirst!==false&&job.direction?.pace!=='classic'
+ const brief=job.direction?.topic!==undefined||job.direction?.focus!==undefined
+ must(!brief||job.director!=='standard','topic 和 focus 需要专业导演')
+ const pro=job.director==='pro'||job.profile!=null||brief||job.director==null&&automaticHost
  if(!pro)return null
  must(job.director!=='standard','standard 不加载栏目偏好')
  const prefs=preferences(user)
@@ -90,23 +94,15 @@ function storyReading(src){
  }
 }
 const special=/^(?:营收|净利|出口额|实付额|股价|经营现金流|总市值|本期营收|本期营业收入)/
-const protectedTail=/^(?:[，,。！! ]*)?(?:(?:刚才|刚刚|前面|上面|这里|我|刚才我)?(?:说错|讲错|写错|算错|记错|报错|搞错|弄错|错了|有误)|不对|更正|纠正|预计|只是|如果|假如|其实|并非|没有|不是|不到|也不对|还得|也可能|未必|才对|吗|[？?])/
 function detect(text,strict){
  const src=compact(text)
  if(/[?？]|假定|假如|如果|并非|曾经|传闻|不是|未必|不一定|可能|据说|大概|接近|少于|多于|超过|约为|左右|预计|只是|按理|测算|预估/.test(src))return
- const pool=strict?starters.get(src[0])||[]:['rv-h-report-gross']
+ const pool=strict?readingCandidates(src):['rv-h-report-gross']
  for(const scene of pool){
-  const read=parseReading(scene,src,true)
+  const read=parseReading(scene,src,true,strict)
   if(read)return {scene,read}
  }
  if(!strict)return
- if(special.test(src)){
-  for(const scene of ['rv-h-report-gross','rv-h-report-fcf','rv-h-market-pe','rv-h-market-ps','rv-h-market-cap']){
-   if(pool.includes(scene))continue
-   const read=parseReading(scene,src,true)
-   if(read)return {scene,read}
-  }
- }
  return idiom(src)||storyReading(src)
 }
 const noMedia=scene=>Array(R.catalog[scene].composition.slots).fill(null)
@@ -121,6 +117,20 @@ export function reserveReadings(units,duration,prior,profile){
  for(let lo=0;lo<units.length;lo++){
   const first=units[lo],t=first.cut
   if(!safeUnit(first)||overlaps(prior,lo,lo+1))continue
+  if(profile&&lo+2<units.length&&units.slice(lo,lo+3).every(safeUnit)&&!overlaps(prior,lo,lo+3)){
+   const change=drivers(units,lo,duration,profile.avoid)
+   if(change){
+    const end=lo+3
+    if(changesConclusion(units[end]))selected.set(lo,review(end,'下一句可能改变结论，先听完整上下文'))
+    else if(change.concern||change.skip)selected.set(lo,{...change,end,protected:true})
+    else{
+     selected.set(lo,{end:lo+2,shot:change.pair,matched:'drivers',protected:true})
+     selected.set(lo+2,{end,shot:change.result,matched:'total',protected:true})
+    }
+    lo=end-1
+    continue
+   }
+  }
   const opening=compact(first.text)
   if(!profile&&!starters.has(opening[0])&&!special.test(opening)&&!/^[\d零一二两三四五六七八九十百千这和]/u.test(opening))continue
   let text=''
@@ -134,7 +144,7 @@ export function reserveReadings(units,duration,prior,profile){
    const {scene,read}=found,d=R.catalog[scene]
    let block
    if(profile?.avoid.includes(scene))block={end,protected:true,skip:'本栏目已排除此组件'}
-   else if(protectedTail.test(units[end]?.text||''))block=review(end,'下一句可能改变结论，先听完整上下文')
+   else if(changesConclusion(units[end]))block=review(end,'下一句可能改变结论，先听完整上下文')
    else if(caution(text.replaceAll('出货上限','出货能力')))block=review(end,'有条件或近似语，保留原话')
    else if(span<Math.min(3.1,d.composition.min))block=review(end,'数字间隔过短，保留原话')
    else{
@@ -180,13 +190,17 @@ export function pairProblem(s,shot){
   return '单期金额、期数与合计不一致，未替口播改数'
 }
 export function financialMedia(s,p,pool,memory,profile){
- if(!s.matched||p.surface!=='type'||profile?.media==='none'||!profile)return
+ if(!s.matched||p.surface!=='type'||profile?.media==='none'||!profile||!pool.length)return
  const d=R.catalog[p.scene],slots=d.composition.slots
  if(s.d<d.composition.min||slots>1&&memory.mediaMode==='single')return
  const chosen=[],used=new Set(),src=compact(s.line).toLowerCase()
  const times=R.analysisBeats({...p,surface:'auto'},R.compositionCues(p)).mediaAt
  for(let i=0;i<slots;i++){
-  const earliest=i?times[i-1]*s.d+s.t+.01:s.t-.2,latest=times[i]*s.d+s.t+.001
+  const earliest=i?chosen[i-1].show+.01:s.t-.2
+  const due=times[i]*s.d+s.t,limit=(times[i+1]??p.thirdAt)*s.d+s.t
+  // An amount may precede the noun it describes. Wait for that noun
+  // without moving the amount, or borrowing a noun from the next clause.
+  const latest=Math.min(limit-.38,s.t+s.d-1.05)
   const matches=[]
   for(const r of pool){
    if(!r.implicit||r.stock||r.used>=r.max||r.files.some(f=>used.has(f)||!r.allowAdjacent&&memory.lastSeen.has(f)))continue
@@ -197,7 +211,11 @@ export function financialMedia(s,p,pool,memory,profile){
     if(offset<0||k.length<2||/[\d%％]/.test(k)||offset!==src.lastIndexOf(k))continue
     const at=positionOf(s.units,compact(s.line).slice(offset,offset+k.length),offset)
     if(at==null||at<earliest||at>latest)continue
-    matches.push({rule:r,word,at,movie,item,score:k.length+(pref===movie?1:0)})
+    if(at>due+.001){
+     const clause=src.slice(0,offset).split(/[，。；,;]/u).at(-1)
+     if(!/(?:减去|减掉|扣掉|扣除)[^，。；,;]{1,16}$/.test(clause))continue
+    }
+    matches.push({rule:r,word,at,show:Math.max(at,due),movie,item,score:k.length+(pref===movie?1:0)})
    }
   }
   const best=matches.sort((a,b)=>b.score-a.score||a.rule.i-b.rule.i)[0]
@@ -206,8 +224,10 @@ export function financialMedia(s,p,pool,memory,profile){
   for(const name of best.rule.files)used.add(name)
  }
  const asset={...p,surface:'auto',data:[[...chosen.map(q=>structuredClone(q.item)),...p.data[0].slice(slots)]]}
+ const mediaCues=chosen.map((q,i)=>Math.max(times[i],round((q.show-s.t)/s.d)))
+ if(mediaCues.some((t,i)=>t>times[i]))asset.mediaCues=mediaCues
  R.validate(asset)
- return {asset,rules:chosen.map(q=>q.rule),finance:true,word:chosen[0].word,at:chosen[0].at,details:chosen.map(q=>({word:q.word,at:round(q.at)}))}
+ return {asset,rules:chosen.map(q=>q.rule),finance:true,word:chosen[0].word,at:chosen[0].at,details:chosen.map(q=>({word:q.word,at:round(q.at),show:round(q.show)}))}
 }
 
 export function arc(log,shots){
@@ -215,7 +235,7 @@ export function arc(log,shots){
  for(const r of log){
   const shot=shots[r.n-1],d=R.catalog[r.scene]
   const kind=r.marked&&r.role==='hold'?'留白':r.review?'核对':r.role==='question'?'提问':r.role==='turn'?'转折':
-   d?.analysis?'拆解':r.match?'现场':r.role==='close'?'收束':r.hero?'回答':r.view==='图解'?'解释':'讲者'
+   d?.analysis?'拆解':r.role==='evidence'?'原件':r.match?'现场':r.role==='close'?'收束':r.hero?'回答':r.view==='图解'?'解释':'讲者'
   r.purpose=kind
   const previous=sections.at(-1)
   if(previous&&previous.purpose===kind&&r.to-previous.from<15){previous.to=r.to;previous.last=r.n}

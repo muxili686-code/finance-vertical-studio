@@ -173,6 +173,12 @@ R.analysisBeats=(p,starts)=>{
  const mid=three?(p.factAt??(starts[1]+starts[2])*.5):starts[2]
  const mediaAt=p.surface==='type'?[]:starts.slice(0,d.composition.slots)
  if(mediaAt.length===3)mediaAt[2]=mid
+ if(p.mediaCues!==undefined){
+  must(mediaAt.length&&Array.isArray(p.mediaCues)&&p.mediaCues.length===mediaAt.length&&
+   mediaAt.every((t,i)=>Number.isFinite(p.mediaCues[i])&&p.mediaCues[i]>=t&&p.mediaCues[i]<(mediaAt[i+1]??starts[2])),
+   '素材时点须从对应读数起，早于下一项或结论')
+  return {mediaAt:p.mediaCues.slice(),factAt:mid}
+ }
  return {mediaAt,factAt:mid}
 }
 R.analysisCanMirror=p=>{

@@ -12,14 +12,14 @@ node agent.mjs render "inbox/粗剪.mp4" --srt "inbox/口播.srt" --director pro
 
 没有资料目录或栏目名就省略对应参数。已有底栏时在栏目配置中设 `footer: "source"`。已烧录字幕时用 JSON 指定 `captions: false`。只给主片可直接 `node agent.mjs render "inbox/粗剪.mp4"`，首次需本机转写模型。默认 1080 × 1920、30 fps。输出文件须为新路径。
 
-- CLI 直接传视频会启用专业导演，`--director standard` 恢复旧版。`--pace classic` 选择旧编排，不能与专业模式叠加。JSON、Node 和 MCP 显式填 `"director":"pro"` 或给 `profile`。旧任务沿用原行为。
+- 从 2.5.0 起，CLI、JSON、Node 和 MCP 的自动主片任务统一默认启用专业导演。直接传 `video` 即可。指定 `shots`、`recipe`、`format`、`speakerFirst:false` 或 `pace:"classic"` 时沿用指定流程。仅有字幕或录音时可显式传 `director:"pro"`。想沿用旧自动效果时传 `director:"standard"` 或 `--director standard`。
 - 用户要求看稿或先看图时，选 `inspect` 或 `sheet`。只有用户明确要求分轮确认时才在该阶段等待。要求成片时可直接渲染，自查并修复。
 - 未添加音效的专业模式优先直接复用与画面起点、时长吻合的 AAC 音轨，结果中标记 `qc.audioMode: "aac-copy"`。其他输入通过解码母带转码，单声道保留单声道，记为 `master`。关音效不会去除原片已有配乐。
 - 不自动删词、修音或改变主讲速度。若需去除重复口误，请先取得剪辑范围，再按同一时间线制作主片与字幕。`--find-media local` 使用允许的素材池。联网检索需 CLI 显式启用。公司、人物或具体事件仍要核对原件。
 
 ## 按讲稿排镜
 
-先看 `direction.story.sections` 和 `direction.log`。前者按提问、转折、现场、拆解与结论梳理连续段落。后者保留每句原文、镜头理由、读数、素材触发词及需复听之处。重点看 `editing.review`、`editing.revisit` 和 `direction.story.follow`。出现一排真人留白时，回到讲稿判断哪一处值得新图解。
+先看[八类题材与镜头衔接](directing.md)，再看 `direction.story.brief`、`direction.story.sections` 和 `direction.log`。前者按提问、转折、现场、拆解与结论梳理连续段落。后者保留每句原文、镜头理由、读数、素材触发词及需复听之处。重点看 `editing.review`、`editing.revisit` 和 `direction.story.follow`。出现一排真人留白时，回到讲稿判断哪一处值得新图解。
 
 | 原话的任务 | 可用的剪辑决定 | 检查 |
 | --- | --- | --- |

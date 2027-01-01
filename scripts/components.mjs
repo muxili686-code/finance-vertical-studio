@@ -145,6 +145,7 @@ export function overview(){
   'node agent.mjs render speech.mp4 [--srt speech.srt] [--out done.mp4]',
   'node agent.mjs inspect speech.mp4 [--pace calm|balanced|brisk|classic] [--out draft.json]',
   'node agent.mjs inspect speech.mp4 --srt speech.srt --outline plan.private.md',
+  'node agent.mjs inspect examples/conversation.json --topic earnings --focus "@b07"',
   'node agent.mjs sheet speech.mp4 --srt speech.srt [--library 素材目录]',
   'node agent.mjs compare projects/上轮工程 projects/本轮工程',
   'node agent.mjs revise projects/上轮工程/edit.agent.json 修改.private.json --out v2.private.json',

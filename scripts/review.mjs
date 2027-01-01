@@ -63,7 +63,8 @@ function activate(data){
  const setLink=(key,file)=>{const a=el(key);if(file){a.href=file;a.hidden=false}}
  set('title',data.title)
  document.title=data.title+' · 剪辑复盘'
- set('hint',data.note||'')
+ const brief=direction.story?.brief
+ set('hint',[data.note,brief&&brief.label+' · '+brief.guide].filter(Boolean).join('　'))
  setLink('project',data.manifest);setLink('journal',data.journal)
  mode.hidden=!data.comparison
  if(data.warnings?.length){
@@ -103,6 +104,9 @@ function activate(data){
   left.append(node('span','start',clock(r.from)),node('span','',r.label))
   body.append(node('span','words',r.text||'原景'),node('span','why',r.reason))
   if(r.sentences?.length)body.append(node('span','meta',r.sentences.map(b=>'@'+b.id+' '+b.label).join(' · ')))
+  if(r.transition)body.append(node('span','meta',r.transition))
+  if(r.alternatives?.length)body.append(node('span','meta','备选　'+r.alternatives.map(x=>[x.variant,x.scene].filter(Boolean).join(' · ')+(x.word?'（'+x.word+'）':'')).join('、')))
+  if(r.match?.items)body.append(node('span','meta','素材　'+r.match.items.map(x=>clock(x.show??x.at)+' '+x.word).join(' / ')))
   if(r.advice)body.append(node('span','why','建议复核　'+r.advice))
   const info=node('span','meta')
   const desc=[r.view]
@@ -114,7 +118,7 @@ function activate(data){
   info.append(desc.filter(Boolean).join(' · '))
   const names=(r.audio||[]).map(e=>e.name+' '+clock(e.at)).join(' / ')
   info.append(node('strong','',(info.textContent?'　':'')+(names||'无音效')))
-  const cues=r.reads?.length?'读数 '+r.reads.map(clock).join('、')+'　结果 '+clock(r.resultAt):
+  const cues=r.reads?.length?'读数 '+r.reads.map(clock).join('、')+'　结果 '+clock(r.resultAt)+(r.holdSeconds!=null?'　停留 '+r.holdSeconds.toFixed(2)+' 秒':''):
    r.onsets?.length?'出字 '+r.onsets.map(clock).join('、'):''
   const ids=(r.beatIds||[]).map(x=>'@'+x).join(' ')
   item.title=[r.scene,ids,cues,r.soundNote].filter(Boolean).join(' · ')

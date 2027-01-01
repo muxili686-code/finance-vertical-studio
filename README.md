@@ -37,9 +37,9 @@ node agent.mjs sheet docs/direction.json --sound off
 node agent.mjs render "inbox/粗剪.mp4" --srt "inbox/口播.srt" --director pro --out "out/本期.mp4"
 ```
 
-CLI 直接传入视频时默认使用[专业导演](docs/director.md)。整片保持栏目底栏、字幕位置和主讲原声，按讲稿切换实拍与图解。已有包装可关闭新增底栏。JSON、Node 和 MCP 用 `"director":"pro"` 显式开启，旧模式可选 `--director standard`。有资料时增加 `--library "inbox/资料"`。先看返回的 `ready`、`warnings`、`audit` 和 `qc`，再结合原声看完整片。
+CLI、JSON、Node 和 MCP 直接传主片做自动剪辑时，默认使用[专业导演](docs/director.md)。保留原声，按讲稿切换真人、实拍和图解。新增音效默认关闭，已有底栏可选择保留原包装。资料放在 `--library "inbox/资料"`。旧自动流程可用 `--director standard`。交付前检查 `ready`、`warnings`、`audit` 和 `qc`，再结合原声看完整片。
 
-用 `node agent.mjs sheet examples/pro.json` 试排四镜财报。查看[115 个高级财经图解](docs/analysis.md)，或按[局部修订示例](docs/director.md)只改选定的镜头。
+用 `node agent.mjs sheet examples/conversation.json` 试排四镜口语财报。[八类题材导演手册](docs/directing.md)说明全片重点、提问回切、素材取舍和逐镜反馈。查看[115 个高级财经图解](docs/analysis.md)，或按[局部修订示例](docs/director.md)只改选定的镜头。
 
 ## 换成自己的口播
 

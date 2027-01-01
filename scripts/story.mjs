@@ -5,6 +5,7 @@ import {presenterSections,onCamera} from './presenter.mjs'
 import {grounded} from './intent.mjs'
 import {breathBoundary,speakingRate} from './cadence.mjs'
 import {reserveReadings} from './director-pro.mjs'
+import {topicNames} from './episode.mjs'
 import {readSentences} from './sentences.mjs'
 
 export const paces={
@@ -16,7 +17,7 @@ export const roles={setup:'铺垫',question:'提问',turn:'转折',evidence:'原
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)
 const check=R.must
 export function directions(value={}){
- check(obj(value)&&Object.keys(value).every(k=>['pace','marks','mediaMode'].includes(k)),'direction 仅支持 pace、marks 和 mediaMode')
+ check(obj(value)&&Object.keys(value).every(k=>['pace','marks','mediaMode','topic','focus'].includes(k)),'direction 仅支持 pace、marks、mediaMode、topic 和 focus')
  const pace=value.pace??'balanced',marks=value.marks??[]
  check(typeof pace==='string'&&(pace==='classic'||Object.hasOwn(paces,pace)),'pace 选 calm、balanced、brisk 或 classic')
  check(Array.isArray(marks)&&marks.length<=1000,'marks 为口播提示数组，最多 1000 条')
@@ -31,7 +32,9 @@ export function directions(value={}){
  }
  const mediaMode=value.mediaMode??'auto'
  check(mediaMode==='auto'||mediaMode==='single','mediaMode 可选 auto 或 single')
- return {pace,marks:map,mediaMode}
+ if(value.focus!==undefined)check(typeof value.focus==='string'&&/^@b\d+$/.test(value.focus),'focus 使用字幕编号，例如 @b05')
+ if(value.topic!==undefined)check(topicNames.includes(value.topic),'topic 选 '+topicNames.join('、'))
+ return {pace,marks:map,mediaMode,topic:value.topic,focus:value.focus?.slice(1)}
 }
 export const bounded=(x,a,b)=>Math.max(a,Math.min(b,x))
 export const round=x=>+x.toFixed(6)
@@ -288,10 +291,11 @@ export function readStory(time,direction,doubt=[],warnings=[],profile=null,readT
  const {duration}=time,pace=paces[direction.pace]
  const units=unitsOf(time,doubt,direction.marks,profile,readTogether)
  check(units.length>0,'字幕为空')
+ if(direction.focus)check(units.some(b=>b.id===direction.focus),'找不到重点字幕 @'+direction.focus)
  readSentences(units)
  const blocks=protectedSpans(units,duration,doubt,warnings)
  const chosen=reserve?reserve(units,duration):new Map()
- const inferred=chosen.size?new Map():reserveReadings(units,duration,chosen,direction.profile)
+ const inferred=chosen.size&&!direction.profile?new Map():reserveReadings(units,duration,chosen,direction.profile)
  for(const choices of [chosen,inferred]){
   for(const [lo,block] of choices){
    if(choices===inferred&&[...blocks].some(([start,b])=>start<block.end&&b.end>lo&&(start<lo||b.end>block.end)))continue

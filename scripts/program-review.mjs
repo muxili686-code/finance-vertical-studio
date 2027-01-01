@@ -29,7 +29,7 @@ export async function reviewProgram(){
   around(step.t0);around(step.t1)
   const cues=p.cues||[]
   for(const q of T.titleGates?.[Math.round(step.t0*fps)]||[])target(i+1,'title',q.at,q.word)
-  for(const k of [...cues,...p.reads||[],p.factAt,p.thirdAt,p.resultAt,p.cutIn,p.returnAt])around(at(k))
+  for(const k of [...cues,...p.mediaCues||[],...p.reads||[],p.factAt,p.thirdAt,p.resultAt,p.cutIn,p.returnAt])around(at(k))
   if(Reels.catalog[p.scene]?.analysis){
    const {facts,result}=Reels.analysisRead(p)
    const points=Reels.compositionCues(p,{t0:step.t0,d,at:window.at})
