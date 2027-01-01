@@ -187,6 +187,25 @@ test('labelled timing preserves clocks across rows and cannot bless wrong scales
  await tried('tech-latency','传输80秒，排队150毫秒，首次处理210毫秒，首词元延迟440毫秒。')
  await tried('tech-tokens','输入百万词元3，输入单价2元，输出百万词元0.5，输出单价18元，调用合计15元。')
 })
+test('spoken 万, 亿 and 万亿 may abbreviate the declared yuan scale and carry to a subsequent calculation',async()=>{
+ for(const scale of ['万','亿','万亿']){
+  const quote='投前估值8'+scale+'，新增投资2'+scale+'，投后估值10'+scale+'。'
+  const job={director:'pro',srtText:srt([quote,'原来持股40%，现在只占32%。'],7),
+   shots:[{...get('deal-post'),unit:scale+'元',until:'@b02',cues:[.27,.56],thirdAt:.9},
+    {...get('deal-dilution'),unit:scale+'元',cues:[.32,.52],factAt:.62,thirdAt:.9}]}
+  const [a,b]=(await compile(job)).time.readingLinks
+  assert.equal(a.complete,true,scale)
+  assert.equal(b.complete,true,scale)
+  assert.equal(b.items[1].previous,a.items[0].spoken)
+  assert.equal(b.items[2].previous,a.items[1].spoken)
+  for(const unit of [scale+'美元',scale+'港元',scale==='万'?'亿元':'万元']){
+   const altered={...job,shots:job.shots.map(p=>({...p,unit}))}
+   const changed=await compile(altered)
+   assert.ok(changed.time.readingLinks.every(mark=>!mark.complete),unit)
+   assert.match(changed.warnings.join(''),/未能逐项对应/)
+  }
+ }
+})
 test('named shots, Chinese values and exact timestamped anchors keep the surrounding edit intact',async()=>{
  const phrase='营业收入八百万元，营业成本五百二十万元，毛利率百分之三十五。'
  const pick={scene:'rv-h-report-gross',media:['商品']}
