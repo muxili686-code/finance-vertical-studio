@@ -2,7 +2,8 @@
 // clock before mixing. Repeated facts can carry over inside a named sequence.
 // A separate explicit shot list always keeps the editor's timings.
 import {R} from './components.mjs'
-import {readings} from './reading-clock.mjs'
+import {characterAt,readings} from './reading-clock.mjs'
+import {parseReading} from './analysis-fit.mjs'
 import {amount} from './intent.mjs'
 
 function readingToken({text,at}){
@@ -17,24 +18,45 @@ function compatible(x,y){
  return x.unit===y.unit||/^(万|亿|万亿)$/.test(x.unit)&&x.unit+'元'===y.unit
 }
 
+// Reuse the planner's strict grammar before scanning isolated numbers.
+// For example, 两年期 is a label, 1.35 can be a dimensionless PUE, and
+// the two API subtotals are ready only when their respective prices arrive.
+function labelled(p,rows,refs){
+ const read=parseReading(p.scene,rows.map(b=>b.text).join(''),true)
+ if(!read)return null
+ const d=R.catalog[p.scene],values=p.data[0].slice(d.composition.slots)
+ const actual=refs.at(-1).value
+ if(read.unit!==(p.unit||'')||read.values.some((x,k)=>x!==values[k])||
+    R.fmt(actual)!==R.fmt(read.answer)||(read.answer===0&&Math.abs(actual)>1e-10))return refs.map(()=>null)
+ // parseReading offsets skip whitespace. Retain the original SRT/ASR clock.
+ const clock=[]
+ for(const b of rows)for(let k=0;k<b.text.length;k++)if(!/\s/u.test(b.text[k]))clock.push(characterAt(b,k))
+ return read.spoken.map(k=>({at:clock[k]}))
+}
+
 export function syncReadings(shots,time,at,{format,manual,warnings}){
  const tokens=time.beats.flatMap(readings).map(readingToken).filter(Boolean)
  const links=[],known=[]
- let t=0,first=0
+ let t=0,first=0,row=0
  for(const [i,p] of shots.entries()){
   const start=t
   t=p.until==null?time.duration:at(p.until)
   const d=t-start,def=R.catalog[p.scene]
   if(!def?.analysis||!(d>0))continue
   const {facts,result}=R.analysisRead(p)
-  if(typeof result.value!=='number'||facts.some(f=>typeof f.value!=='number')||def.analysis.visual==='matrix')continue
+  if(typeof result.value!=='number'||facts.some(f=>typeof f.value!=='number'))continue
   while(first<tokens.length&&tokens[first].at<start-.00001)first++
-  let j=first
+  while(row<time.beats.length&&time.beats[row].end<=start+.00001)row++
+  let end=row,j=first
+  while(end<time.beats.length&&time.beats[end].start<t-.00001)end++
   const refs=[...facts,result]
-  const times=refs.map((r,k)=>{
+  const exact=end>row&&time.beats[row].start>=start-.00001&&time.beats[end-1].end<=t+.00001?
+   labelled(p,time.beats.slice(row,end),refs):null
+  const matrix=def.analysis.visual==='matrix'
+  const times=exact??refs.map((r,k)=>{
+   if(matrix)return null
    if(j<tokens.length&&tokens[j].at<t-.00001&&compatible(tokens[j],r)){
     const s=tokens[j++].at
-    known.push({s,r,scene:p.scene})
     return {at:s}
    }
    if(k===facts.length||!format&&!manual)return null
@@ -42,11 +64,12 @@ export function syncReadings(shots,time,at,{format,manual,warnings}){
    if(previous)return {from:previous.s}
    return null
   })
+  if(!matrix)times.forEach((q,k)=>{if(q?.at!=null)known.push({s:q.at,r:refs[k]})})
   const planned=()=>{const c=R.compositionCues(p,{t0:start,d,at})
    if(facts.length===3)c.splice(2,0,R.analysisBeats(p,c).factAt)
    return c.map(k=>start+k*d)}
   const baseline=planned(),next=times.map((q,k)=>q?.at??baseline[k])
-  const complete=times.every(Boolean)&&!(tokens[j]?.at<t-.00001)
+  const complete=times.every(Boolean)&&(exact!==null||!(tokens[j]?.at<t-.00001))
   const ok=complete&&next.every((x,k)=>x>=start-.00001&&x<=t-.45&&(!k||x-next[k-1]>=.23))
   if(format&&ok){
    const marks=next.map(x=>+Math.max(0,(x-start)/d).toFixed(7))

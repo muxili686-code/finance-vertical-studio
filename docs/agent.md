@@ -81,6 +81,18 @@ node agent.mjs render "inbox/本期.agent.json" --out "out/本期成片.mp4"
 
 ## 数据与镜头复用
 
+用 `example` 按编号取出可运行任务。400 个单镜、40 个图层、84 套组合、42 套联动选题都可直接调用。示例里没有本期视频。以下命令中 `inbox` 需先建好，`--out` 使用新文件名。
+
+```sh
+node agent.mjs example rv-h-report-gross --surface type --out "inbox/毛利率.private.json"
+node agent.mjs sheet "inbox/毛利率.private.json"
+node agent.mjs example compare layers --out "inbox/对照图层.private.json"
+```
+
+单镜和图层返回带 `shots` 的专业模式任务，默认不加音效。图层预先放在一镜上，可取出 `_layers` 叠到本期镜头。115 个高级图解的 `data` 使用中文字段。`--surface type` 将素材位设成空值，只保留图解。省略时用内置素材。选 `paper`、`ink`、`open`、`auto` 会保留素材位，便于替换图片和视频。输入真实原片时先换掉示例内容和出字点。长片只取需要的镜头，并为后续镜头设置切点，避免全片只有一个示例画面。
+
+同一编号在多个库出现时，第二个参数可指定 `scenes`、`layers`、`recipes` 或 `formats`。不指定沿用原有顺序，例如 `example compare` 是组合，`example compare layers` 是图层。Node 调用 `taskExample(id, type, surface)` 可得到相同任务，原有 `example(id)` 仍返回单镜原始字段。
+
 要让另一个 Agent 直接浏览文件和挑选组件，运行 `npm run templates`。默认输出到 `out/Finance-Templates`。已有同名目录时，用 `node scripts/export-templates.mjs "out/下一版模板"` 另存。所有文件均使用工作室本身的渲染代码。无需导出副本也可以直接查询内置注册表。
 
 在本机 [联动选题工作台](../vertical.html#format=h-store) 填过的数据可作为 `format` 与 `values` 任务接入。关联主片与字幕后直接验证和渲染。改过逐镜设置时保留两份文件，见 [编辑与导出](linked.md)。
@@ -156,7 +168,7 @@ node agent.mjs mcp-config --root "inbox"
 
 桥接采用 [MCP stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)，素材目录必须先存在。只允许从目录内读取任务所用的原片、字幕、素材库和插片。结果写在本项目的 `projects` 下。每个连接一次运行一个任务，先用 CLI 准备识别模型。
 
-1. `vertical_doctor` 确认依赖和素材目录，`vertical_search` 接收 `{"type":"scenes","q":"利润","limit":6}`，`vertical_describe` 接收 `{"type":"scenes","id":"rv-cash"}`。
+1. `vertical_doctor` 确认依赖和素材目录，`vertical_search` 接收 `{"type":"scenes","q":"利润","limit":6}`，`vertical_describe` 接收 `{"type":"scenes","id":"rv-cash"}`。单镜和图层返回的 `job` 可交给 `vertical_plan` 或 `vertical_sheet`。只要纯图解时可传 `{"type":"scenes","id":"rv-h-report-gross","surface":"type"}`。
 2. `vertical_plan` 的入参如 `{"job":{"video":"口播.mp4","library":"资料"}}`。未提供插片时省略 `library`。用目录匹配后需要手调镜头时，优先使用 CLI 的 `inspect --out` 固定素材路径，避免目录变动影响编号。已转成固定音量的表设 `job.sfxDb=0`。
 3. 想先看图时调用 `vertical_sheet`。需要视频时调用 `vertical_render`。两者都接收 `{"job":{...}}` 并返回 `task`，保持同一连接，用 `vertical_status` 传入 `{"task":"返回的标识"}` 直到 `done` 或 `failed`。读取 `result.kind`。两者都返回 `brief`、`sheet` 和 `manifest`，只有渲染任务返回 `mp4`、`qc`。
 4. 保持审片版不变时，可在 CLI 用返回的 `manifest` 路径继续。如果只能用 MCP，保持同一 job 与素材版本，或将已确认的固定镜表改写为允许目录内的相对路径后作为 job 提交。MCP 不读取允许范围外的项目文件。

@@ -97,10 +97,45 @@ export function catalog(type='scenes',q='',limit=500){
  return Object.values(registries[type]).map(item=>[score(item,q.trim().toLowerCase()),item]).filter(([k])=>k>0).sort(([a],[b])=>b-a)
   .slice(0,limit).map(([,item])=>{const {id,label,group}=item;return {id,label,...group?{group}:{}}})
 }
-export function detail(id,type){
+// Standalone scene and layer jobs never inherit example provenance or URLs.
+// Keep example(id) unchanged for callers that use the original positional data.
+export function portableShot(shot){
+ const {source,showSource,...rest}=shot
+ if(rest.scene==='fx-webshot')delete rest.url
+ if(rest.scene==='fx-docpage')delete rest.page
+ return rest
+}
+export function layerShot(item){
+ const layer=structuredClone(item.example)
+ if(item.id==='source')layer.value='同一报告期'
+ return {scene:'rv-rest',img:'书桌',title:'',data:[],says:'这笔钱最后去了哪里？',_layers:[layer]}
+}
+export const surfaces=['auto','open','ink','paper','type']
+function singleJob(item,isLayer,surface){
+ const shot=isLayer?layerShot(item):portableShot(structuredClone(item.namedExample||item.example))
+ if(surface!==undefined){
+  R.must(item.analysis&&surfaces.includes(surface),'只有高级财经图解可选衬底 '+surfaces.join(' / '))
+  shot.surface=surface
+  if(surface==='type')for(const key of item.media.slots)shot.data[key]=null
+ }
+ if(!isLayer)shot.seconds=item.seconds
+ return {schema:'vertical/1',director:'pro',sound:'off',shots:[shot]}
+}
+export function detail(id,type,surface){
  const found=type?Object.hasOwn(registries,type)&&registries[type]:Object.values(registries).find(o=>Object.hasOwn(o,id))
  R.must(found&&Object.hasOwn(found,id),'未找到 '+id+'，请用 catalog 查询')
- return structuredClone(found[id])
+ const item=structuredClone(found[id])
+ if(found===scenes||found===registries.layers)item.job=singleJob(item,found===registries.layers,surface)
+ else R.must(surface===undefined,'只有高级财经图解可选衬底')
+ return item
+}
+// Preserve the historical precedence of formats and recipes on ambiguous IDs.
+export function taskExample(id='coffee',type,surface){
+ const order=['formats','recipes','scenes','layers']
+ const key=type??order.find(k=>Object.hasOwn(registries[k],id))
+ R.must(order.includes(key),'未找到可执行的模板 '+id+'，请用 catalog 查询 '+order.join(' / '))
+ const item=detail(id,key,surface)
+ return item.job??item.example
 }
 export const example=id=>detail(id,'scenes').example
 export const recipe=id=>detail(id,'recipes').example
@@ -116,6 +151,8 @@ export function overview(){
   'node agent.mjs render speech.mp4 --srt speech.srt --director pro [--profile 栏目.private.json]',
   'node agent.mjs catalog scenes 利润 8','node agent.mjs show rv-price',
   'node agent.mjs show rv-h-report-fcf','node agent.mjs example h-capround',
+  'node agent.mjs example rv-h-report-gross --surface type --out gross.private.json',
+  'node agent.mjs example <id> [scenes|layers|recipes|formats] [--out task.private.json]',
   'node agent.mjs capture <https-url> --when 口播词 --mark 网页原文 --out evidence.json',
   'node agent.mjs scout speech.mp4','node agent.mjs render speech.mp4 --find-media local [--pool stock.private.json]','node agent.mjs render speech.mp4 --find-media web',
   'node agent.mjs catalog scenes 视频','node agent.mjs render speech.mp4 --library 素材目录 [--media-mode auto|single]','node agent.mjs library 素材目录 --out materials.json',

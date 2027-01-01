@@ -4,7 +4,7 @@ import {createInterface} from 'node:readline'
 import {randomUUID} from 'node:crypto'
 import {fork} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
-import {catalog,counts,detail} from './components.mjs'
+import {catalog,counts,detail,surfaces} from './components.mjs'
 import {doctor} from './production.mjs'
 import {roles,paces} from './story.mjs'
 
@@ -18,7 +18,7 @@ const job={type:'object',description:'竖屏任务。只提供 video 时自动�
  profile:{oneOf:[{type:'object'},{type:'string'}],description:'director/1 栏目偏好对象或获准目录中的本地 JSON。'},
  findMedia:{type:'string',enum:['off','plan','local'],description:'按口播列检索清单或在允许的素材根目录筛选。联网仅在命令行显式开启。'},
  finance:{type:'array',minItems:1,maxItems:120,description:'高级财经原话联动。按完整读数选择 scene 和 media，或提交经过核对的 quote、anchors 和 shot。只用于自动真人任务。',items:{type:'object',properties:{
-  scene:{type:'string'},media:{type:'array',minItems:1,maxItems:3},from:{type:'string'},place:{type:'string'},surface:{type:'string',enum:['auto','open','ink','paper','type']},edge:{type:'string'},theme:{type:'string'},
+  scene:{type:'string'},media:{type:'array',minItems:1,maxItems:3},from:{type:'string'},place:{type:'string'},surface:{type:'string',enum:surfaces},edge:{type:'string'},theme:{type:'string'},
   quote:{type:'string'},anchors:{type:'array',items:{type:'string'},minItems:3,maxItems:4},shot:{type:'object'}
  },additionalProperties:false}},
  pool:{type:'string',description:'stock/1 素材池 JSON。未指定时 local 读取素材根目录 stock.private.json。'},
@@ -37,7 +37,7 @@ const job={type:'object',description:'竖屏任务。只提供 video 时自动�
 const tools=[
  tool('vertical_doctor','检查本机视频导出依赖、语音模型与素材根目录。'),
  tool('vertical_search','按叙事用途搜索财经组合 formats、场景、挂件、音效、镜头组合、图片或物件。',{type,q:{type:'string'},limit:{type:'integer',minimum:1,maximum:500}}),
- tool('vertical_describe','返回组件字段、数据格式、示例及音效。图片和道具应自行匹配。',{id:{type:'string'},type},['id']),
+ tool('vertical_describe','返回组件字段、示例及音效。单镜和图层的 job 可直接预览，正式出片须替换数据与素材。财经图解可用 surface=type 生成纯图解。',{id:{type:'string'},type,surface:{type:'string',enum:surfaces}},['id']),
  tool('vertical_plan','检查任务，按口播原文返回时间点、可选场景、镜头理由、财经候选与计算结果、音效落点和待复核转写。不会生成视频。',{job},['job']),
  tool('vertical_sheet','生成本地逐镜三帧联系表、项目概况和固定镜表。用 vertical_status 查询进度，本步骤不导出 MP4。',{job},['job'],false),
  tool('vertical_render','用本地素材自动出片。立即返回 task，随后一直用 vertical_status 检查到完成，读取成片路径和质检结果。',{job},['job'],false),
@@ -77,7 +77,7 @@ export function serve(base){
   switch(name){
   case 'vertical_doctor':return {...await doctor(),mediaRoot:dir}
   case 'vertical_search':return {counts,results:catalog(x.type||'scenes',x.q||'',x.limit??12)}
-  case 'vertical_describe':return detail(x.id,x.type)
+  case 'vertical_describe':return detail(x.id,x.type,x.surface)
   case 'vertical_plan':return start(x.job,'plan')
   case 'vertical_sheet':return start(x.job,'sheet')
   case 'vertical_render':return start(x.job,'render')
@@ -100,7 +100,7 @@ export function serve(base){
   try{
    if(method==='initialize'){
     initialized=true
-    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'2.4.1'},capabilities:{tools:{listChanged:false}}})
+    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'2.4.2'},capabilities:{tools:{listChanged:false}}})
    }
    if(method==='ping')return reply({})
    if(!initialized)return error(id,-32002,'Initialize first')

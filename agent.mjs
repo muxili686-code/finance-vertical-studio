@@ -2,7 +2,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {pathToFileURL,fileURLToPath} from 'node:url'
-import {catalog,counts,detail,example,recipe,overview} from './scripts/components.mjs'
+import {catalog,counts,detail,example,taskExample,recipe,overview} from './scripts/components.mjs'
 import {doctor,compile,render,sheet,openJob,editable,inspect,summary,root} from './scripts/production.mjs'
 import {buildLibrary} from './scripts/materials.mjs'
 import {outline} from './scripts/outline.mjs'
@@ -10,7 +10,7 @@ export {buildLibrary}
 export {revise} from './scripts/revise.mjs'
 import {installModel} from './scripts/transcribe.mjs'
 
-export {catalog,counts,detail,example,recipe,doctor,compile,render,sheet,openJob,editable,inspect,summary}
+export {catalog,counts,detail,example,taskExample,recipe,doctor,compile,render,sheet,openJob,editable,inspect,summary}
 export {expand} from './scripts/formats.mjs'
 const script=fileURLToPath(import.meta.url)
 const say=data=>process.stdout.write(JSON.stringify(data,null,2)+'\n')
@@ -20,10 +20,11 @@ async function main(argv){
  for(let i=0;i<argv.length;i++){
   if(!argv[i].startsWith('--')){args.push(argv[i]);continue}
   const k=argv[i].slice(2)
-  if(!['out','outline','size','root','srt','name','sound','theme','brand','language','sfx-db','library','pace','media-mode','pool','find-media','when','mark','selector','director','profile'].includes(k)||!argv[i+1]||argv[i+1].startsWith('--'))throw Error('请检查参数 --'+k)
+  if(!['out','outline','size','root','srt','name','sound','theme','brand','language','sfx-db','library','pace','media-mode','pool','find-media','when','mark','selector','director','profile','surface'].includes(k)||!argv[i+1]||argv[i+1].startsWith('--'))throw Error('请检查参数 --'+k)
   opts[k]=argv[++i]
  }
  const [action,key,q,n]=args
+ if(opts.surface!==undefined&&!['show','example'].includes(action))throw Error('--surface 仅用于 show 或 example，请在任务镜头中指定 surface')
  if(opts.outline&&(action!=='inspect'||!/\.md$/i.test(opts.outline)))throw Error('--outline 仅用于 inspect，请指定 .md 文件')
  switch(action){
  case undefined:case 'help':return say(overview())
@@ -35,9 +36,10 @@ async function main(argv){
  }
  case 'setup-asr':await installModel();return say(await doctor())
  case 'catalog':return say(key?catalog(key,q,n==null?500:Number(n)):overview())
- case 'show':return say(detail(key,q))
+ case 'show':return say(detail(key,q,opts.surface))
  case 'example':{
-  const data=catalog('formats').some(x=>x.id===key)?detail(key,'formats').example:recipe(key||'coffee')
+  if(n!==undefined)throw Error('用法为 example 组件编号 [scenes|layers|recipes|formats] [--surface type] [--out 任务.json]')
+  const data=taskExample(key,q,opts.surface)
   if(opts.out){fs.writeFileSync(opts.out,JSON.stringify(data,null,2)+'\n',{flag:'wx'});return say({saved:path.resolve(opts.out)})}
   return say(data)
  }
