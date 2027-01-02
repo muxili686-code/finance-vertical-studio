@@ -361,7 +361,7 @@ export async function compile(input,options={}){
  audit(parts)
  let shots=sequence(parts.map(normalize),time,origin==='script')
  const used=usedMedia(shots)
- if(sourcing)sourceUsage(sourcing,used,shots)
+ if(sourcing)sourceUsage(sourcing,used,shots,direction?.log)
  const inputs=type=>{
   const data={...job[type]}
   for(const k of used[type])if(!Object.hasOwn(data,k)&&Object.hasOwn(library?.[type]||{},k))data[k]=library[type][k]
@@ -570,7 +570,7 @@ async function buildProject(input,options,reviewOnly){
  if(p.sourcing){
   results.sourcingFile=P('sourcing.private.json')
   write(results.sourcingFile,p.sourcing)
-  if(p.sourcing.vision||p.sourcing.selected.length){
+  if(p.sourcing.vision||p.sourcing.selected.length||p.sourcing.checks.length||p.sourcing.withheld?.length||p.sourcing.gaps.length){
    const {productionBoard}=await import('./vision-board.mjs')
    results.sourcingBoard=productionBoard(P('sourcing.private.html'),p)
   }
