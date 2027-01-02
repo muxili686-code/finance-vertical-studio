@@ -20,7 +20,7 @@ function fixture(t){
 }
 const ff=(...a)=>execFileSync('ffmpeg',['-nostdin','-v','error','-n',...a],{windowsHide:true})
 test('the public request vocabulary excludes speech, identifiers, names, and financial figures',()=>{
- assert.equal(new Set(topics.map(x=>x.id)).size,54)
+ assert.equal(new Set(topics.map(x=>x.id)).size,72)
  const q=brief([row('秘密配方A123需要买一批咖啡豆，采购价30万元。')])
  assert.deepEqual(q.requests.map(x=>x.query),['coffee beans'])
  assert.doesNotMatch(JSON.stringify(q),/秘密|123|30万/)
@@ -49,6 +49,12 @@ test('public files must come from the provider CDN and have a matching license a
  assert.equal(select({...img,thumburl:'https://else.example/f.jpg'}).length,0)
  assert.equal(select({...img,extmetadata:{LicenseShortName:{value:'CC BY'}}}).length,0)
  assert.equal(select({...img,width:400}).length,0)
+ assert.equal(select({...img,width:540,height:960}).length,1)
+ assert.ok(isPublicAsset('https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/f.jpg/1280px-f.jpg','commons'))
+ assert.ok(!isPublicAsset('https://thumb.wikimedia.org/other/1280px-f.jpg','commons'))
+ assert.ok(!isPublicAsset('https://thumb.wikimedia.org.evil.invalid/wikipedia/commons/thumb/f.jpg','commons'))
+ assert.equal(select({...img,width:300,height:300,thumburl:img.url,thumbwidth:1280,thumbheight:1280}).length,0)
+ assert.ok(!titleScore('silicon wafer','Silicon Wafer Semiconductor Infographic.png'))
  assert.ok(!isPublicAsset('http://upload.wikimedia.org/test.jpg','commons'))
  assert.ok(!titleScore('coffee beans','coffee logo'))
  assert.ok(!titleScore('container ship','shipping stocks'))

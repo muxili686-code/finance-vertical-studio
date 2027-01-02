@@ -30,6 +30,7 @@ node agent.mjs setup-asr
 
 | 任务 | 工具 |
 | --- | --- |
+| 找实拍 | `vertical_find_media` 用 `mediaDir` 和 `query` 创建本地检索任务，`vertical_status` 查询结果。见[检索手册](retrieval.md) |
 | 编排或审片 | `vertical_plan`、`vertical_sheet`、`vertical_render` 共用 `job`，可传 `finance`、`profile` 和 `characterStarts`。用 `vertical_status` 跟进后两项 |
 | 只改一镜 | `vertical_revise` 传固定 `job` 和 `notes`，返回可再次提交的任务。所有素材路径相对已授权根目录 |
 | 文件修订 | `node agent.mjs revise 原镜表.json 修改表.json --out 新镜表.private.json`，详见 [修改表](retake.json) |
@@ -37,6 +38,9 @@ node agent.mjs setup-asr
 
 | 命令 | 是否新建工程 | 结果 |
 | --- | --- | --- |
+| `setup-vision` | 否 | 安装独立的本地图文检索模型，也可用 `npm run setup:vision` |
+| `index-media 目录` / `find 目录 "画面描述"` | 否 | 场景清单或按相似度选取的片段。`find` 加 `--board 候选.private.html` 生成离线审片页 |
+| `scout` | 否 | 按原话列清单。加 `--media-dir 目录` 按实际画面选片，`--board 整片.private.html` 看缩略图 |
 | `inspect` | 否 | 转写与选镜 JSON。自动任务加 `--outline 本期.private.md` 输出逐句表，`--out 本期.agent.json` 固定镜表 |
 | `validate` | 否 | 编译校验和摘要，包含警告。没有静帧或成片 |
 | `sheet` | 是 | 项目概况、全部三帧联系表和固定镜表。只生成审片材料，不接受 `--out` |

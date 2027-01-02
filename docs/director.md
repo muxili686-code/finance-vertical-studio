@@ -15,7 +15,7 @@ node agent.mjs render "inbox/粗剪.mp4" --srt "inbox/口播.srt" --director pro
 - 从 2.5.0 起，CLI、JSON、Node 和 MCP 的自动主片任务统一默认启用专业导演。直接传 `video` 即可。指定 `shots`、`recipe`、`format`、`speakerFirst:false` 或 `pace:"classic"` 时沿用指定流程。仅有字幕或录音时可显式传 `director:"pro"`。想沿用旧自动效果时传 `director:"standard"` 或 `--director standard`。
 - 用户要求看稿或先看图时，选 `inspect` 或 `sheet`。只有用户明确要求分轮确认时才在该阶段等待。要求成片时可直接渲染，自查并修复。
 - 未添加音效的专业模式优先直接复用与画面起点、时长吻合的 AAC 音轨，结果中标记 `qc.audioMode: "aac-copy"`。其他输入通过解码母带转码，单声道保留单声道，记为 `master`。关音效不会去除原片已有配乐。
-- 不自动删词、修音或改变主讲速度。若需去除重复口误，请先取得剪辑范围，再按同一时间线制作主片与字幕。`--find-media local` 使用允许的素材池。联网检索需 CLI 显式启用。公司、人物或具体事件仍要核对原件。
+- 不自动删词、修音或改变主讲速度。若需去除重复口误，请先取得剪辑范围，再按同一时间线制作主片与字幕。`--find-media local` 使用允许的素材池。可选[本地按画面匹配](retrieval.md)，传 `--media-dir` 自动在长素材中找合适片段。联网检索需 CLI 显式启用。公司、人物或具体事件仍要核对原件。
 
 ## 按讲稿排镜
 

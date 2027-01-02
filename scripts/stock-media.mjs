@@ -2,6 +2,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {spawnSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
+import {usedMedia} from './materials.mjs'
+import {visionStatus} from './vision-model.mjs'
+import {useVision,localSummary,noMatch} from './vision-search.mjs'
+import {distinct,phraseFor} from './vision-match.mjs'
 import {publicSearch} from './stock-net.mjs'
 import {brief,stockScope,topics} from './stock-brief.mjs'
 
@@ -97,64 +101,150 @@ function getPool(pool){
  })
 }
 const keyOf=f=>process.platform==='win32'?f.toLowerCase():f
-export async function sourceMedia({mode,pool,resolve,video,beats,rules,exclude,marks,cache,occupied=[],search=publicSearch,notify}){
+// Private paths for contact sheets never cross the JSON/MCP boundary.
+export const reviewFiles=Symbol('verified contact-sheet inputs')
+export async function sourceMedia({mode,pool,folder,hints,resolve,video,beats,rules=[],exclude,marks,cache,visionCache,
+ occupied=[],search=publicSearch,notify,preferred='mixed'}){
  must(['local','web','plan'].includes(mode),'findMedia 支持 plan、local 或 web')
- const report={mode,...brief(beats,{rules,exclude,marks}),selected:[],skippedFiles:[],gaps:[]}
+ const {local=[],...plan}=brief(beats,{rules,exclude,marks,hints,discover:folder&&mode!=='plan'&&preferred!=='none'})
+ const report={mode,...plan,selected:[],skippedFiles:[],gaps:[]}
+ if(local.length)report.context={checked:0,accepted:0,review:[]}
  const lib={images:{},clips:{},broll:[]}
- if(mode==='plan')return {report,lib}
+ if(mode==='plan'||!report.requests.length&&!local.length||preferred==='none'){
+  if(preferred==='none')report.disabled='当前栏目关闭了自动素材'
+  return {report,lib}
+ }
  const inputs=getPool(pool),seen=new Set([video,...occupied].filter(Boolean).map(keyOf))
- const media=new Map()
- let network,lookups=0
+ const media=new Map(),picked=[],pending=[]
+ Object.defineProperty(report,reviewFiles,{value:new Map()})
+ let network,lookups=0,session
+ const ready=visionStatus().ready
+ async function start(){
+  if(session)return session
+  if(report.vision)return
+  if(!ready){
+   report.vision={state:'missing',reason:'未安装本地视觉模型，运行 npm run setup:vision 后可按画面检索'}
+   return
+  }
+  try{
+   session=await useVision({folder,notify,cache:visionCache,exclude:[video,...occupied,...media.values()].flatMap(v=>v?.file||v).filter(Boolean)})
+   report.vision={state:'ready',stats:session.index.stats}
+   report.skippedFiles.push(...session.index.skipped)
+   return session
+  }catch{
+   report.vision={state:'failed',reason:'本地视觉识别初始化失败，请检查模型及运行环境'}
+  }
+ }
+ const fromHit=(hit,record,alternatives=[])=>({
+  file:hit.file,meta:hit.meta,hit,
+  record:{...record,method:'vision',...hit.detail,...alternatives.length?{alternatives:alternatives.map(localSummary)}:{}}
+ })
  try{
-  for(const t of report.requests){
+  for(const t of [...report.requests,...local]){
+   if(t.context&&report.selected.length>=12)break
    if(report.selected.length>=12||lib.broll.length+rules.length>=1000){report.gaps.push({topic:t.topic,reason:'已达到本片自动素材限额'});continue}
    const files=[]
    for(const v of inputs.filter(s=>s.topic===t.topic).slice(0,8)){
     try{
      const file=resolve(v.file)
-     if(seen.has(keyOf(file)))continue
+     if(seen.has(keyOf(file))||picked.some(x=>keyOf(x.file)===keyOf(file)))continue
      const id=file+'@'+(v.start||0)
-     if(!media.has(id))media.set(id,quality(file,v.start||0))
-     const meta=media.get(id)
-     files.push({file,meta,x:v.x,y:v.y,record:{source:'local',item:v.order+1}})
+     if(!media.has(id))media.set(id,{file,meta:quality(file,v.start||0)})
+     const {meta}=media.get(id)
+     files.push({file,meta,x:v.x,y:v.y,record:{source:'local',method:'pool',item:v.order+1}})
     }catch(e){
      report.skippedFiles.push({item:v.order+1,topic:t.topic,reason:/无法解码|分辨率|可用时长|过暗/.test(e.message)?e.message:'文件不可用或超出素材目录'})
     }
    }
-   let match=files.sort((a,b)=>b.meta.score-a.meta.score)[0],reason=mode==='web'?'未找到符合条件的公开素材':'本地素材池没有合适的素材'
-   if(!match&&mode==='web'&&lookups<5){
+   let match=files.sort((a,b)=>b.meta.score-a.meta.score)[0]
+   let reason=t.localQuery?'指定画面需要本地实拍素材目录':mode==='web'?'未找到符合条件的公开素材':'本地素材池没有合适的素材'
+   const query=phraseFor(t)
+   if(!match&&folder){
+    const working=await start()
+    if(working){
+     const available=working.index.items.filter(x=>!x.public&&!seen.has(keyOf(x.file)))
+     const hits=distinct(await working.matcher.match(available,query,{topic:t.localQuery?undefined:t.topic,context:t.context,preferred}),picked,3)
+     if(t.context){
+      report.context.checked++
+      if(!hits.length)continue
+      const top=hits[0]
+      if(top.review){
+       pending.push({...top,task:t})
+       continue
+      }
+      report.context.accepted++
+      report.requests.push(t)
+     }
+     if(hits.length)match=fromHit(hits[0],{source:'local',file:hits[0].label,description:query,...t.context?{inferred:true}:{}},hits.slice(1).filter(x=>!x.review))
+     else reason=noMatch
+    }else if(t.context)continue
+    else reason=report.vision.reason
+   }
+   // A free-form local hint can never become an outbound search.
+   if(!match&&!t.localQuery&&mode==='web'&&lookups<5){
     lookups++
-    network??=search()
     notify?.('检索通用实拍 '+t.word+'\n')
     try{
-     const results=await network.find(t.topic)
+     network??=search()
+     const results=await network.find(t.topic,{verify:ready})
+     const working=ready&&results.length?await start():null
+     const candidates=new Map()
      for(const v of results.slice(0,3)){
       if(seen.has(keyOf(cacheFile(cache,v))))continue
       try{
        const result=await cacheItem(cache,v,network)
        const {title,source,page,license,creator}=v
-       match={...result,record:{title,source,page,license,creator,cached:result.cached}}
-       break
+       const record={title,source,page,license,creator,cached:result.cached}
+       if(!ready){match={...result,record:{...record,method:'provider'}};break}
+       if(!working){reason=report.vision.reason;break}
+       const existing=working.index.items.find(x=>x.public&&x.file===result.file)
+       if(!existing)working.index.stats.files++
+       const item=existing||await working.index.add(result.file,path.basename(result.file))
+       if(item){item.public=true;candidates.set(item,record)}
       }catch{reason='公开素材未通过解码或画质检查'}
      }
+     if(candidates.size){
+      const hits=distinct(await working.matcher.match([...candidates.keys()],query,{topic:t.topic,preferred}),picked,1)
+      if(hits.length){
+       const source=[...candidates].find(([x])=>x.digest===hits[0].digest)[1]
+       match=fromHit(hits[0],{...source,description:query})
+      }else reason=noMatch
+     }
     }catch{reason='检索服务暂不可用'}
-   }else if(!match&&mode==='web')reason='已达到五次公开检索限额'
-   if(!match){report.gaps.push({topic:t.topic,reason});continue}
-   const {file,meta,record}=match
-   seen.add(keyOf(file))
-   const base='stock'+shortHash(file),isImg=meta.kind==='image',id=isImg?base+path.extname(file).toLowerCase():base
-   const focus={x:match.x??meta.x,y:match.y??.5}
+   }else if(!match&&!t.localQuery&&mode==='web')reason='已达到五次公开检索限额'
+   if(!match){report.gaps.push({topic:t.topic,word:t.word,reason});continue}
+   const {file,meta,record,hit}=match
+   if(hit){
+    picked.push(hit)
+    record.crop=await session.crop(hit,query)
+   }
+   if(!hit||record.source!=='local')seen.add(keyOf(file))
+   const base='stock'+shortHash(file+(hit?'@'+meta.start+'-'+meta.seconds:'')),isImg=meta.kind==='image'
+   const id=isImg?base+path.extname(file).toLowerCase():base
+   const focus={x:match.x??meta.x,y:match.y??meta.y??.5}
    const rule={when:[...new Set(t.spots.map(s=>s.word))],...isImg?{image:'assets/img/'+id}:{clip:id}}
-   rule[stockScope]={spots:t.spots,focus,aspect:meta.w/meta.h}
+   rule[stockScope]={spots:t.spots,focus,aspect:meta.w/meta.h,crop:record.crop,topic:hit?.anchor||t.topic,...hit&&!isImg?{range:[meta.start,hit.detail.end],seconds:meta.seconds}:{}}
    if(isImg)lib.images[id]=file
    else lib.clips[id]={file,start:meta.start,seconds:meta.seconds}
    lib.broll.push(rule)
-   report.selected.push({id,topic:t.topic,word:t.word,kind:meta.kind,dimensions:[meta.w,meta.h],focus,score:meta.score,...record})
+   report[reviewFiles].set(id,file)
+   report.selected.push({id,topic:t.topic,word:t.word,kind:meta.kind,dimensions:[meta.w,meta.h],focus,score:meta.score,
+    start:meta.start,seconds:meta.seconds,end:round(meta.start+meta.seconds),...record})
   }
- }finally{network?.close()}
+  for(const top of distinct(pending.sort((a,b)=>b.grade-a.grade),picked,8)){
+   const t=top.task
+   report.context.review.push({...t.spots[0],...localSummary(top),reason:'画面可能相关，未达到自动入镜条件'})
+   report[reviewFiles].set(t.topic,top.file)
+  }
+ }finally{network?.close();await session?.close()}
  return {report,lib}
 }
-export function sourceUsage(report,used){
- for(const entry of report.selected)entry.used=used[entry.kind==='image'?'images':'clips'].has(entry.id)
+export function sourceUsage(report,used,shots=[]){
+ const placements=shots.map(shot=>usedMedia([shot]))
+ for(const entry of report.selected){
+  const group=entry.kind==='image'?'images':'clips'
+  entry.used=used[group].has(entry.id)
+  entry.shots=placements.flatMap((v,i)=>v[group].has(entry.id)?[i+1]:[])
+ }
  return report
 }

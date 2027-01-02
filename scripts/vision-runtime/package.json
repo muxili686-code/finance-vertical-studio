@@ -1,0 +1,9 @@
+{
+  "name": "finance-vision-runtime",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "onnxruntime-node": "1.22.0",
+    "@huggingface/tokenizers": "0.3.0"
+  }
+}

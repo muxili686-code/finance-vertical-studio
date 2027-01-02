@@ -18,6 +18,8 @@ import {positionHost} from './framing.mjs'
 import {compositions,stageCompositions,clipSeconds} from './composition.mjs'
 import {makeMasks,hasSegmenter,maskFrames,requiresMatte} from './matte.mjs'
 import {sourceMedia,sourceUsage,mediaExt} from './stock-media.mjs'
+import {visionStatus} from './vision-model.mjs'
+import {mediaFolder} from './vision-index.mjs'
 import {readLibrary,insertMedia,usedMedia} from './materials.mjs'
 import {expand} from './formats.mjs'
 import {measureSpeech,decodeSpeech} from './cadence.mjs'
@@ -72,7 +74,7 @@ export async function doctor(){
  const fonts=['montserrat','noto-sans-sc'].every(k=>fs.existsSync(path.join(root,'node_modules/@fontsource-variable',k,'index.css')))
  const ready=!!(browser&&ffmpeg&&ffprobe&&fonts&&parseInt(process.versions.node)>=20)
  const asr=asrReady()
- return {ready,canTranscribe:asr.native&&asr.model,portraitMatte:hasSegmenter(),node:process.versions.node,ffmpeg,ffprobe,browser,fonts,asr,counts}
+ return {ready,vision:visionStatus(),canTranscribe:asr.native&&asr.model,portraitMatte:hasSegmenter(),node:process.versions.node,ffmpeg,ffprobe,browser,fonts,asr,counts}
 }
 function details(file,video){
  const meta=probe(file),a=meta.streams.find(x=>x.codec_type==='audio'),v=meta.streams.find(x=>x.codec_type==='video')
@@ -98,7 +100,7 @@ export function openJob(file){
  const name=path.parse(f).name.replace(/[^\p{L}0-9_-]/gu,'_').slice(0,44)||'episode'
  return {job:simple?{name,[simple]:f}:hydrateJob(read(f)),dir:path.dirname(f)}
 }
-const allowedJob=new Set(['schema','name','video','voice','srt','srtText','language','recipe','shots','brand','theme','host','sound','sfxDb','images','clips','size','corrections','captions','autoFrame','format','values','library','broll','speakerFirst','direction','silentDemo','captionBreaks','characterStarts','findMedia','pool','finance','director','profile'])
+const allowedJob=new Set(['schema','name','video','voice','srt','srtText','language','recipe','shots','brand','theme','host','sound','sfxDb','images','clips','size','corrections','captions','autoFrame','format','values','library','broll','speakerFirst','direction','silentDemo','captionBreaks','characterStarts','findMedia','pool','mediaDir','mediaHints','finance','director','profile'])
 function validateBase(job){
  must(isObject(job),'需要任务 JSON')
  for(const k of Object.keys(job))must(allowedJob.has(k),'未知任务字段 '+k)
@@ -125,7 +127,9 @@ function validateBase(job){
  if(job.direction!==undefined)must(!job.shots&&!job.format&&!job.recipe&&job.speakerFirst!==false,'direction 仅适用于自动真人编排，请移除指定镜头、组合或 speakerFirst:false')
  if(job.findMedia!=null)must(['plan','local','web','off'].includes(job.findMedia),'findMedia 选 plan、local、web 或 off')
  if(job.pool!=null)must(typeof job.pool==='string'&&job.pool,'pool 需要本地素材池 JSON 路径')
- if(job.pool||job.findMedia&&job.findMedia!=='off')must(!job.shots&&!job.recipe&&!job.format&&job.speakerFirst!==false&&job.direction?.pace!=='classic','找素材仅用于自动真人任务')
+ if(job.mediaDir!=null)must(typeof job.mediaDir==='string'&&job.mediaDir.trim(),'mediaDir 需要本地实拍素材目录')
+ if(job.mediaHints!=null)must(Array.isArray(job.mediaHints)&&job.mediaHints.length&&job.mediaHints.length<=24,'mediaHints 需要 1–24 个原话和画面描述')
+ if(job.pool||job.mediaDir||job.mediaHints||job.findMedia&&job.findMedia!=='off')must(!job.shots&&!job.recipe&&!job.format&&job.speakerFirst!==false&&job.direction?.pace!=='classic','找素材仅用于自动真人任务')
  if(job.autoFrame!=null)must(typeof job.autoFrame==='boolean','autoFrame 只接受布尔值')
  if(job.brand!=null)plain(job.brand,25,true)
  if(job.host!=null){
@@ -259,8 +263,15 @@ export async function compile(input,options={}){
  let parts=job.format?expand(job.format,job.values):job.recipe?recipe(job.recipe).shots:job.shots
  const prefs=directions(job.direction)
  if(profilePrefs)prefs.profile=profilePrefs
- const mode=job.findMedia||(job.pool?'local':'off')
+ // Only the dedicated opt-in folder is discovered. Never scan all of inbox
+ // or the folder containing a presenter just because an automatic job ran.
+ const defaultDir=path.join(options.allowRoot||path.join(root,'inbox'),'实拍素材')
+ const discover=!parts&&video&&profilePrefs&&profilePrefs.media!=='none'&&job.findMedia==null&&!job.pool
+ const consider=!job.pool&&(discover||['local','web'].includes(job.findMedia)||job.mediaHints)
+ const searchDir=job.mediaDir||(consider&&fs.existsSync(defaultDir)?defaultDir:null)
+ const mode=job.findMedia||(job.pool||searchDir||job.mediaHints?'local':'off')
  must(mode!=='web'||options.allowStockNetwork===true&&!options.allowRoot,'在线找素材需要显式使用命令行 --find-media web')
+ must(mode!=='web'||process.env.STUDIO_OFFLINE!=='1','离线模式下不能联网找素材')
  let sourcing
  const speaker=!!(video||job.direction||job.finance||mode!=='off')&&job.speakerFirst!==false
  const active=speaker&&!parts&&prefs.pace!=='classic'
@@ -306,12 +317,20 @@ export async function compile(input,options={}){
   const manual=[...(job.broll||[]),...(library?.broll||[])]
   if(mode!=='off'){
    const defaultPool=path.join(options.allowRoot||path.join(root,'inbox'),'stock.private.json')
-   const pool=mode!=='plan'&&(job.pool||fs.existsSync(defaultPool))?file(job.pool||defaultPool,/\.json$/i):null
-   const occupied=[...Object.values(library?.clips||{}),...Object.values(library?.images||{}),...Object.values(job.images||{}),...Object.values(job.clips||{})].map(x=>x?.file||x).filter(x=>typeof x==='string').map(x=>path.resolve(dir,x))
-   const stock=await sourceMedia({mode,pool,beats,video,rules:manual,occupied,marks:job.direction?.marks,exclude:uncertain,
+   const folder=mode!=='plan'&&searchDir&&profilePrefs?.media!=='none'?mediaFolder(searchDir,{dir,allowRoot:options.allowRoot}):null
+   const pool=mode!=='plan'&&profilePrefs?.media!=='none'&&(job.pool||!job.mediaDir&&fs.existsSync(defaultPool))?file(job.pool||defaultPool,/\.json$/i):null
+   const occupied=[...Object.values(library?.clips||{}),...Object.values(library?.images||{}),...Object.values(job.images||{}),...Object.values(job.clips||{})].map(x=>x?.file||x).filter(x=>typeof x==='string').flatMap(x=>{
+    // Never hash an unvalidated path supplied by an imported job.
+    try{return [file(x,mediaExt)]}catch{return []}
+   })
+   const stock=await sourceMedia({mode,pool,folder,hints:job.mediaHints,preferred:profilePrefs?.media,visionCache:options.visionCache,
+    beats,video,rules:manual,occupied,marks:job.direction?.marks,exclude:uncertain,
     resolve:name=>resolve(name,path.dirname(pool),options.allowRoot,mediaExt),
     cache:path.join(root,'out','stock-cache'),notify:options.onProgress})
    sourcing=stock.report
+   if(sourcing.vision?.reason)warnings.push(sourcing.vision.reason)
+   if(sourcing.vision?.stats?.truncated)warnings.push('本地实拍目录较大，本次只检查了部分素材，建议按题材分子目录')
+   if(sourcing.vision?.state==='ready'&&sourcing.vision.stats.files&&!sourcing.vision.stats.frames)warnings.push('素材目录里没有可用画面，详见 sourcing.skippedFiles')
    if(stock.lib.broll.length){
     for(const kind of ['clips','images'])for(const key in stock.lib[kind])must(!Object.hasOwn(library?.[kind]||{},key)&&!Object.hasOwn(job[kind]||{},key),'自动素材与给定别名冲突')
     library={broll:[...(library?.broll||[]),...stock.lib.broll],clips:{...library?.clips,...stock.lib.clips},images:{...library?.images,...stock.lib.images}}
@@ -342,7 +361,7 @@ export async function compile(input,options={}){
  audit(parts)
  let shots=sequence(parts.map(normalize),time,origin==='script')
  const used=usedMedia(shots)
- if(sourcing)sourceUsage(sourcing,used)
+ if(sourcing)sourceUsage(sourcing,used,shots)
  const inputs=type=>{
   const data={...job[type]}
   for(const k of used[type])if(!Object.hasOwn(data,k)&&Object.hasOwn(library?.[type]||{},k))data[k]=library[type][k]
@@ -551,6 +570,10 @@ async function buildProject(input,options,reviewOnly){
  if(p.sourcing){
   results.sourcingFile=P('sourcing.private.json')
   write(results.sourcingFile,p.sourcing)
+  if(p.sourcing.vision||p.sourcing.selected.length){
+   const {productionBoard}=await import('./vision-board.mjs')
+   results.sourcingBoard=productionBoard(P('sourcing.private.html'),p)
+  }
  }
  results.brief=P('brief.private.md')
  write(results.brief,projectBrief(p,results))

@@ -22,6 +22,8 @@ const job={type:'object',description:'竖屏任务。自动真人 video 默认�
   scene:{type:'string'},media:{type:'array',minItems:1,maxItems:3},from:{type:'string'},place:{type:'string'},surface:{type:'string',enum:surfaces},edge:{type:'string'},theme:{type:'string'},
   quote:{type:'string'},anchors:{type:'array',items:{type:'string'},minItems:3,maxItems:4},shot:{type:'object'}
  },additionalProperties:false}},
+ mediaDir:{type:'string',description:'授权目录内的实拍素材子目录。按内容找画面和可用起止时间。'},
+ mediaHints:{type:'array',maxItems:24,items:{type:'object',additionalProperties:false,required:['at','word','query'],properties:{at:{type:'string',pattern:'^@b[0-9]+$'},word:{type:'string'},query:{type:'string',maxLength:80}}},description:'本地查找用的原话和画面描述。仅在对应字幕生效。'},
  pool:{type:'string',description:'stock/1 素材池 JSON。未指定时 local 读取素材根目录 stock.private.json。'},
  video:{type:'string'},voice:{type:'string'},srt:{type:'string'},srtText:{type:'string'},name:{type:'string'},recipe:{type:'string'},format:{type:'string'},values:{type:'object'},
  size:{type:'integer',enum:[720,1080]},theme:{type:'string',enum:['gold','jade','blue']},brand:{type:'string'},
@@ -41,6 +43,7 @@ const tools=[
  tool('vertical_doctor','检查本机视频导出依赖、语音模型与素材根目录。'),
  tool('vertical_search','按叙事用途搜索财经组合 formats、场景、挂件、音效、镜头组合、图片或物件。',{type,q:{type:'string'},limit:{type:'integer',minimum:1,maximum:500}}),
  tool('vertical_describe','返回组件字段、示例及音效。单镜和图层的 job 可直接预览，正式出片须替换数据与素材。财经图解可用 surface=type 生成纯图解。',{id:{type:'string'},type,surface:{type:'string',enum:surfaces}},['id']),
+ tool('vertical_find_media','用中文在授权目录内按真实画面检索。返回 task，调用 vertical_status 到完成，读取相对 mediaDir 的文件名、起止秒和相似度。不能据此确认身份或事件。',{mediaDir:{type:'string'},query:{type:'string',maxLength:80},kind:{type:'string',enum:['all','image','video']},limit:{type:'integer',minimum:1,maximum:20},minSeconds:{type:'number',minimum:1.7,maximum:7}},['mediaDir','query'],false),
  tool('vertical_plan','检查任务，返回全片选题、问答衔接、候选镜头、缺少原件的镜号、读数与音效时点和待复核转写。不会生成视频。',{job},['job']),
  tool('vertical_sheet','生成本地逐镜三帧联系表、项目概况和固定镜表。用 vertical_status 查询进度，本步骤不导出 MP4。',{job},['job'],false),
  tool('vertical_render','用本地素材自动出片。立即返回 task，随后一直用 vertical_status 检查到完成，读取成片路径和质检结果。',{job},['job'],false),
@@ -81,6 +84,7 @@ export function serve(base){
   case 'vertical_doctor':return {...await doctor(),mediaRoot:dir}
   case 'vertical_search':return {counts,results:catalog(x.type||'scenes',x.q||'',x.limit??12)}
   case 'vertical_describe':return detail(x.id,x.type,x.surface)
+  case 'vertical_find_media':return start(x,'find')
   case 'vertical_plan':return start(x.job,'plan')
   case 'vertical_sheet':return start(x.job,'sheet')
   case 'vertical_render':return start(x.job,'render')
@@ -103,7 +107,7 @@ export function serve(base){
   try{
    if(method==='initialize'){
     initialized=true
-    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'2.5.0'},capabilities:{tools:{listChanged:false}}})
+    return reply({protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],serverInfo:{name:'finance-vertical-studio',version:'2.6.0'},capabilities:{tools:{listChanged:false}}})
    }
    if(method==='ping')return reply({})
    if(!initialized)return error(id,-32002,'Initialize first')

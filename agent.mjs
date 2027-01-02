@@ -5,6 +5,8 @@ import {pathToFileURL,fileURLToPath} from 'node:url'
 import {catalog,counts,detail,example,taskExample,recipe,overview} from './scripts/components.mjs'
 import {doctor,compile,render,sheet,openJob,editable,inspect,summary,root} from './scripts/production.mjs'
 import {buildLibrary} from './scripts/materials.mjs'
+import {findFootage,catalogFootage} from './scripts/vision-search.mjs'
+export {findFootage,catalogFootage}
 import {outline} from './scripts/outline.mjs'
 export {buildLibrary}
 export {revise} from './scripts/revise.mjs'
@@ -20,10 +22,13 @@ async function main(argv){
  for(let i=0;i<argv.length;i++){
   if(!argv[i].startsWith('--')){args.push(argv[i]);continue}
   const k=argv[i].slice(2)
-  if(!['out','outline','size','root','srt','name','sound','theme','brand','language','sfx-db','library','pace','media-mode','pool','find-media','when','mark','selector','director','profile','surface','topic','focus'].includes(k)||!argv[i+1]||argv[i+1].startsWith('--'))throw Error('请检查参数 --'+k)
+  if(!['out','outline','size','root','srt','name','sound','theme','brand','language','sfx-db','library','pace','media-mode','pool','find-media','media-dir','board','limit','kind','min-seconds','when','mark','selector','director','profile','surface','topic','focus'].includes(k)||!argv[i+1]||argv[i+1].startsWith('--'))throw Error('请检查参数 --'+k)
   opts[k]=argv[++i]
  }
  const [action,key,q,n]=args
+ if(opts.board&&(!['find','scout'].includes(action)||!/[.]html$/i.test(opts.board)))throw Error('--board 仅用于 find 或 scout，请指定新 HTML 文件')
+ if((opts.kind||opts.limit||opts['min-seconds'])&&action!=='find')throw Error('--kind、--limit、--min-seconds 仅用于 find')
+ if(opts['media-dir']&&!['render','sheet','inspect','validate','scout'].includes(action))throw Error('--media-dir 仅用于自动编排')
  if((opts.topic||opts.focus)&&!['render','sheet','inspect','validate','scout'].includes(action))throw Error('--topic 和 --focus 仅适用于自动编排')
  if(opts.surface!==undefined&&!['show','example'].includes(action))throw Error('--surface 仅用于 show 或 example，请在任务镜头中指定 surface')
  if(opts.outline&&(action!=='inspect'||!/\.md$/i.test(opts.outline)))throw Error('--outline 仅用于 inspect，请指定 .md 文件')
@@ -34,6 +39,16 @@ async function main(argv){
  case 'compare':{
   if(!key||!q||n||Object.keys(opts).length)throw Error('用法为 node agent.mjs compare 上轮工程目录 本轮工程目录')
   return say(await (await import('./scripts/compare-sheets.mjs')).compareSheets(key,q))
+ }
+ case 'setup-vision':return say(await (await import('./scripts/vision-model.mjs')).setupVision(m=>process.stderr.write(m)))
+ case 'index-media':case 'find':{
+  const find=action==='find'
+  if(!key||find&&!q||!find&&q||n||Object.keys(opts).some(k=>!['limit','kind','min-seconds','out','board'].includes(k)))throw Error('用法为 index-media 素材目录 或 find 素材目录 "画面描述"')
+  if(opts.out&&(!/\.json$/i.test(opts.out)||fs.existsSync(opts.out)))throw Error('--out 请指定新 JSON 文件')
+  const options={onProgress:m=>process.stderr.write(m),board:opts.board}
+  const data=find?await findFootage({mediaDir:key,query:q,limit:Number(opts.limit??5),kind:opts.kind,minSeconds:Number(opts['min-seconds']??1.7)},options):await catalogFootage(key,options)
+  if(opts.out)fs.writeFileSync(path.resolve(opts.out),JSON.stringify(data,null,2)+'\n',{flag:'wx'})
+  return say(data)
  }
  case 'setup-asr':await installModel();return say(await doctor())
  case 'catalog':return say(key?catalog(key,q,n==null?500:Number(n)):overview())
@@ -71,9 +86,10 @@ async function main(argv){
   if(opts['sfx-db'])job.sfxDb=Number(opts['sfx-db'])
   if(opts.srt)job.srt=path.resolve(opts.srt)
   if(opts.library)job.library=path.resolve(opts.library)
+  if(opts['media-dir'])job.mediaDir=path.resolve(opts['media-dir'])
   if(opts.pool)job.pool=path.resolve(opts.pool)
   if(opts['find-media'])job.findMedia=opts['find-media']
-  else if(action==='scout')job.findMedia=opts.pool?'local':'plan'
+  else if(action==='scout'&&!job.findMedia)job.findMedia=job.pool||job.mediaDir||job.mediaHints?'local':'plan'
   const options={dir,allowStockNetwork:opts['find-media']==='web',onProgress:m=>process.stderr.write(m)}
   if(action==='render')return say(await render(job,{...options,out:opts.out}))
   if(action==='sheet')return say(await sheet(job,{...options,out:opts.out}))
@@ -81,6 +97,7 @@ async function main(argv){
   if(action==='scout'){
    if(!plan.sourcing)throw Error('请使用 --find-media plan、local 或 web')
    const report={...plan.sourcing,shots:summary(plan).shots.map(({n,scene,start,seconds})=>({n,scene,start,seconds}))}
+   if(opts.board)report.board=(await import('./scripts/vision-board.mjs')).productionBoard(opts.board,plan)
    if(opts.out)fs.writeFileSync(path.resolve(opts.out),JSON.stringify(report,null,2)+'\n',{flag:'wx'})
    return say(report)
   }

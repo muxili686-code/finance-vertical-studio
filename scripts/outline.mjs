@@ -94,6 +94,7 @@ export function projectBrief(p,r){
  }else lines.push('','按已解析的文件路径统计，图和视频同镜时两列各计一次。主片、内置素材及相同内容的异名副本需另行核对。')
  lines.push('',
   '## 审片','',r.sheet.map((_,i)=>'[第 '+(i+1)+' 页](out/sheet'+(i?'-'+String(i+1).padStart(3,'0'):'')+'.png)').join(' · '),'')
+ if(r.sourcingBoard)lines.push('[检查实拍候选、切点和竖裁](sourcing.private.html)','')
  if(r.outline)lines.push('[打开逐句排镜表](outline.private.md)','')
  if(r.editing?.review.length)lines.push('- 回听第 '+r.editing.review.join('、')+' 镜。')
  if(r.editing?.revisit.length)lines.push('- 复核第 '+r.editing.revisit.join('、')+' 镜的画面与条件。')

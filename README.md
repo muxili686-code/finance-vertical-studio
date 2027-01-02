@@ -2,7 +2,7 @@
 
 把 **9∶16 真人粗剪 + 同版 SRT 字幕** 做成带原声、字幕和动态图解的 **1080 × 1920 MP4**。你可以交给 Agent 剪，也可以在本机逐镜选组件、换素材、改数据。
 
-[第一次使用](#start)　·　[给 Agent 的任务单](docs/handoff.md)　·　[精剪规范](docs/house-style.md)　·　[查组件](docs/vertical-index.md)　·　[全部文档](docs/README.md)
+[按画面找实拍](docs/retrieval.md)　·　[第一次使用](#start)　·　[给 Agent 的任务单](docs/handoff.md)　·　[精剪规范](docs/house-style.md)　·　[查组件](docs/vertical-index.md)　·　[全部文档](docs/README.md)
 
 ![咖啡店口播示例，从一杯咖啡的成本、人工和店租，到保本销量与结余](docs/vertical.jpg)
 
@@ -15,6 +15,17 @@
 > 读取根目录 SKILL.md，按精剪规范处理这条口播。保留完整原声，先读完全文，再按句意排镜。用给定素材解释关键数字，保留原话里的条件。先交项目概况和逐镜三帧联系表，等我确认后直接出 1080p。不要加音乐或音效，不发布。
 
 想一次拿成片，把最后的审片要求换成「自行审片后直接交 1080p」。工作室会在本机保留可继续修改的镜表。
+
+## 自动找实拍和切点
+
+第一次完成下方基础安装后，运行 `npm run setup:vision`。把可跨期复用的照片、视频放在 `inbox/实拍素材/`，直接交主片就能用。也可指定其他文件夹。模型在本地运行，素材无需重命名或逐条打标签。
+
+~~~sh
+node agent.mjs find "inbox/实拍素材" "两个人在会议桌前握手" --board "候选.private.html"
+node agent.mjs render "inbox/口播.mp4" --srt "inbox/口播.srt" --media-dir "inbox/实拍素材"
+~~~
+
+[检索手册](docs/retrieval.md)涵盖按原话匹配、同一视频选多段、竖裁复查、离线审片、关闭检索和 MCP。口播里的真实人物、公司、财报原文与具体事件仍需核对原件。
 
 <a id="start"></a>
 

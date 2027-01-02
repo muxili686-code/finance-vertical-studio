@@ -50,7 +50,9 @@ function fonts(){
  fonts();for(const f of ['assets/clips/host','assets/cut/host','assets/img','assets/sfx','out'])mkdir(f)
  let counts={}
  if(video){
-  ff('-i',video,'-vf','fps=30,scale=1080:1920,setsar=1','-q:v',3,'-start_number',1,P('assets/clips/host/%04d.jpg'))
+  // A stream-copy cut can retain a trailing reordered frame whose PTS
+  // exceeds the declared edit. Bound extraction to the planned timeline.
+  ff('-i',video,'-map','0:V:0','-an','-frames:v',Math.round(duration*30),'-vf','fps=30,scale=1080:1920,setsar=1','-q:v',3,'-start_number',1,P('assets/clips/host/%04d.jpg'))
   const count=fs.readdirSync(P('assets/clips/host')).length
   if(!count||Math.abs(count-duration*30)>2)throw Error('抽帧数异常，请核对时长')
   counts={host:count,avatar:count};duration=count/30
