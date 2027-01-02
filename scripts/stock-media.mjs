@@ -239,12 +239,30 @@ export async function sourceMedia({mode,pool,folder,hints,resolve,video,beats,ru
  }finally{network?.close();await session?.close()}
  return {report,lib}
 }
-export function sourceUsage(report,used,shots=[]){
+// The source in/out points and the spoken cue use different clocks. Match
+// by beat and by word, including a secondary photo or video in the same shot.
+function decisions(entry,spots,log){
+ const list=[]
+ for(const row of log){
+  const candidates=spots.filter(p=>row.beatIds?.includes(p.id))
+  if(!candidates.length||entry.used&&!entry.shots.includes(row.n))continue
+  const cues=row.match?.items||[row.match].filter(Boolean)
+  const cue=cues.find(m=>candidates.some(p=>p.word===m.word&&m.at>=p.at-.01&&m.at<p.end))
+  const spot=candidates.find(p=>cue&&p.word===cue.word&&cue.at>=p.at-.01&&cue.at<p.end)||candidates[0]
+  list.push({shot:row.n,id:spot.id,...entry.used&&cue?{cueAt:round(cue.at)}:{},reason:row.reason})
+  if(list.length===8)break
+ }
+ return list
+}
+export function sourceUsage(report,used,shots=[],log=[]){
  const placements=shots.map(shot=>usedMedia([shot]))
  for(const entry of report.selected){
   const group=entry.kind==='image'?'images':'clips'
   entry.used=used[group].has(entry.id)
   entry.shots=placements.flatMap((v,i)=>v[group].has(entry.id)?[i+1]:[])
+  const spots=report.requests.find(r=>r.topic===entry.topic)?.spots||[]
+  const info=decisions(entry,spots,log)
+  if(info.length)entry.decisions=info
  }
  return report
 }

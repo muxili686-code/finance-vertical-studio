@@ -6,14 +6,14 @@ import os from 'node:os'
 import {execFileSync} from 'node:child_process'
 import {findFootage,catalogFootage,compile} from '../agent.mjs'
 import {brief,topics} from '../scripts/stock-brief.mjs'
-import {sourceMedia} from '../scripts/stock-media.mjs'
+import {sourceMedia,sourceUsage} from '../scripts/stock-media.mjs'
 import {features,openIndex,mediaFolder} from '../scripts/vision-index.mjs'
 import {createMatcher,distinct,acceptable,topicFor} from '../scripts/vision-match.mjs'
 import {visualPhrases} from '../scripts/vision-phrases.mjs'
 import {visionStatus,setupVision} from '../scripts/vision-model.mjs'
 import {checkCrop,sharpness} from '../scripts/vision-crop.mjs'
 import {identities,sourceReview} from '../scripts/material-identity.mjs'
-import {makeBoard} from '../scripts/vision-board.mjs'
+import {makeBoard,productionBoard} from '../scripts/vision-board.mjs'
 import {cue} from '../scripts/timing.mjs'
 
 const row=(text,i=0)=>cue(text,i*5,(i+1)*5,i)
@@ -266,4 +266,129 @@ test('automatic overlays preserve a square product photo next to a moving subjec
  assert.equal(p.scene,'rv-h-stack')
  assert.equal(p.data[0][0].fit,'contain')
  assert.equal(p.data[1][0].fit,undefined)
+})
+
+test('a denial or a rumour cannot trigger a search or an inferred local substitute',async()=>{
+ const text=[
+  '这并不意味着他们买了服务器。','他从没买过一杯咖啡。','这里先别上服务器画面。','如果要建工厂呢？',
+  '网传明年要采购芯片。','据 说 今天小米的芯片已经量产。','网上传闻苹果将砍掉芯片订单。',
+  '今天在上海的工厂正式投产。','它自己的工厂早就关门了。','两个人可能会伸手相握。'
+ ]
+ let attempted=false
+ const hints=[{at:'@b05',word:'芯片',query:'处理器特写'}]
+ const beats=text.map(row)
+ const {report,lib}=await sourceMedia({mode:'web',beats,hints,folder:'not-opened',
+  search:()=>{attempted=true;throw Error('not expected')}})
+ assert.equal(attempted,false)
+ assert.equal(report.vision,undefined)
+ assert.equal(report.context,undefined)
+ assert.equal(report.requests.length+lib.broll.length,0)
+ assert.equal(report.skipped.negative,4)
+ assert.deepEqual(report.withheld.map(x=>x.id),['b01','b02','b03','b04'])
+ assert.ok(report.checks.some(x=>x.id==='b05'&&x.category==='unconfirmed'))
+ assert.ok(report.checks.some(x=>x.id==='b08'&&x.category==='event'))
+ assert.ok(!JSON.stringify(report).includes('苹果'))
+})
+test('spoken qualifiers span short caption splits and stop at a new thought',()=>{
+ const get=(lines,delay=0)=>brief(lines.map((x,i)=>cue(x,i*(3+delay),i*(3+delay)+3,i)),{discover:true})
+ for(const lines of [
+  ['网上有个传闻，','有人要采购服务器。'],['据','说他们买了芯片。'],['据传','这个项目','要买服务器。'],
+  ['这不是','服务器机柜。'],['我们从来没','买过一杯咖啡。'],['如果','采购这批咖啡豆，','再用货轮运过来。'],
+  ['传出消息，','两个人伸手相握。'],['采购服务器的说法，','并不属实。'],
+  ['双方签约','这条消息尚未证实。'],['英伟达','要新建工厂。']
+ ]){
+  const r=get(lines)
+  assert.deepEqual(r.requests,[],lines.join('/'))
+  assert.equal(r.local,undefined,lines.join('/'))
+ }
+ for(const [lines,delay] of [
+  [['一个传闻。','仓库货架堆满货物。'],0],
+  [['一个传闻，','仓库货架堆满货物。'],1],
+  [['这是传言，','接下来看仓库。'],0],
+  [['仓库里有货。','但这条消息尚未证实。'],0],
+  [['不仅要做分拣，','还需要打包发货。'],0],
+  [['今天聊聊怎么挑咖啡豆。'],0],
+  [['提高通关效率，货轮就能更快靠岸。'],0],
+  [['两份文件分别放在货架上。'],0]
+ ])assert.ok(get(lines,delay).requests.length,lines.join('/'))
+ const repeat=get(['据传，','他们买了服务器。','再看机房。','服务器一排排亮着。'])
+ assert.deepEqual(repeat.requests.map(x=>x.topic),['server'])
+ assert.deepEqual(repeat.requests[0].spots.map(x=>x.id),['b03','b04'])
+})
+test('finance and technology homonyms do not call up literal footage',()=>{
+ const labels=[
+  '把住房贷款打包再卖给银行。','不良资产打包出售。','打包应收账款。','数据仓库里堆满了资料。',
+  '软件仓库里存的是什么？','金砖国家峰会。','TCP三次握手。','握手协议的往返时间。','数据注水。','主板上市。',
+  '从新三板转到主板。','上证主板指数。','创业板和主板。','内容工厂。','代码打包。','基金货架。'
+ ]
+ const r=brief(labels.map(row),{discover:true})
+ assert.deepEqual(r.requests,[])
+ assert.equal(r.local,undefined)
+ assert.equal(r.withheld.length,labels.length)
+ for(const lines of [['数据','仓库。'],['三次','握手。'],['主板','上市。'],['金砖','国家。'],['打包','贷款。']]){
+  assert.deepEqual(brief(lines.map(row)).requests,[],lines.join('/'))
+ }
+ const literal=brief(['仓库里的咖啡豆要打包发货。','握手成交。','实物黄金和金砖。','台式机的主板。','向滤杯缓慢注水。','工厂的装配线。'].map(row))
+ assert.deepEqual(literal.requests.map(x=>x.topic),['warehouse','beans','packing','handshake','gold','board','brew','factory','assembly'])
+ const mix=brief(['货车将纸箱送到数据仓库旁。','在电脑前研究主板上市。'].map(row))
+ assert.deepEqual(mix.requests.map(x=>x.topic),['truck','packing'])
+ const guided=brief([row('数据仓库。')],{hints:[{at:'@b01',word:'数据仓库',query:'服务器机柜'}]})
+ assert.equal(guided.requests[0].localQuery,'服务器机柜')
+})
+
+test('hold explanations on the private board are timestamped, local and HTML-safe even without a candidate',async t=>{
+ const p=root(t),beats=['传闻要买服务器。','这是主板上市，不是主板维修。','把贷款打包。','没有买芯片。'].map(row)
+ // Cue parsing normally strips markup. Also cover a raw Node caller.
+ beats.at(-1).text+='<script>'
+ const {report}=await sourceMedia({mode:'local',beats})
+ assert.equal(report.selected.length,0)
+ assert.equal(report.vision,undefined)
+ assert.ok(!JSON.stringify(report).includes('<script>'))
+ const file=productionBoard(p('hold.private.html'),{sourcing:report,time:{beats},name:'复查'})
+ const html=fs.readFileSync(file,'utf8')
+ assert.match(html,/已跳过自动配实拍 · 3 句/)
+ assert.match(html,/00:00\.00　@b01<\/span><b>“传闻要买服务器。/u)
+ assert.match(html,/00:10\.00　@b03<\/span><b>“把贷款打包。/u)
+ assert.match(html,/&lt;script&gt;/)
+ assert.doesNotMatch(html,/<script>|没有待插入的素材|data:image\/jpeg/)
+ const minute=makeBoard(p('rollover.html'),{name:'整分',rows:[],checks:[{at:59.999,id:'b01',review:'确认'}]})
+ assert.match(fs.readFileSync(minute,'utf8'),/01:00\.00　@b01/)
+})
+
+test('a paired placement keeps two spoken times and explains a deferred match separately',()=>{
+ const toEntry=(topic,id,kind)=>({topic,id,kind,start:11.25,end:15.5})
+ const report={
+  selected:[toEntry('wafer','photo.jpg','image'),toEntry('server','movie','video'),toEntry('port','late','video')],
+  requests:[{topic:'wafer',spots:[{id:'b01',word:'晶圆',at:2,end:4}]},
+   {topic:'server',spots:[{id:'b01',word:'机柜',at:2,end:4}]},
+   {topic:'port',spots:[{id:'b02',word:'码头',at:4,end:8}]}]
+ }
+ const log=[
+  {n:1,beatIds:['b01'],match:{word:'晶圆',at:2.4,items:[{word:'晶圆',at:2.4},{word:'机柜',at:3.63}]},reason:'按原话依次出现'},
+  {n:2,beatIds:['b02'],reason:'引入词太晚，等下一次匹配'}
+ ]
+ const shots=[{scene:'rv-h-stack',data:[['assets/img/photo.jpg']],clip:['movie']},{scene:'rv-h-pause'}]
+ sourceUsage(report,{images:new Set(['photo.jpg']),clips:new Set(['movie'])},shots,log)
+ const [a,b,c]=report.selected
+ assert.deepEqual(a.decisions,[{shot:1,id:'b01',cueAt:2.4,reason:log[0].reason}])
+ assert.equal(b.decisions[0].cueAt,3.63)
+ assert.equal(b.start,11.25)
+ assert.equal(c.used,false)
+ assert.deepEqual(c.decisions,[{shot:2,id:'b02',reason:log[1].reason}])
+})
+
+test('a gap identifies the literal line and consecutive rumour captions share one visible note',async t=>{
+ const p=root(t)
+ const beats=['打包贷款。','打包发货。','网上传闻，','有人已经签约。','据传还有另一笔交易。'].map(row)
+ const {report}=await sourceMedia({mode:'local',beats})
+ assert.equal(report.gaps.length,1)
+ const before=JSON.stringify(report)
+ const file=productionBoard(p('terms.private.html'),{sourcing:report,time:{beats},name:'同词'})
+ assert.equal(before,JSON.stringify(report))
+ const html=fs.readFileSync(file,'utf8')
+ assert.match(html,/@b02　打包<\/span><b>“打包发货。”/)
+ assert.match(html,/@b03、@b04<\/span><b>“网上传闻，有人已经签约。”/)
+ assert.match(html,/@b05<\/span><b>“据传还有另一笔交易。”/)
+ assert.match(html,/@b01<\/span><b>“打包贷款。”/)
+ assert.match(html,/>3<\/b> 项待核对/)
 })
