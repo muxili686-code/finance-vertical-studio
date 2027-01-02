@@ -227,7 +227,10 @@ function choices(rules,assets){
    const ref=r.shot.data[0][0]
    r.shot.data[0][0]={...typeof ref==='string'?{image:ref}:ref,...stock.focus}
   }
-  return {...r,i,stock,implicit:!source.layout&&!source.shot,custom:!!source.shot,files:assetsOf(r.shot,assets)}
+  let files=assetsOf(r.shot,assets)
+  // Only content-checked, non-overlapping windows may share a source.
+  if(stock?.range)files=files.map(key=>key===assets?.identities?.host?key:key+'@'+stock.range.join('-'))
+  return {...r,i,stock,implicit:!source.layout&&!source.shot,custom:!!source.shot,files}
  })
 }
 // Two independent phrases can support one composition. Never pair aliases
@@ -235,7 +238,7 @@ function choices(rules,assets){
 function layeredHit(s,options,memory){
  if(memory.mediaMode==='single'||s.d<3.25||!options[0]?.rule.implicit||
    /不再|不是|不含|未经|如果|或许|可能|未必|假如|不代表|不一定|而非/.test(s.line))return
- const candidates=options.filter(x=>x.rule.implicit&&x.exact&&x.length>=2&&Number.isFinite(x.at)&&
+ const candidates=options.filter(x=>(!x.rule.stock?.seconds||x.rule.stock.seconds>=s.d-.04)&&x.rule.implicit&&x.exact&&x.length>=2&&Number.isFinite(x.at)&&
   x.at>=s.t-.05&&x.at<=s.t+s.d-1.05&&
   !/[\d%％]|网页|官网|年报|报告|公告|声明|文件|截图|条款|表格|原文|录屏|合同|政策/.test(x.word))
  // Longest matching phrase wins over a nested alias such as 车间 / 生产车间.
@@ -267,13 +270,26 @@ function layeredHit(s,options,memory){
    (eligible.includes(kind)?kind:eligible[0])
  }
  const shortName=word=>/^[\u3400-\u9fffA-Za-z]{2,4}$/u.test(word)?word:''
- const shot={scene:'rv-h-'+kind,title:'',data:chosen.map(x=>[structuredClone(x.rule.shot.data[0][0]),shortName(x.word)]),
+ const tile=({rule,word})=>{
+  const ref=structuredClone(rule.shot.data[0][0])
+  const info=rule.stock
+  // Wide tiles otherwise turn a round wafer or a small product into an
+  // unrecognisable strip. Preserve its outline using the existing framing.
+  if(info?.crop&&ref.image&&info.aspect<1.24&&
+    ['wafer','chip','board','card','bag','cup','battery','receipt','handset','gold'].includes(info.topic))ref.fit='contain'
+  return [ref,shortName(word)]
+ }
+ const shot={scene:'rv-h-'+kind,title:'',data:chosen.map(tile),
   cues:kind==='chain'||kind==='passes'?[rel(b),rel(c)]:[rel(a),rel(b)],says:clipped(s.line)}
  if(kind==='mosaic')shot.thirdAt=rel(c)
  R.validate(shot)
  return {asset:shot,rule:a.rule,rules:chosen.map(x=>x.rule),word:a.word,at:a.at,
   details:chosen.map(x=>({word:x.word,at:round(x.at)}))}
 }
+// Preserve wide context for locations, screens and groups. For a tested
+// close-up, one short full frame is clearer than another small overlay.
+const locations=new Set(['port','containers','ship','grid','warehouse','assembly','works','steel','solar','wind','fields','loading','driving','rail','air'])
+const closeActions=new Set(['handshake','contract','receipt','packing','cashier','card','accounts','chip','espresso','brew','roast','keyboard','beans','robot','loading','notes','gold'])
 function chooseMedia(s,pool,memory,index,pace){
  if(!s.safe||s.locked||s.d<1.52||!['setup','action','evidence','explain'].includes(s.role))return null
  const split=actionThenResult(s.line)
@@ -311,8 +327,23 @@ function chooseMedia(s,pool,memory,index,pace){
   if(split&&(asset.scene!=='rv-h-cut'||rule.custom||asset.data.length!==1))continue
   // Untagged material can alternate between a clean cut and a held print.
   // An explicitly named layout is never silently exchanged for another.
-  if(!split&&rule.implicit&&(memory.lastLayout==='rv-h-cut'||s.role==='evidence'||rule.stock?.aspect>1.15)&&s.d>=2.62){
-   asset.scene=memory.mediaMode==='single'?'rv-h-inset':'rv-h-float';delete asset.cuts;delete asset.returnAt;asset.cues=[.09,.83]
+  const crop=rule.stock?.crop
+  const establishing=locations.has(rule.stock?.topic)&&s.d>=3.25&&crop?.detail>=8&&memory.movie===0&&memory.photo===0
+  const close=crop?.safe&&rule.stock.seconds&&s.role!=='evidence'&&memory.lastLayout!=='rv-h-cut'&&
+   (establishing||closeActions.has(rule.stock.topic)||rule.stock.aspect<.78||memory.profile?.prefer.includes('rv-h-cut'))
+  const keepWide=crop&&!crop.safe
+  if(!split&&rule.implicit&&!close&&(!rule.stock?.seconds||rule.stock.seconds>=s.d-.04)&&(memory.lastLayout==='rv-h-cut'||s.role==='evidence'||rule.stock?.aspect>1.15||keepWide)&&s.d>=2.62){
+   asset.scene=memory.mediaMode==='single'||rule.stock?.range&&memory.lastLayout==='rv-h-float'?'rv-h-inset':'rv-h-float';delete asset.cuts;delete asset.returnAt;asset.cues=[.09,.83]
+  }
+  if(crop&&asset.scene==='rv-h-cut'){
+   // No duplicate presenter thumbnail inside a short live cutaway.
+   asset.avatar=false
+   if(crop.safe)Object.assign(asset.data[0][0],crop.focus)
+   else if(keepWide){
+    if(split||s.d<2.15){s.deferred='竖裁会丢失画面主体，保留讲者';continue}
+    asset.scene='rv-h-float';delete asset.cuts;delete asset.returnAt;asset.cues=[.09,.83]
+    if(rule.stock.seconds)asset.cues[1]=round(Math.min(.83,(Math.max(.09*s.d,choice.at-s.t)+rule.stock.seconds-.45)/s.d))
+   }
   }
   if(['rv-softwide','rv-browser','rv-f-screen','rv-f-orbit'].includes(asset.scene))asset.avatar??=true
   const wait=bounded(choice.at-s.t,0,s.d)
@@ -333,6 +364,12 @@ function chooseMedia(s,pool,memory,index,pace){
      if(t==null||t-(s.t+start*s.d)<.9||s.t+s.d-t<.5)continue
      asset.returnAt=round((t-s.t)/s.d)
     }
+    if(rule.stock?.seconds&&n===1){
+     // Leave early instead of looping, freezing or straying past a cut.
+     const finish=Math.floor((start+(rule.stock.seconds-.05)/s.d)*1000)/1000
+     asset.returnAt=Math.min(asset.returnAt,finish)
+     if((asset.returnAt-start)*s.d<.9)continue
+    }
     if(n>1){
      const points=s.units.slice(1).map(b=>round((b.start-s.t)/s.d))
      if(points.length===n-1&&[...points,asset.returnAt].every((v,i)=>(v-(points[i-1]||0))*s.d>.6))asset.cuts=points
@@ -342,6 +379,11 @@ function chooseMedia(s,pool,memory,index,pace){
    if(wait>s.d-1.18){s.deferred='引入词太晚，等下一次匹配';continue}
    if(memory.profile&&wait/s.d>=.86){s.deferred='词位太晚，避免提前展示素材';continue}
    asset.cues=[round(memory.profile?wait/s.d:Math.min(.66,wait/s.d)),.89]
+  }
+  if(rule.stock?.seconds&&['rv-h-inset','rv-h-float'].includes(asset.scene)){
+   const latest=asset.cues[0]+(rule.stock.seconds-.55)/s.d
+   asset.cues[1]=round(Math.min(asset.cues[1],latest))
+   if((asset.cues[1]-asset.cues[0])*s.d<.85)continue
   }
   if(asset.scene==='rv-h-newsroom'&&asset.cues&&wait>asset.cues[1]*s.d)asset.cues[1]=round(Math.min(.78,wait/s.d))
   if((asset.scene==='rv-h-strip'||asset.scene==='rv-h-filepair')&&s.d<2.9){s.deferred='多份材料需要更长的阅读时间';continue}

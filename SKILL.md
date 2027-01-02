@@ -28,6 +28,7 @@ B 型工作流按[栏目预设](docs/director.md)执行。CLI、JSON、Node 和 
 
 - [按文案选镜](docs/shot-guide.md)按表达任务列出组件和常见误用。`node agent.mjs catalog scenes 回款 6` 找候选，`node agent.mjs show rv-h-receipt` 看字段。示例数值和道具不带入本期。
 - [精剪规范](docs/house-style.md)用于图文复合、栏目黑底和标识、单人像、字幕、字体、滚数、素材去重和声音要求。区分栏目目标与程序默认。指定纯口播时在读稿、出图和渲染中保持 `--sound off`。
+- [按画面查实拍](docs/retrieval.md)先看 `doctor` 的 `vision.ready`。优先在用户指定的 `--media-dir` 或 `inbox/实拍素材` 里找画面和切点。不依赖文件名。用 `find` 或 `vertical_find_media` 单独查，`mediaHints` 只用于本地。`sourcingBoard` 结合 `used`、`shots`、`context.review`、`checks` 和 `gaps` 复核剪入点。固定工程再打开时不重新检索。
 - 优先用当期资料。指定 `--library "资料"`，按需用 `scout` 和 `--find-media local`。联网仅在允许时使用。人名、公司、事件和行情要核实原件，见[找素材](docs/sourcing.md)。一镜多份素材、人物避让和降级读[多素材构图](docs/composition.md)。
 - 自动任务用 `direction.marks` 改语义、`hold` 留真人。精调指定组件用 `inspect --out 本期.agent.json`，逐镜改 `shots`，再 `validate`。固定镜表和联动任务不加 `direction`。按期换数据保留 [`format` 与 `values`](docs/linked.md)。
 
@@ -41,6 +42,6 @@ B 型工作流按[栏目预设](docs/director.md)执行。CLI、JSON、Node 和 
 | 确认后出片 | 取确认版本返回的 `manifest`，执行 `node agent.mjs render "镜表路径" --size 1080 --out "新版本.mp4"`。不要套用会重新排镜的参数 |
 | 直接出片 | 按原任务保留字幕、节奏、声音与素材选项，自行核对后直接渲染 1080p。无需先生成 720p |
 
-MCP 的 `vertical_sheet` 和 `vertical_render` 都返回任务标识。用同一连接的 `vertical_status` 查到 `done` 或 `failed`。检查 `result.kind` 和实际文件，不能只报任务号。
+MCP 的 `vertical_find_media`、`vertical_sheet` 和 `vertical_render` 都返回任务标识。用同一连接的 `vertical_status` 查到 `done` 或 `failed`。检查 `result.kind` 和实际文件，不能只报任务号。
 
 按[审片与交付清单](docs/delivery.md)查全部页、数字揭晓、字幕、人像、品牌和音轨。需要完整回看且有视频理解工具时逐段覆盖全长，记录覆盖范围。只有抽帧时如实说明。保留旧版和私有素材，交付不包含自动发布。

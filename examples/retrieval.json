@@ -1,0 +1,14 @@
+{
+  "schema": "vertical/1",
+  "name": "订单流转",
+  "director": "pro",
+  "video": "../inbox/口播.mp4",
+  "srt": "../inbox/口播.srt",
+  "mediaDir": "../inbox/实拍素材",
+  "profile": {
+    "schema": "director/1",
+    "media": "mixed",
+    "sound": "off"
+  },
+  "findMedia": "local"
+}

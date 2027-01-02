@@ -45,7 +45,7 @@ const shift=/^(?:但(?:是)?|可(?:是|偏偏|问题是)|不过|然而|反过来
 const explain=/^(?:因为|原因|换句话说|举个例子|比如|打个比方|先看|再看|具体来说|这里面|什么意思|拆开来看)/
 const closing=/^(?:所以|说到底|归根结底|也就是说|这(?:才|就)是为什么|总结一下|记住|最后一句|重点是|结论是|说白了|这意味着|关键是|总之|归根到底)/
 const ask=/[？?]|为什么|怎么(?:办|会|算|看|做|来|走|回事|赚钱|可能|理解)|能不能|究竟|到底|要不要|多少|有没有|谁来|哪(?:儿|里|个|家)|是否|吗[。！!]?$/u
-const action=/开工|生产线|工厂|仓库|打包|发货|货船|装运|离港|装机|装箱|入库|送货|送到|出货|配送|下单|结账|门店|咖啡店|开店|萃取|装杯|烘焙|提货|装车|出库|收货|生产|流水线|芯片|机房|服务器|发布会|按下|点击|演示|实测|启动|运行模型/
+const action=/开工|生产线|工厂|仓库|打包|发货|货船|装运|离港|装机|装箱|入库|送货|送到|出货|配送|下单|结账|门店|咖啡店|开店|萃取|装杯|烘焙|提货|装车|出库|收货|生产|流水线|芯片|机房|服务器|发布会|按下|点击|演示|实测|启动|运行模型|握手|签字|签约|签合同|核对账目|挑选商品|搬运|卸货|装货|刷卡|装船|卸船|相握|签名|递给|堆满|挑选/
 const proof=/原件|原文|财报|报表|公告|发布的报告|招股书|年报|季报|半年报|官网|凭证|合同里|合同上|协议里|披露|截图|这张表|表格下面|表格上|表格里|报告里|表下注|这张图|屏幕上|新闻里|订单页|价格表/
 const number=/\d|百分之|[一二两三四五六七八九十百千万亿]+(?:个亿|[亿万美欧]?元|杯|台|件|倍|%|个百分点|基点|天|成|万|亿)/
 const reveal=/其实|居然|竟然|不等于|并不|还没|没有收到|没钱|没收到|没到账|却|根本没有|反倒|原来|不仅没有/
@@ -70,7 +70,9 @@ function roleOf(s){
  if(!shift.test(line)&&actionThenResult(line))return 'action'
  if(shift.test(line)||reveal.test(line))return 'answer'
  if(proof.test(line))return 'evidence'
- if(number.test(line))return 'number'
+ // A classifier in a visible subject is not a financial reading by itself.
+ // Keep actual prices, quantities and comparisons in the number pass.
+ if(number.test(line.replace(/一(台|杯|个|件)\1/g,'').replace(/一杯(?=咖啡)/g,'')))return 'number'
  if(action.test(line))return 'action'
  if(explain.test(line))return 'explain'
  return 'setup'

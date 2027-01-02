@@ -28,6 +28,7 @@ inbox/
 *.aac
 mcp.local.json
 *.private.json
+*.private.html
 *.private.md
 materials.json
 *.flac

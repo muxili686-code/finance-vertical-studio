@@ -30,6 +30,7 @@ npm run test:media
 git diff --check
 ```
 
+- 修改[按画面查实拍](docs/retrieval.md)时先检查 `node --test test/vision.test.mjs`。本机装好可选模型后运行 `npm run test:vision`，用仓库示例和合成视频离线核对真实推理、切点、检索、复用、联网候选排序和重新打开镜表。
 - `npm test` 包括自动排镜、算式和示例校验。`test:ui` 用浏览器测试画面和操作。`test:render` 与 `test:media` 使用合成素材在本机验收，输出只应留在 `out/` 和 `projects/`。
 - [专业导演](docs/director.md)的审片验收包含 `node scripts/pro-check.mjs`。跑实际渲染页面、指定镜头修订、对照表和有停顿的校准音。高级组件的布局与编辑器用 `node scripts/analysis-check.mjs` 检查。
 - `npm run catalog` 生成 `docs/vertical-index.md`。只想检查索引时用 `node scripts/index-vertical.mjs --check`。模板、清单或其说明有变时，先用 `node scripts/export-templates.mjs "out/候选模板"` 在新目录生成，审阅差异后同步相应文件并运行 `npm run templates:check`。不要手改生成文件而遗漏生成器。

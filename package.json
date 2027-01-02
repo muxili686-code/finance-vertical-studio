@@ -1,6 +1,6 @@
 {
  "name": "finance-vertical-studio",
- "version": "2.5.0",
+ "version": "2.6.0",
  "private": true,
  "type": "module",
  "license": "MIT",
@@ -19,8 +19,10 @@
   "test:vertical": "node scripts/vertical-test.mjs",
   "agent": "node agent.mjs",
   "doctor": "node agent.mjs doctor",
+  "setup:vision": "node agent.mjs setup-vision",
   "setup:asr": "node agent.mjs setup-asr",
   "test:render": "node scripts/smoke-agent.mjs && node scripts/pro-check.mjs",
+  "test:vision": "node scripts/vision-check.mjs",
   "test:media": "node scripts/media-check.mjs",
   "sounds": "node scripts/export-sounds.mjs",
   "templates": "node scripts/export-templates.mjs",
